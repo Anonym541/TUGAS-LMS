@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>LMS POLTEK CWE | Sistem Pembelajaran Digital</title>
-<link rel="icon" type="image/png" href="assets/img/logo-poltek.png">
+  <title>LMS POLTEK CWE | Sistem Pembelajaran Digital</title>
+  <link rel="icon" type="image/png" href="assets/img/logo-poltek.png">
 
   <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -16,15 +16,15 @@
 
   <style>
     :root {
-      --blue-dark: #0f294a;
+      --navy: #0b1f3a;
       --blue-primary: #1d4ed8;
-      --blue-hover: #1e40af;
+      --blue-bright: #2563eb;
       --blue-soft: #eff6ff;
-      --blue-border: #bfdbfe;
+      --blue-border: #dbeafe;
       --text-dark: #0f172a;
-      --text-muted: #526071;
+      --text-muted: #475569;
       --border: #e2e8f0;
-      --bg-page: #ffffff;
+      --bg-page: #f8fafc;
     }
 
     *, *::before, *::after {
@@ -49,7 +49,23 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 10% 80%, rgba(29, 78, 216, 0.06) 0%, transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
       transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    /* Pola titik halus di latar belakang agar tidak kosong */
+    .page-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.45;
+      pointer-events: none;
     }
 
     body.modal-open {
@@ -57,7 +73,7 @@
     }
 
     body.modal-open .page-wrapper {
-      filter: blur(7px);
+      filter: blur(8px);
       transform: scale(0.99);
       pointer-events: none;
       user-select: none;
@@ -65,18 +81,21 @@
 
     .container {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 0 36px;
+      padding: 0 32px;
+      position: relative;
+      z-index: 2;
     }
 
     /* HEADER / NAVBAR */
     .site-header {
       width: 100%;
-      height: 82px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+      height: 78px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
       position: relative;
       z-index: 10;
       animation: fadeDown 0.6s ease both;
@@ -92,132 +111,123 @@
     .brand-lockup {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       text-decoration: none;
     }
 
     .brand-logo-img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  display: block;
-}
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      display: block;
+    }
 
     .brand-info b {
       display: block;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.2px;
-      color: var(--blue-dark);
+      color: var(--navy);
     }
 
     .brand-info small {
       display: block;
-      margin-top: 2px;
+      margin-top: 1px;
       color: var(--text-muted);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       letter-spacing: 1.2px;
       text-transform: uppercase;
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .nav-link {
-      color: var(--text-muted);
-      font-size: 13.5px;
-      font-weight: 500;
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .nav-link:hover {
-      color: var(--blue-primary);
-    }
-
     .campus-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       padding: 6px 14px;
-      background: var(--blue-soft);
+      background: #ffffff;
       color: var(--blue-primary);
       border: 1px solid var(--blue-border);
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 600;
-      letter-spacing: 0.3px;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.06);
     }
 
-    /* HERO SECTION: SEJAJAR TENGAH SECARA VERTIKAL */
+    .campus-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    /* HERO SECTION */
     .hero-section {
       flex: 1;
       display: flex;
       align-items: center;
-      padding: 40px 0;
-      background: radial-gradient(circle at 75% 45%, #eff6ff 0%, #ffffff 60%);
+      padding: 44px 0 36px;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
+      grid-template-columns: 0.95fr 1.05fr;
       align-items: center;
-      gap: 40px;
+      gap: 48px;
     }
 
     .welcome-copy {
-      padding-bottom: 0;
       animation: fadeUp 0.75s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .welcome-label {
+    .welcome-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 8px;
+      padding: 6px 14px;
+      margin-bottom: 22px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
       color: var(--blue-primary);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.1px;
       text-transform: uppercase;
-    }
-
-    .welcome-label::before {
-      content: "";
-      width: 24px;
-      height: 2px;
-      background: var(--blue-primary);
     }
 
     .welcome-copy h1 {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      color: var(--text-dark);
-      font-size: clamp(36px, 4vw, 54px);
+      color: var(--navy);
+      font-size: clamp(32px, 3.8vw, 52px);
       line-height: 1.15;
       font-weight: 800;
-      letter-spacing: -1.4px;
-      margin-bottom: 22px;
+      letter-spacing: -1.3px;
+      margin-bottom: 18px;
     }
 
     .welcome-copy h1 span {
-      color: var(--blue-primary);
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .welcome-copy p {
       max-width: 480px;
       color: var(--text-muted);
-      font-size: 15px;
-      line-height: 1.8;
-      margin-bottom: 34px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      margin-bottom: 30px;
     }
 
     .welcome-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
     }
 
     .primary-btn {
@@ -225,24 +235,23 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 0 32px;
+      gap: 12px;
+      padding: 0 30px;
       border: none;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--blue-primary) 0%, #1e40af 100%);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
       color: #ffffff;
       font-family: inherit;
       font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
       transition: all 0.25s ease;
     }
 
     .primary-btn:hover {
-      background: linear-gradient(135deg, #1e40af 0%, var(--blue-dark) 100%);
       transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(29, 78, 216, 0.32);
+      box-shadow: 0 14px 30px rgba(29, 78, 216, 0.36);
     }
 
     .primary-btn .arrow {
@@ -255,43 +264,102 @@
     }
 
     .welcome-hint {
-      color: var(--text-muted);
-      font-size: 12.5px;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 500;
     }
 
     /* =======================================================
-       HERO VISUAL: SEJAJAR TENGAH & LEBIH BESAR
+       HERO VISUAL: PANGGUNG VISUAL BERDIMENSI (TIDAK MELAYANG KOSONG)
        ======================================================= */
     .welcome-visual {
+      position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
       width: 100%;
+      padding-top: 20px;
       animation: fadeUp 0.85s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
+    /* Backdrop melengkung biru lembut di belakang foto agar foto menyatu */
+    .visual-backdrop {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 28px;
+      background: linear-gradient(160deg, #dbeafe 0%, #eff6ff 55%, #ffffff 100%);
+      border: 1px solid rgba(191, 219, 254, 0.9);
+      box-shadow: 0 24px 50px rgba(15, 41, 74, 0.08);
+      padding: 24px 16px 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Lingkaran dekoratif di belakang kepala rombongan */
+    .visual-backdrop::before {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, transparent 70%);
+      top: -40px;
+      right: -40px;
+      pointer-events: none;
+    }
+
     .hero-cutout-img {
-      width: 112%;
-      max-width: 720px;
+      position: relative;
+      z-index: 2;
+      width: 106%;
+      max-width: 620px;
       height: auto;
       object-fit: contain;
+      object-position: bottom center;
       display: block;
-      filter: drop-shadow(0 16px 26px rgba(15, 41, 74, 0.14));
+      filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.16));
       transition: transform 0.5s ease;
     }
 
-    .welcome-visual:hover .hero-cutout-img {
-      transform: translateY(-4px) scale(1.02);
+    .visual-backdrop:hover .hero-cutout-img {
+      transform: scale(1.02);
+    }
+
+    /* Label Mengambang Kecil di Pojok Visual */
+    .floating-tag {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .floating-tag span {
+      color: var(--blue-primary);
     }
 
     /* FOOTER */
     .site-footer {
       position: relative;
       z-index: 5;
-      padding: 22px 0;
-      border-top: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text-muted);
+      padding: 20px 0;
+      border-top: 1px solid rgba(226, 232, 240, 0.8);
+      background: rgba(255, 255, 255, 0.8);
+      color: #64748b;
       font-size: 12px;
     }
 
@@ -300,7 +368,7 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 8px;
     }
 
     /* =========================================
@@ -314,9 +382,9 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(11, 31, 58, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -330,12 +398,12 @@
     .login-modal {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       background: #ffffff;
-      border-radius: 16px;
-      padding: 36px 34px 32px;
+      border-radius: 20px;
+      padding: 34px 30px 28px;
       border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.24);
+      box-shadow: 0 28px 60px rgba(11, 31, 58, 0.28);
       transform: translateY(24px) scale(0.95);
       opacity: 0;
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
@@ -348,12 +416,12 @@
 
     .modal-close {
       position: absolute;
-      top: 18px;
-      right: 18px;
+      top: 16px;
+      right: 16px;
       width: 34px;
       height: 34px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #f1f5f9;
       color: #64748b;
       display: grid;
@@ -369,7 +437,7 @@
     }
 
     .modal-header {
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .modal-badge {
@@ -384,31 +452,31 @@
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .modal-header h2 {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 24px;
-      font-weight: 700;
-      color: var(--blue-dark);
+      font-weight: 800;
+      color: var(--navy);
       letter-spacing: -0.5px;
     }
 
     .modal-header p {
-      margin-top: 6px;
+      margin-top: 5px;
       font-size: 13px;
       color: var(--text-muted);
       line-height: 1.55;
     }
 
     .field-group {
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .field-label {
       display: block;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       font-size: 12.5px;
       font-weight: 600;
       color: #334155;
@@ -434,7 +502,7 @@
       height: 46px;
       padding: 0 40px 0 40px;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       outline: none;
       background: #f8fafc;
       color: var(--text-dark);
@@ -467,11 +535,6 @@
       padding: 6px;
       display: flex;
       border-radius: 6px;
-      transition: color 0.2s;
-    }
-
-    .toggle-pwd:hover {
-      color: var(--blue-dark);
     }
 
     .submit-btn {
@@ -483,20 +546,20 @@
       justify-content: center;
       gap: 10px;
       border: none;
-      border-radius: 8px;
-      background: var(--blue-primary);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
       color: #ffffff;
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.24);
       transition: all 0.2s ease;
     }
 
     .submit-btn:hover {
-      background: var(--blue-hover);
       transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.3);
     }
 
     .login-divider {
@@ -528,18 +591,17 @@
       padding: 12px 14px;
       border: 1px solid var(--blue-border);
       border-left: 3.5px solid var(--blue-primary);
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--blue-soft);
       color: #334155;
       font-size: 11.5px;
       line-height: 1.6;
-      transition: all 0.25s ease;
     }
 
     .demo-note b {
       display: block;
       margin-bottom: 2px;
-      color: var(--blue-dark);
+      color: var(--navy);
       font-size: 12px;
     }
 
@@ -554,32 +616,24 @@
 
     /* ANIMATIONS */
     @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes fadeDown {
-      from {
-        opacity: 0;
-        transform: translateY(-12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* RESPONSIVE */
+    /* RESPONSIVE (HP & TABLET) */
     @media (max-width: 960px) {
+      .hero-section {
+        padding: 32px 0 40px;
+      }
+
       .hero-grid {
         grid-template-columns: 1fr;
-        gap: 24px;
+        gap: 32px;
         text-align: center;
       }
 
@@ -590,11 +644,18 @@
 
       .welcome-actions {
         justify-content: center;
+        flex-direction: column;
+        gap: 10px;
       }
 
-      .hero-cutout-img {
+      .primary-btn {
         width: 100%;
-        max-width: 480px;
+        max-width: 320px;
+      }
+
+      .visual-backdrop {
+        max-width: 520px;
+        padding-top: 46px;
       }
     }
 
@@ -603,26 +664,57 @@
         padding: 0 20px;
       }
 
-      .nav-link {
-        display: none;
+      .site-header {
+        height: 70px;
+      }
+
+      .brand-logo-img {
+        width: 36px;
+        height: 36px;
+      }
+
+      .brand-info b {
+        font-size: 13.5px;
+      }
+
+      .brand-info small {
+        font-size: 8.5px;
+        letter-spacing: 0.8px;
       }
 
       .campus-badge {
-        font-size: 10.5px;
+        font-size: 10px;
         padding: 5px 10px;
       }
 
+      .welcome-copy h1 {
+        font-size: 30px;
+        letter-spacing: -0.9px;
+      }
+
+      .welcome-copy p {
+        font-size: 13.5px;
+        margin-bottom: 24px;
+      }
+
+      .visual-backdrop {
+        border-radius: 20px;
+        padding: 44px 8px 0;
+      }
+
       .hero-cutout-img {
-        max-width: 340px;
+        width: 112%;
+        max-width: none;
       }
 
       .login-modal {
-        padding: 28px 22px 24px;
+        padding: 28px 20px 24px;
       }
 
       .footer-inner {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        text-align: center;
       }
     }
   </style>
@@ -636,17 +728,14 @@
     <header class="site-header">
       <div class="container header-inner">
         <a href="index.html" class="brand-lockup">
-  <img src="assets/img/logo-poltek.png" alt="Logo POLTEK CWE" class="brand-logo-img">
-  <span class="brand-info">
-    <b>LMS POLTEK CWE</b>
-    <small>Learning Management System</small>
-  </span>
-</a>
+          <img src="assets/img/logo-poltek.png" alt="Logo POLTEK CWE" class="brand-logo-img">
+          <span class="brand-info">
+            <b>LMS POLTEK CWE</b>
+            <small>Learning Management System</small>
+          </span>
+        </a>
 
-        <div class="header-right">
-          <a href="#beranda" class="nav-link">Beranda</a>
-          <span class="campus-badge">Tahun Akademik 2026/2027</span>
-        </div>
+        <span class="campus-badge">TA 2026/2027</span>
       </div>
     </header>
 
@@ -654,7 +743,7 @@
     <main class="hero-section" id="beranda">
       <div class="container hero-grid">
         <div class="welcome-copy">
-          <span class="welcome-label">Portal Akademik Digital</span>
+          <span class="welcome-pill">Portal Akademik Digital</span>
           <h1>
             Selamat Datang di<br>
             Sistem Layanan<br>
@@ -669,17 +758,22 @@
               <span>Masuk ke Portal LMS</span>
               <span class="arrow">→</span>
             </button>
-            <span class="welcome-hint">Gunakan akun NIM atau NIDN terdaftar</span>
+            <span class="welcome-hint">Gunakan akun NIM, NIDN, atau email kampus</span>
           </div>
         </div>
 
-        <!-- GAMBAR ORANG CUTOUT TANPA KOTAK PEMBATAS -->
+        <!-- GAMBAR ROMBONGAN DENGAN BACKDROP BIRU LEMBUT -->
         <div class="welcome-visual">
-          <img
-            class="hero-cutout-img"
-            src="assets/img/mahasiswa-cwe.png"
-            alt="Mahasiswa Politeknik Citra Widya Edukasi"
-          >
+          <div class="visual-backdrop">
+            <div class="floating-tag">
+              <span>●</span> Civitas Akademika POLTEK CWE
+            </div>
+            <img
+              class="hero-cutout-img"
+              src="assets/img/mahasiswa-cwe.png"
+              alt="Mahasiswa Politeknik Citra Widya Edukasi"
+            >
+          </div>
         </div>
       </div>
     </main>
