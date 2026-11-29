@@ -42,7 +42,7 @@
     }
 
     /* =========================================
-       1. ANIMASI SKELETON SHIMMER (SAAT LOADING)
+       1. ANIMASI SKELETON SHIMMER
        ========================================= */
     .skel-box {
       display: inline-block;
@@ -83,6 +83,22 @@
     .app-shell {
       display: flex;
       min-height: 100vh;
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 58, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 45;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
     }
 
     .sidebar {
@@ -266,7 +282,7 @@
 
     .topbar {
       height: var(--topbar-h);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 0 32px;
@@ -281,7 +297,7 @@
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .menu-toggle {
@@ -326,7 +342,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 5px 14px 5px 6px;
+      padding: 4px 14px 4px 5px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #ffffff;
@@ -393,6 +409,7 @@
     body:not(.is-loading) .reveal-1 { animation-delay: 0.04s; }
     body:not(.is-loading) .reveal-2 { animation-delay: 0.12s; }
     body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
+    body:not(.is-loading) .reveal-4 { animation-delay: 0.28s; }
 
     .page-header {
       display: flex;
@@ -400,7 +417,7 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 16px;
-      margin-bottom: 26px;
+      margin-bottom: 20px;
     }
 
     .page-header h1 {
@@ -418,13 +435,121 @@
     }
 
     /* =========================================
-       5. KPI STATS GRID (4 KARTU)
+       5. BANNER PERINGATAN TUGAS (KLIK LANGSUNG KE KELAS)
+       ========================================= */
+    .pending-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #fcd34d;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.08);
+      text-decoration: none;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .pending-alert:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(217, 119, 6, 0.14);
+    }
+
+    .pending-alert.hidden {
+      display: none !important;
+    }
+
+    .alert-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .alert-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #f59e0b;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .alert-icon-box::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 14px;
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
+    .alert-text {
+      min-width: 0;
+    }
+
+    .alert-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #b45309;
+      margin-bottom: 2px;
+    }
+
+    .alert-text b {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #78350f;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .alert-text small {
+      display: block;
+      font-size: 12px;
+      color: #92400e;
+    }
+
+    .alert-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       6. KPI STATS GRID (4 KARTU -> 2x2 DI HP)
        ========================================= */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 18px;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .stat-card {
@@ -442,11 +567,23 @@
       box-shadow: 0 12px 24px rgba(11, 31, 58, 0.06);
     }
 
+    .stat-card.clickable-warning {
+      cursor: pointer;
+      border-color: #fde68a;
+      background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    }
+
+    .stat-card.clickable-warning .stat-icon {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
     .stat-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .stat-label {
@@ -463,6 +600,7 @@
       color: var(--blue-primary);
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
 
     .stat-value {
@@ -480,7 +618,7 @@
     }
 
     /* =========================================
-       6. PANEL KELAS YANG DIIKUTI
+       7. PANEL KELAS YANG DIIKUTI
        ========================================= */
     .panel-card {
       background: var(--surface);
@@ -494,6 +632,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin-bottom: 20px;
     }
 
@@ -518,6 +657,7 @@
       font-size: 12.5px;
       font-weight: 600;
       text-decoration: none;
+      white-space: nowrap;
       transition: all 0.2s ease;
     }
 
@@ -630,8 +770,13 @@
       font-weight: 600;
     }
 
+    .tag-chip.has-task {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
     /* =========================================
-       7. RESPONSIVE (TABLET & HP)
+       8. RESPONSIVE (TABLET & HP RINGKAS 2x2)
        ========================================= */
     @media (max-width: 1100px) {
       .stats-grid {
@@ -661,26 +806,109 @@
       }
 
       .topbar {
-        padding: 0 18px;
+        padding: 0 16px;
+        height: 64px;
       }
 
       .semester-pill {
         display: none;
       }
 
-      .content-area {
-        padding: 22px 18px;
+      .user-chip span {
+        max-width: 115px;
       }
 
-      .stats-grid,
+      .content-area {
+        padding: 18px 16px 28px;
+      }
+
+      .page-header {
+        margin-bottom: 16px;
+      }
+
+      .page-header h1 {
+        font-size: 21px;
+      }
+
+      .page-header p {
+        font-size: 12.5px;
+      }
+
+      /* Banner Peringatan Tugas di HP */
+      .pending-alert {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px 16px;
+        gap: 12px;
+      }
+
+      .alert-text b {
+        white-space: normal;
+        font-size: 13.5px;
+      }
+
+      .alert-cta {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* 4 Kartu Ringkasan Jadi Grid 2x2 Rapi (Tidak Memanjang ke Bawah) */
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .stat-card {
+        padding: 14px 15px;
+        border-radius: 14px;
+      }
+
+      .stat-top {
+        margin-bottom: 8px;
+      }
+
+      .stat-label {
+        font-size: 11.5px;
+        line-height: 1.3;
+      }
+
+      .stat-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+      }
+
+      .stat-icon svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .stat-value {
+        font-size: 22px;
+      }
+
+      .stat-sub {
+        font-size: 10.5px;
+        margin-top: 4px;
+      }
+
+      /* Panel Kelas di HP */
+      .panel-card {
+        padding: 18px 16px;
+      }
+
       .courses-grid {
         grid-template-columns: 1fr;
+        gap: 14px;
       }
     }
   </style>
 </head>
 
 <body class="is-loading">
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
   <div class="app-shell">
     <!-- SIDEBAR NAVIGASI -->
@@ -718,7 +946,6 @@
 
           <div class="nav-section-label">Kelas Saya</div>
 
-          <!-- SKELETON SIDEBAR KELAS -->
           <div class="skeleton-only">
             <div class="course-nav-item">
               <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
@@ -734,32 +961,24 @@
                 <div class="skel-box" style="width:45%;height:10px;"></div>
               </div>
             </div>
-            <div class="course-nav-item">
-              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
-              <div style="flex:1;">
-                <div class="skel-box" style="width:88%;height:13px;margin-bottom:5px;"></div>
-                <div class="skel-box" style="width:45%;height:10px;"></div>
-              </div>
-            </div>
           </div>
 
-          <!-- DATA ASLI SIDEBAR KELAS -->
           <div class="real-content" id="sidebarCourses">
-            <a href="f-kelas.html" class="course-nav-item">
+            <a href="f-kelas.html?kelasId=1" class="course-nav-item">
               <div class="course-avatar">M</div>
               <div class="course-nav-meta">
                 <b>Matematika Terapan</b>
                 <small>TRPL 2024</small>
               </div>
             </a>
-            <a href="f-kelas.html" class="course-nav-item">
+            <a href="f-kelas.html?kelasId=2" class="course-nav-item">
               <div class="course-avatar">P</div>
               <div class="course-nav-meta">
                 <b>Pemrograman Dasar</b>
                 <small>TRPL 2024</small>
               </div>
             </a>
-            <a href="f-kelas.html" class="course-nav-item">
+            <a href="f-kelas.html?kelasId=3" class="course-nav-item">
               <div class="course-avatar">R</div>
               <div class="course-nav-meta">
                 <b>Rekayasa Perangkat Lunak</b>
@@ -791,13 +1010,11 @@
         <div class="topbar-right">
           <span class="semester-pill">TA 2026/2027</span>
 
-          <!-- Skeleton Profil Topbar -->
           <div class="user-chip skeleton-only">
             <div class="skel-box skel-circle" style="width:34px;height:34px;"></div>
-            <div class="skel-box" style="width:115px;height:14px;"></div>
+            <div class="skel-box" style="width:110px;height:14px;"></div>
           </div>
 
-          <!-- Profil Topbar (Otomatis Foto Google jika ada, atau Inisial jika login manual) -->
           <div class="user-chip real-content">
             <div class="user-avatar-wrap" id="userAvatarContainer">
               <span id="userInitial">M</span>
@@ -811,53 +1028,70 @@
         <!-- HEADER HALAMAN -->
         <div class="page-header">
           <div class="skeleton-only" style="width:100%;max-width:440px;">
-            <div class="skel-box" style="width:65%;height:30px;margin-bottom:10px;"></div>
-            <div class="skel-box" style="width:95%;height:15px;"></div>
+            <div class="skel-box" style="width:65%;height:28px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:92%;height:14px;"></div>
           </div>
 
           <div class="real-content reveal reveal-1">
             <h1 id="welcomeHeading">Dashboard Mahasiswa</h1>
-            <p>Pantau mata kuliah, tenggat tugas, dan perkembangan akademik Anda secara terpadu.</p>
+            <p>Pantau mata kuliah, tenggat tugas, dan perkembangan akademik Anda.</p>
           </div>
         </div>
 
-        <!-- SKELETON 4 KARTU RINGKASAN -->
+        <!-- =======================================================
+             BANNER PERINGATAN TUGAS BELUM DIKERJAKAN (DIRECT REDIRECT)
+             ======================================================= -->
+        <a href="f-kelas.html?kelasId=2&tab=tugas" class="pending-alert real-content reveal reveal-1" id="pendingTaskBanner">
+          <div class="alert-left">
+            <div class="alert-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="alert-text">
+              <span class="alert-badge" id="alertBadgeText">1 Tugas Belum Dikerjakan</span>
+              <b id="alertTaskTitle">Pemrograman Dasar — Pengambilan Nilai Praktikum</b>
+              <small id="alertTaskDeadline">Ketuk untuk langsung masuk ke kelas dan kerjakan tugas</small>
+            </div>
+          </div>
+          <span class="alert-cta">Buka Kelas Tugas →</span>
+        </a>
+
+        <!-- SKELETON 4 KARTU RINGKASAN (2x2 DI HP) -->
         <section class="stats-grid skeleton-only">
           <div class="stat-card">
             <div class="stat-top">
-              <div class="skel-box" style="width:95px;height:14px;"></div>
-              <div class="skel-box" style="width:34px;height:34px;"></div>
+              <div class="skel-box" style="width:85px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
             </div>
-            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
-            <div class="skel-box" style="width:130px;height:12px;"></div>
+            <div class="skel-box" style="width:42px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:110px;height:11px;"></div>
           </div>
           <div class="stat-card">
             <div class="stat-top">
-              <div class="skel-box" style="width:120px;height:14px;"></div>
-              <div class="skel-box" style="width:34px;height:34px;"></div>
+              <div class="skel-box" style="width:100px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
             </div>
-            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
-            <div class="skel-box" style="width:140px;height:12px;"></div>
+            <div class="skel-box" style="width:42px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:115px;height:11px;"></div>
           </div>
           <div class="stat-card">
             <div class="stat-top">
-              <div class="skel-box" style="width:110px;height:14px;"></div>
-              <div class="skel-box" style="width:34px;height:34px;"></div>
+              <div class="skel-box" style="width:95px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
             </div>
-            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
-            <div class="skel-box" style="width:150px;height:12px;"></div>
+            <div class="skel-box" style="width:42px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:120px;height:11px;"></div>
           </div>
           <div class="stat-card">
             <div class="stat-top">
-              <div class="skel-box" style="width:90px;height:14px;"></div>
-              <div class="skel-box" style="width:34px;height:34px;"></div>
+              <div class="skel-box" style="width:85px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
             </div>
-            <div class="skel-box" style="width:54px;height:32px;margin-bottom:8px;"></div>
-            <div class="skel-box" style="width:135px;height:12px;"></div>
+            <div class="skel-box" style="width:48px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:110px;height:11px;"></div>
           </div>
         </section>
 
-        <!-- DATA ASLI 4 KARTU RINGKASAN -->
+        <!-- DATA ASLI 4 KARTU RINGKASAN (2x2 DI HP) -->
         <section class="stats-grid real-content reveal reveal-2">
           <div class="stat-card">
             <div class="stat-top">
@@ -867,10 +1101,10 @@
               </div>
             </div>
             <div class="stat-value" id="statKelas">3</div>
-            <div class="stat-sub">Kelas semester berjalan</div>
+            <div class="stat-sub">Semester berjalan</div>
           </div>
 
-          <div class="stat-card">
+          <div class="stat-card clickable-warning" id="cardTugasBelum" title="Klik untuk langsung ke kelas tugas yang belum selesai">
             <div class="stat-top">
               <span class="stat-label">Tugas Belum Selesai</span>
               <div class="stat-icon">
@@ -878,7 +1112,7 @@
               </div>
             </div>
             <div class="stat-value" id="statBelum">1</div>
-            <div class="stat-sub">Perlu segera dikerjakan</div>
+            <div class="stat-sub" id="statBelumSub">Klik untuk kerjakan →</div>
           </div>
 
           <div class="stat-card">
@@ -889,7 +1123,7 @@
               </div>
             </div>
             <div class="stat-value" id="statSelesai">3</div>
-            <div class="stat-sub">Status pengumpulan tepat waktu</div>
+            <div class="stat-sub">Pengumpulan selesai</div>
           </div>
 
           <div class="stat-card">
@@ -900,7 +1134,7 @@
               </div>
             </div>
             <div class="stat-value" id="statNilai">90</div>
-            <div class="stat-sub">Rata-rata evaluasi praktik</div>
+            <div class="stat-sub">Rata-rata praktik</div>
           </div>
         </section>
 
@@ -967,7 +1201,7 @@
               <div class="course-body">
                 <p class="course-lecturer">Laksmi Anindyati · 40 mahasiswa</p>
                 <div class="course-footer">
-                  <a href="f-kelas.html" class="open-course-link">BUKA KELAS →</a>
+                  <a href="f-kelas.html?kelasId=1" class="open-course-link">BUKA KELAS →</a>
                   <span class="tag-chip">Aktif</span>
                 </div>
               </div>
@@ -981,8 +1215,8 @@
               <div class="course-body">
                 <p class="course-lecturer">Laksmi Anindyati · 38 mahasiswa</p>
                 <div class="course-footer">
-                  <a href="f-kelas.html" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip">Aktif</span>
+                  <a href="f-kelas.html?kelasId=2" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip has-task">1 Tugas</span>
                 </div>
               </div>
             </article>
@@ -995,7 +1229,7 @@
               <div class="course-body">
                 <p class="course-lecturer">Dwi Prasetyo · 35 mahasiswa</p>
                 <div class="course-footer">
-                  <a href="f-kelas.html" class="open-course-link">BUKA KELAS →</a>
+                  <a href="f-kelas.html?kelasId=3" class="open-course-link">BUKA KELAS →</a>
                   <span class="tag-chip">Aktif</span>
                 </div>
               </div>
@@ -1011,10 +1245,11 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
       const menuToggleBtn = document.getElementById('menuToggleBtn');
       const logoutBtn = document.getElementById('logoutBtn');
 
-      // 1. Tampilkan Nama & Foto Profil Google (jika login via Google)
+      // 1. Tampilkan Nama & Foto Profil Google
       const userRaw = localStorage.getItem('user');
       let userObj = null;
       if (userRaw) {
@@ -1042,12 +1277,17 @@
         document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
       }
 
-      // 2. Toggle Sidebar Mobile
-      menuToggleBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('open');
-      });
+      // 2. Toggle Sidebar Mobile + Overlay
+      function toggleSidebar(forceClose = false) {
+        const isOpen = forceClose ? false : !sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', isOpen);
+        sidebarOverlay.classList.toggle('active', isOpen);
+      }
 
-      // 3. Logout (Tetap jaga data "Ingat Saya" di perangkat)
+      menuToggleBtn.addEventListener('click', () => toggleSidebar());
+      sidebarOverlay.addEventListener('click', () => toggleSidebar(true));
+
+      // 3. Logout (Jaga data "Ingat Saya")
       logoutBtn.addEventListener('click', () => {
         localStorage.removeItem('lms_role');
         localStorage.removeItem('lms_user');
@@ -1056,9 +1296,29 @@
         window.location.href = '../../index.html';
       });
 
-      // 4. Selesaikan Skeleton & Tampilkan Konten
+      // 4. Navigasi Langsung ke Kelas Tugas Belum Dikerjakan
+      let targetCourseUrl = 'f-kelas.html?kelasId=2&tab=tugas';
+      let targetCourseId = '2';
+
+      function goToPendingTaskCourse() {
+        localStorage.setItem('selected_kelas_id', targetCourseId);
+        localStorage.setItem('open_tab', 'tugas');
+        window.location.href = targetCourseUrl;
+      }
+
+      const pendingBanner = document.getElementById('pendingTaskBanner');
+      const cardTugasBelum = document.getElementById('cardTugasBelum');
+
+      pendingBanner.addEventListener('click', (e) => {
+        e.preventDefault();
+        goToPendingTaskCourse();
+      });
+
+      cardTugasBelum.addEventListener('click', goToPendingTaskCourse);
+
+      // 5. Selesaikan Skeleton
       const startTime = Date.now();
-      const minSkeletonDuration = 650;
+      const minSkeletonDuration = 600;
 
       function revealDashboard() {
         const elapsed = Date.now() - startTime;
@@ -1068,16 +1328,42 @@
         }, remaining);
       }
 
-      // 5. Ambil Data Live dari Backend Spring Boot
+      // 6. Ambil Data Live dari Backend Spring Boot
       try {
         if (userObj && userObj.id) {
           const res = await fetch(`${API_BASE_URL}/api/mahasiswa/dashboard/${userObj.id}`);
           if (res.ok) {
             const dashData = await res.json();
+
             if (dashData.totalKelas !== undefined) document.getElementById('statKelas').textContent = dashData.totalKelas;
-            if (dashData.tugasBelumSelesai !== undefined) document.getElementById('statBelum').textContent = dashData.tugasBelumSelesai;
+            if (dashData.tugasBelumSelesai !== undefined) {
+              document.getElementById('statBelum').textContent = dashData.tugasBelumSelesai;
+
+              if (dashData.tugasBelumSelesai === 0) {
+                pendingBanner.classList.add('hidden');
+                cardTugasBelum.classList.remove('clickable-warning');
+                document.getElementById('statBelumSub').textContent = 'Semua tugas selesai';
+              } else {
+                document.getElementById('alertBadgeText').textContent =
+                  `${dashData.tugasBelumSelesai} Tugas Belum Dikerjakan`;
+              }
+            }
             if (dashData.tugasSelesai !== undefined) document.getElementById('statSelesai').textContent = dashData.tugasSelesai;
             if (dashData.nilaiTerbaru !== undefined) document.getElementById('statNilai').textContent = dashData.nilaiTerbaru;
+
+            // Jika backend mengirim detail tugas belum selesai pertama (kelasId, namaKelas, judulTugas)
+            if (dashData.tugasPrioritas) {
+              const tp = dashData.tugasPrioritas;
+              targetCourseId = tp.kelasId || targetCourseId;
+              targetCourseUrl = `f-kelas.html?kelasId=${targetCourseId}&tab=tugas`;
+              pendingBanner.href = targetCourseUrl;
+              document.getElementById('alertTaskTitle').textContent =
+                `${tp.namaKelas || 'Mata Kuliah'} — ${tp.judulTugas || 'Tugas Baru'}`;
+              if (tp.deadline) {
+                document.getElementById('alertTaskDeadline').textContent =
+                  `Batas waktu: ${tp.deadline} · Ketuk untuk langsung masuk ke kelas`;
+              }
+            }
           }
         }
       } catch (err) {
