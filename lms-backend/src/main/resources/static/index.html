@@ -157,24 +157,24 @@
       letter-spacing: 0.3px;
     }
 
-    /* HERO SECTION (TANPA PADDING BAWAH AGAR FOTO MENEMPEL RAPI KE GARIS FOOTER) */
+    /* HERO SECTION: SEJAJAR TENGAH SECARA VERTIKAL */
     .hero-section {
       flex: 1;
       display: flex;
-      align-items: stretch;
-      padding-top: 36px;
+      align-items: center;
+      padding: 40px 0;
       background: radial-gradient(circle at 75% 45%, #eff6ff 0%, #ffffff 60%);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
+      grid-template-columns: 0.9fr 1.1fr;
       align-items: center;
-      gap: 32px;
+      gap: 40px;
     }
 
     .welcome-copy {
-      padding-bottom: 48px;
+      padding-bottom: 0;
       animation: fadeUp 0.75s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
@@ -266,32 +266,28 @@
     }
 
     /* =======================================================
-       HERO VISUAL: CUTOUT TRANSPARAN BESAR TANPA PEMBATAS
+       HERO VISUAL: SEJAJAR TENGAH & LEBIH BESAR
        ======================================================= */
     .welcome-visual {
-      align-self: end; /* Menempel ke bagian bawah hero */
       display: flex;
       justify-content: center;
-      align-items: flex-end;
-      height: 100%;
+      align-items: center;
+      width: 100%;
       animation: fadeUp 0.85s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .hero-cutout-img {
-      width: 100%;
-      max-width: 620px; /* Ukuran besar & proporsional */
-      max-height: calc(100vh - 145px);
+      width: 112%;
+      max-width: 720px;
       height: auto;
       object-fit: contain;
-      object-position: bottom center;
       display: block;
-      /* Efek drop-shadow halus mengikuti siluet tubuh (bukan kotak) */
-      filter: drop-shadow(0 18px 28px rgba(15, 41, 74, 0.14));
+      filter: drop-shadow(0 16px 26px rgba(15, 41, 74, 0.14));
       transition: transform 0.5s ease;
     }
 
     .welcome-visual:hover .hero-cutout-img {
-      transform: translateY(-4px) scale(1.015);
+      transform: translateY(-4px) scale(1.02);
     }
 
     /* FOOTER */
@@ -593,10 +589,6 @@
         text-align: center;
       }
 
-      .welcome-copy {
-        padding-bottom: 12px;
-      }
-
       .welcome-copy p {
         margin-left: auto;
         margin-right: auto;
@@ -607,8 +599,8 @@
       }
 
       .hero-cutout-img {
-        max-width: 440px;
-        max-height: 420px;
+        width: 100%;
+        max-width: 480px;
       }
     }
 
@@ -688,7 +680,6 @@
         </div>
 
         <!-- GAMBAR ORANG CUTOUT TANPA KOTAK PEMBATAS -->
-<!-- GAMBAR ORANG CUTOUT TANPA KOTAK PEMBATAS -->
         <div class="welcome-visual">
           <img
             class="hero-cutout-img"
