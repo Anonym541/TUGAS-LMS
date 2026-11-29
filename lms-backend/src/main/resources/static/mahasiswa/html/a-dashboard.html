@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LMS POLTEK CWE | Sistem Pembelajaran Digital</title>
-  <link rel="icon" type="image/png" href="assets/img/logo-poltek.png">
-
-  <!-- Google Identity Services -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>Dashboard Mahasiswa | LMS POLTEK CWE</title>
+  <link rel="icon" type="image/png" href="../../assets/img/logo-poltek.png">
 
   <!-- Font Akademik Modern -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,9 +19,12 @@
       --blue-soft: #eff6ff;
       --blue-border: #dbeafe;
       --text-dark: #0f172a;
-      --text-muted: #475569;
+      --text-muted: #64748b;
       --border: #e2e8f0;
-      --bg-page: #ffffff;
+      --bg-page: #f8fafc;
+      --surface: #ffffff;
+      --sidebar-w: 264px;
+      --topbar-h: 72px;
     }
 
     *, *::before, *::after {
@@ -33,9 +33,7 @@
       padding: 0;
     }
 
-    html, body {
-      width: 100%;
-      min-height: 100vh;
+    body {
       background-color: var(--bg-page);
       color: var(--text-dark);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -43,949 +41,1051 @@
       overflow-x: hidden;
     }
 
-    /* WRAPPER HALAMAN UTAMA (FULL SCREEN SPLIT) */
-    .page-wrapper {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      transition: filter 0.35s ease, transform 0.35s ease;
-    }
-
-    body.modal-open {
-      overflow: hidden;
-    }
-
-    body.modal-open .page-wrapper {
-      filter: blur(8px);
-      transform: scale(0.99);
-      pointer-events: none;
+    /* =========================================
+       1. ANIMASI SKELETON SHIMMER (SAAT LOADING)
+       ========================================= */
+    .skel-box {
+      display: inline-block;
+      background: linear-gradient(
+        90deg,
+        #e2e8f0 0%,
+        #f1f5f9 45%,
+        #dbeafe 55%,
+        #e2e8f0 100%
+      );
+      background-size: 250% 100%;
+      animation: skeletonShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+      color: transparent !important;
       user-select: none;
     }
 
-    /* KOLOM KIRI */
-    .left-panel {
+    .skel-circle {
+      border-radius: 50% !important;
+    }
+
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    body.is-loading .real-content {
+      display: none !important;
+    }
+
+    body:not(.is-loading) .skeleton-only {
+      display: none !important;
+    }
+
+    /* =========================================
+       2. LAYOUT UTAMA (SIDEBAR + MAIN)
+       ========================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 100vh;
-      padding: 32px 56px 28px 64px;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(29, 78, 216, 0.05) 0%, transparent 45%),
-        #ffffff;
-      position: relative;
-      z-index: 2;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
     }
 
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      animation: fadeDown 0.6s ease both;
-    }
-
-    .brand-lockup {
+    .sidebar-brand {
+      height: var(--topbar-h);
+      padding: 0 22px;
       display: flex;
       align-items: center;
       gap: 12px;
+      border-bottom: 1px solid var(--border);
       text-decoration: none;
     }
 
-    .brand-logo-img {
-      width: 42px;
-      height: 42px;
+    .sidebar-brand img {
+      width: 38px;
+      height: 38px;
       object-fit: contain;
-      display: block;
     }
 
-    .brand-info b {
+    .sidebar-brand b {
       display: block;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
-      letter-spacing: 0.2px;
       color: var(--navy);
+      line-height: 1.2;
     }
 
-    .brand-info small {
+    .sidebar-brand small {
       display: block;
-      margin-top: 1px;
-      color: var(--text-muted);
       font-size: 9.5px;
       font-weight: 600;
-      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
       text-transform: uppercase;
     }
 
-    .campus-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 13px;
-      background: var(--blue-soft);
-      color: var(--blue-primary);
-      border: 1px solid var(--blue-border);
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 14px;
     }
 
-    .campus-badge::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-    }
-
-    .welcome-copy {
-      max-width: 500px;
-      margin: auto 0;
-      padding: 36px 0;
-      animation: fadeUp 0.75s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .welcome-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      margin-bottom: 22px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-border);
-      color: var(--blue-primary);
-      font-size: 11px;
+    .nav-section-label {
+      padding: 0 12px;
+      margin: 18px 0 8px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 1.1px;
       text-transform: uppercase;
+      color: #94a3b8;
     }
 
-    .welcome-copy h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      color: var(--navy);
-      font-size: clamp(34px, 3.6vw, 52px);
-      line-height: 1.14;
-      font-weight: 800;
-      letter-spacing: -1.3px;
-      margin-bottom: 20px;
-    }
-
-    .welcome-copy h1 span {
-      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .welcome-copy p {
-      color: var(--text-muted);
-      font-size: 14.5px;
-      line-height: 1.8;
-      margin-bottom: 32px;
-    }
-
-    .welcome-actions {
+    .nav-item {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .primary-btn {
-      height: 52px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 0 30px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
-      transition: all 0.25s ease;
-    }
-
-    .primary-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(29, 78, 216, 0.36);
-    }
-
-    .primary-btn .arrow {
-      font-size: 18px;
-      transition: transform 0.25s ease;
-    }
-
-    .primary-btn:hover .arrow {
-      transform: translateX(4px);
-    }
-
-    .welcome-hint {
-      color: #64748b;
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .left-footer {
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 12px;
-      color: #64748b;
-      font-size: 11.5px;
-    }
-
-    /* KOLOM KANAN: SLIDESHOW */
-    .right-showcase {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      min-height: 620px;
-      overflow: hidden;
-      background: linear-gradient(155deg, #0b1f3a 0%, #173b6c 55%, #1d4ed8 100%);
-    }
-
-    .slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      visibility: hidden;
-      transform: scale(1.03);
-      transition: opacity 0.85s ease, transform 1.1s ease, visibility 0.85s ease;
-      z-index: 2;
-    }
-
-    .slide.active {
-      opacity: 1;
-      visibility: visible;
-      transform: scale(1);
-    }
-
-    .slide-photo-full {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-    }
-
-    .slide-gradient {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(11, 31, 58, 0.12) 0%,
-        rgba(11, 31, 58, 0.05) 55%,
-        rgba(11, 31, 58, 0.82) 100%
-      );
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .showcase-footer {
-      position: absolute;
-      left: 36px;
-      right: 36px;
-      bottom: 30px;
-      z-index: 5;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .slide-caption-box {
-      color: #ffffff;
-      max-width: 440px;
-    }
-
-    .slide-caption-box span {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #93c5fd;
+      padding: 11px 14px;
       margin-bottom: 4px;
+      border-radius: 10px;
+      color: #475569;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.2s ease;
     }
 
-    .slide-caption-box h3 {
+    .nav-item:hover {
+      background: #f1f5f9;
+      color: var(--navy);
+    }
+
+    .nav-item.active {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .course-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
+      transition: background 0.2s ease;
+    }
+
+    .course-nav-item:hover {
+      background: #f1f5f9;
+    }
+
+    .course-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 19px;
+      font-size: 13px;
       font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .course-nav-meta b {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-dark);
       line-height: 1.3;
     }
 
-    .slider-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .slider-dots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin-right: 6px;
-    }
-
-    .dot-btn {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(255, 255, 255, 0.35);
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .dot-btn.active {
-      width: 26px;
-      background: #ffffff;
-    }
-
-    .nav-circle-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(15, 23, 42, 0.35);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-circle-btn:hover {
-      background: #ffffff;
-      color: var(--navy);
-    }
-
-    /* POPUP MODAL LOGIN */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(11, 31, 58, 0.52);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
-    }
-
-    .modal-backdrop.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .login-modal {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 34px 30px 28px;
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 28px 60px rgba(11, 31, 58, 0.28);
-      transform: translateY(24px) scale(0.95);
-      opacity: 0;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-    }
-
-    .modal-backdrop.active .login-modal {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 34px;
-      height: 34px;
-      border: none;
-      border-radius: 10px;
-      background: #f1f5f9;
-      color: #64748b;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .modal-close:hover {
-      background: #e2e8f0;
-      color: var(--text-dark);
-      transform: rotate(90deg);
-    }
-
-    .modal-header {
-      margin-bottom: 22px;
-    }
-
-    .modal-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 11px;
-      border-radius: 6px;
-      background: var(--blue-soft);
-      color: var(--blue-primary);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .modal-header h2 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.5px;
-    }
-
-    .modal-header p {
-      margin-top: 5px;
-      font-size: 13px;
+    .course-nav-meta small {
+      font-size: 11px;
       color: var(--text-muted);
-      line-height: 1.55;
     }
 
-    .field-group {
-      margin-bottom: 15px;
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border);
     }
 
-    .field-label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #334155;
-    }
-
-    .input-shell {
-      position: relative;
+    .logout-btn {
+      width: 100%;
       display: flex;
       align-items: center;
-    }
-
-    .input-icon {
-      position: absolute;
-      left: 13px;
-      color: #94a3b8;
-      display: flex;
-      pointer-events: none;
-      transition: color 0.2s ease;
-    }
-
-    .login-form input[type="text"],
-    .login-form input[type="password"] {
-      width: 100%;
-      height: 46px;
-      padding: 0 40px 0 40px;
-      border: 1.5px solid var(--border);
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid transparent;
       border-radius: 10px;
-      outline: none;
-      background: #f8fafc;
-      color: var(--text-dark);
+      background: transparent;
+      color: #475569;
       font-family: inherit;
       font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .login-form input::placeholder {
-      color: #94a3b8;
+    .logout-btn:hover {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
     }
 
-    .login-form input:focus {
-      background: #ffffff;
-      border-color: var(--blue-primary);
-      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
-    }
-
-    .input-shell:focus-within .input-icon {
-      color: var(--blue-primary);
-    }
-
-    .toggle-pwd {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
-      padding: 6px;
+    /* =========================================
+       3. TOPBAR & PROFIL GOOGLE
+       ========================================= */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-w);
       display: flex;
-      border-radius: 6px;
+      flex-direction: column;
+      min-width: 0;
     }
 
-    .remember-row {
+    .topbar {
+      height: var(--topbar-h);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: -2px 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
-    .remember-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      user-select: none;
-    }
-
-    .remember-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--blue-primary);
-      cursor: pointer;
-    }
-
-    .submit-btn {
-      width: 100%;
-      height: 46px;
+    .topbar-left {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
+      gap: 14px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--navy);
+      place-items: center;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.24);
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb strong {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .semester-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .user-avatar-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--blue-primary) 0%, var(--navy) 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1.5px solid var(--blue-border);
+    }
+
+    .user-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .user-chip span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================
+       4. CONTENT AREA & ANIMASI MASUK
+       ========================================= */
+    .content-area {
+      padding: 32px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    body:not(.is-loading) .reveal {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    body:not(.is-loading) .reveal-1 { animation-delay: 0.04s; }
+    body:not(.is-loading) .reveal-2 { animation-delay: 0.12s; }
+    body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .page-header h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.6px;
+    }
+
+    .page-header p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* =========================================
+       5. KPI STATS GRID (4 KARTU)
+       ========================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue-border);
+      box-shadow: 0 12px 24px rgba(11, 31, 58, 0.06);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .stat-value {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .stat-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       6. PANEL KELAS YANG DIIKUTI
+       ========================================= */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .panel-head h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .panel-head span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .outline-btn {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
       transition: all 0.2s ease;
     }
 
-    .submit-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.3);
+    .outline-btn:hover {
+      background: var(--blue-primary);
+      color: #ffffff;
     }
 
-    .login-divider {
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .course-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(11, 31, 58, 0.08);
+    }
+
+    .course-banner {
+      padding: 22px 20px;
+      min-height: 122px;
+      background: linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-banner.variant-2 {
+      background: linear-gradient(135deg, #0f294a 0%, #0284c7 100%);
+    }
+
+    .course-banner.variant-3 {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    .course-banner::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -25px;
+      bottom: -35px;
+    }
+
+    .course-banner h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .course-banner span {
+      font-size: 12px;
+      color: #bfdbfe;
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+    }
+
+    .course-body {
+      padding: 16px 20px;
+    }
+
+    .course-lecturer {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .course-footer {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 20px 0 16px;
-      color: #94a3b8;
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.8px;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
     }
 
-    .login-divider::before,
-    .login-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .google-login {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-
-    .demo-note {
-      padding: 12px 14px;
-      border: 1px solid var(--blue-border);
-      border-left: 3.5px solid var(--blue-primary);
-      border-radius: 10px;
-      background: var(--blue-soft);
-      color: #334155;
-      font-size: 11.5px;
-      line-height: 1.6;
-    }
-
-    .demo-note b {
-      display: block;
-      margin-bottom: 2px;
-      color: var(--navy);
+    .open-course-link {
       font-size: 12px;
-    }
-
-    .demo-note code {
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: #ffffff;
+      font-weight: 700;
       color: var(--blue-primary);
-      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+
+    .open-course-link:hover {
+      text-decoration: underline;
+    }
+
+    .tag-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #059669;
       font-size: 11px;
+      font-weight: 600;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* =========================================
+       7. RESPONSIVE (TABLET & HP)
+       ========================================= */
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .courses-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
 
-    @media (max-width: 1024px) {
-      .page-wrapper { grid-template-columns: 1fr; }
-      .left-panel { min-height: auto; padding: 24px 28px 36px; }
-      .welcome-copy { max-width: 600px; padding: 36px 0 24px; }
-      .left-footer { display: none; }
-      .right-showcase { height: 460px; min-height: 420px; }
-    }
+      .sidebar.open {
+        transform: translateX(0);
+      }
 
-    @media (max-width: 640px) {
-      .left-panel { padding: 20px 20px 30px; }
-      .brand-logo-img { width: 36px; height: 36px; }
-      .brand-info b { font-size: 13.5px; }
-      .brand-info small { font-size: 8.5px; }
-      .campus-badge { font-size: 10px; padding: 5px 10px; }
-      .welcome-copy h1 { font-size: 30px; }
-      .primary-btn { width: 100%; }
-      .right-showcase { height: 360px; min-height: 340px; }
-      .showcase-footer { left: 20px; right: 20px; bottom: 18px; }
-      .slide-caption-box h3 { font-size: 15px; }
-      .nav-circle-btn { display: none; }
+      .main-wrapper {
+        margin-left: 0;
+      }
+
+      .menu-toggle {
+        display: grid;
+      }
+
+      .topbar {
+        padding: 0 18px;
+      }
+
+      .semester-pill {
+        display: none;
+      }
+
+      .content-area {
+        padding: 22px 18px;
+      }
+
+      .stats-grid,
+      .courses-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 
-<body>
+<body class="is-loading">
 
-  <div class="page-wrapper" id="pageWrapper">
-    <div class="left-panel">
-      <header class="top-bar">
-        <a href="index.html" class="brand-lockup">
-          <img src="assets/img/logo-poltek.png" alt="Logo POLTEK CWE" class="brand-logo-img">
-          <span class="brand-info">
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <a href="a-dashboard.html" class="sidebar-brand">
+          <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
+          <div>
             <b>LMS POLTEK CWE</b>
-            <small>Learning Management System</small>
-          </span>
+            <small>Portal Mahasiswa</small>
+          </div>
         </a>
-        <span class="campus-badge">TA 2026/2027</span>
+
+        <div class="sidebar-scroll">
+          <a href="a-dashboard.html" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="b-kalender.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Kalender</span>
+          </a>
+          <a href="c-tugas.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Daftar Tugas</span>
+          </a>
+          <a href="d-pengaturan.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Pengaturan</span>
+          </a>
+          <a href="e-arsip.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            <span>Arsip Kelas</span>
+          </a>
+
+          <div class="nav-section-label">Kelas Saya</div>
+
+          <!-- SKELETON SIDEBAR KELAS -->
+          <div class="skeleton-only">
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:82%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
+            </div>
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:74%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
+            </div>
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:88%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DATA ASLI SIDEBAR KELAS -->
+          <div class="real-content" id="sidebarCourses">
+            <a href="f-kelas.html" class="course-nav-item">
+              <div class="course-avatar">M</div>
+              <div class="course-nav-meta">
+                <b>Matematika Terapan</b>
+                <small>TRPL 2024</small>
+              </div>
+            </a>
+            <a href="f-kelas.html" class="course-nav-item">
+              <div class="course-avatar">P</div>
+              <div class="course-nav-meta">
+                <b>Pemrograman Dasar</b>
+                <small>TRPL 2024</small>
+              </div>
+            </a>
+            <a href="f-kelas.html" class="course-nav-item">
+              <div class="course-avatar">R</div>
+              <div class="course-nav-meta">
+                <b>Rekayasa Perangkat Lunak</b>
+                <small>TRPL 2024</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" id="logoutBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar dari LMS</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN KANAN -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Buka menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">Portal / <strong>Dashboard</strong></div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="semester-pill">TA 2026/2027</span>
+
+          <!-- Skeleton Profil Topbar -->
+          <div class="user-chip skeleton-only">
+            <div class="skel-box skel-circle" style="width:34px;height:34px;"></div>
+            <div class="skel-box" style="width:115px;height:14px;"></div>
+          </div>
+
+          <!-- Profil Topbar (Otomatis Foto Google jika ada, atau Inisial jika login manual) -->
+          <div class="user-chip real-content">
+            <div class="user-avatar-wrap" id="userAvatarContainer">
+              <span id="userInitial">M</span>
+            </div>
+            <span id="userDisplayName">Mahasiswa CWE</span>
+          </div>
+        </div>
       </header>
 
-      <main class="welcome-copy">
-        <span class="welcome-pill">Portal Akademik Digital</span>
-        <h1>
-          Selamat Datang di<br>
-          Sistem Layanan<br>
-          <span>Pembelajaran.</span>
-        </h1>
-        <p>
-          LMS POLTEK CWE merupakan platform pembelajaran digital terpadu yang dirancang untuk mendukung perkuliahan, distribusi materi, serta evaluasi akademik bagi mahasiswa dan dosen Politeknik Citra Widya Edukasi.
-        </p>
+      <main class="content-area">
+        <!-- HEADER HALAMAN -->
+        <div class="page-header">
+          <div class="skeleton-only" style="width:100%;max-width:440px;">
+            <div class="skel-box" style="width:65%;height:30px;margin-bottom:10px;"></div>
+            <div class="skel-box" style="width:95%;height:15px;"></div>
+          </div>
 
-        <div class="welcome-actions">
-          <button type="button" class="primary-btn" id="openLoginModalBtn">
-            <span>Masuk ke Portal LMS</span>
-            <span class="arrow">→</span>
-          </button>
-          <span class="welcome-hint">Gunakan akun NIM, NIDN, atau email kampus</span>
+          <div class="real-content reveal reveal-1">
+            <h1 id="welcomeHeading">Dashboard Mahasiswa</h1>
+            <p>Pantau mata kuliah, tenggat tugas, dan perkembangan akademik Anda secara terpadu.</p>
+          </div>
         </div>
+
+        <!-- SKELETON 4 KARTU RINGKASAN -->
+        <section class="stats-grid skeleton-only">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:95px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:130px;height:12px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:120px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:140px;height:12px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:110px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:150px;height:12px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:90px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:54px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:135px;height:12px;"></div>
+          </div>
+        </section>
+
+        <!-- DATA ASLI 4 KARTU RINGKASAN -->
+        <section class="stats-grid real-content reveal reveal-2">
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Kelas Diikuti</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="statKelas">3</div>
+            <div class="stat-sub">Kelas semester berjalan</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Tugas Belum Selesai</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="statBelum">1</div>
+            <div class="stat-sub">Perlu segera dikerjakan</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Sudah Dikumpulkan</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="statSelesai">3</div>
+            <div class="stat-sub">Status pengumpulan tepat waktu</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Nilai Terbaru</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="statNilai">90</div>
+            <div class="stat-sub">Rata-rata evaluasi praktik</div>
+          </div>
+        </section>
+
+        <!-- SKELETON KARTU KELAS YANG DIIKUTI -->
+        <section class="panel-card skeleton-only">
+          <div class="panel-head">
+            <div>
+              <div class="skel-box" style="width:160px;height:18px;margin-bottom:6px;"></div>
+              <div class="skel-box" style="width:210px;height:12px;"></div>
+            </div>
+            <div class="skel-box" style="width:96px;height:34px;border-radius:9px;"></div>
+          </div>
+
+          <div class="courses-grid">
+            <div class="course-card">
+              <div class="skel-box" style="width:100%;height:122px;border-radius:0;"></div>
+              <div class="course-body">
+                <div class="skel-box" style="width:70%;height:13px;margin-bottom:14px;"></div>
+                <div class="course-footer">
+                  <div class="skel-box" style="width:90px;height:13px;"></div>
+                  <div class="skel-box" style="width:52px;height:20px;border-radius:999px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="course-card">
+              <div class="skel-box" style="width:100%;height:122px;border-radius:0;"></div>
+              <div class="course-body">
+                <div class="skel-box" style="width:70%;height:13px;margin-bottom:14px;"></div>
+                <div class="course-footer">
+                  <div class="skel-box" style="width:90px;height:13px;"></div>
+                  <div class="skel-box" style="width:52px;height:20px;border-radius:999px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="course-card">
+              <div class="skel-box" style="width:100%;height:122px;border-radius:0;"></div>
+              <div class="course-body">
+                <div class="skel-box" style="width:70%;height:13px;margin-bottom:14px;"></div>
+                <div class="course-footer">
+                  <div class="skel-box" style="width:90px;height:13px;"></div>
+                  <div class="skel-box" style="width:52px;height:20px;border-radius:999px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DATA ASLI KELAS YANG DIIKUTI -->
+        <section class="panel-card real-content reveal reveal-3">
+          <div class="panel-head">
+            <div>
+              <h2>Kelas yang Diikuti</h2>
+              <span>Ringkasan mata kuliah semester aktif</span>
+            </div>
+            <a href="f-kelas.html" class="outline-btn">Lihat Semua</a>
+          </div>
+
+          <div class="courses-grid" id="coursesGrid">
+            <article class="course-card">
+              <div class="course-banner">
+                <h3>Matematika Terapan</h3>
+                <span>TRPL 2024</span>
+              </div>
+              <div class="course-body">
+                <p class="course-lecturer">Laksmi Anindyati · 40 mahasiswa</p>
+                <div class="course-footer">
+                  <a href="f-kelas.html" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip">Aktif</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <div class="course-banner variant-2">
+                <h3>Pemrograman Dasar</h3>
+                <span>TRPL 2024</span>
+              </div>
+              <div class="course-body">
+                <p class="course-lecturer">Laksmi Anindyati · 38 mahasiswa</p>
+                <div class="course-footer">
+                  <a href="f-kelas.html" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip">Aktif</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <div class="course-banner variant-3">
+                <h3>Rekayasa Perangkat Lunak</h3>
+                <span>TRPL 2024</span>
+              </div>
+              <div class="course-body">
+                <p class="course-lecturer">Dwi Prasetyo · 35 mahasiswa</p>
+                <div class="course-footer">
+                  <a href="f-kelas.html" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip">Aktif</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
       </main>
-
-      <footer class="left-footer">
-        <span>© 2026 Politeknik Citra Widya Edukasi</span>
-        <span>Sistem Pembelajaran Digital</span>
-      </footer>
-    </div>
-
-    <section class="right-showcase" aria-label="Galeri Kegiatan Kampus">
-      <div class="slide active" data-tag="CIVITAS AKADEMIKA" data-title="Mahasiswa Politeknik Citra Widya Edukasi">
-        <img class="slide-photo-full" src="assets/img/Gambar1.jpeg" alt="Civitas Akademika POLTEK CWE">
-        <div class="slide-gradient"></div>
-      </div>
-
-      <div class="slide" data-tag="PEMBELAJARAN INTERAKTIF" data-title="Ekosistem Perkuliahan Digital Terintegrasi">
-        <img class="slide-photo-full" src="assets/img/Gambar2.jpeg" alt="Kegiatan Mahasiswa POLTEK CWE">
-        <div class="slide-gradient"></div>
-      </div>
-
-      <div class="slide" data-tag="PRAKTIKUM & RISET" data-title="Inovasi Teknologi dan Pengembangan Kompetensi">
-        <img class="slide-photo-full" src="assets/img/Gambar3.jpeg" alt="Dokumentasi Kegiatan POLTEK CWE">
-        <div class="slide-gradient"></div>
-      </div>
-
-      <div class="showcase-footer">
-        <div class="slide-caption-box">
-          <span id="slideTag">CIVITAS AKADEMIKA</span>
-          <h3 id="slideTitle">Mahasiswa Politeknik Citra Widya Edukasi</h3>
-        </div>
-
-        <div class="slider-controls">
-          <div class="slider-dots" id="sliderDots">
-            <button type="button" class="dot-btn active" aria-label="Slide 1"></button>
-            <button type="button" class="dot-btn" aria-label="Slide 2"></button>
-            <button type="button" class="dot-btn" aria-label="Slide 3"></button>
-          </div>
-          <button type="button" class="nav-circle-btn" id="prevSlideBtn" aria-label="Gambar sebelumnya">←</button>
-          <button type="button" class="nav-circle-btn" id="nextSlideBtn" aria-label="Gambar berikutnya">→</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- POPUP MODAL LOGIN -->
-  <div class="modal-backdrop" id="loginModalBackdrop" aria-hidden="true">
-    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button type="button" class="modal-close" id="closeLoginModalBtn" aria-label="Tutup jendela login">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-
-      <div class="modal-header">
-        <span class="modal-badge">Portal Pengguna</span>
-        <h2 id="modalTitle">Masuk ke LMS</h2>
-        <p>Silakan masuk menggunakan akun akademik Anda untuk melanjutkan.</p>
-      </div>
-
-      <form class="login-form" id="loginForm">
-        <div class="field-group">
-          <label class="field-label" for="identity">Email / NIM / NIDN</label>
-          <div class="input-shell">
-            <span class="input-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-            </span>
-            <input id="identity" type="text" placeholder="Contoh: 202415012 atau nama@mhs.cwe.ac.id" required>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="password">Password</label>
-          <div class="input-shell">
-            <span class="input-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-            </span>
-            <input id="password" type="password" placeholder="Masukkan kata sandi" required>
-            <button type="button" class="toggle-pwd" id="togglePassword" aria-label="Tampilkan password">
-              <svg id="eyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="remember-row">
-          <label class="remember-label" for="rememberMe">
-            <input type="checkbox" id="rememberMe" checked>
-            <span>Ingat saya di perangkat ini</span>
-          </label>
-        </div>
-
-        <button class="submit-btn" type="submit">
-          <span>Masuk ke Akun</span>
-          <span>→</span>
-        </button>
-
-        <div class="login-divider">ATAU MASUK DENGAN AKUN KAMPUS</div>
-
-        <div class="google-login">
-          <div
-            id="g_id_onload"
-            data-client_id="1047565775377-80ir3b1bb1n8r7th3ch8ht9j1nuv1di7.apps.googleusercontent.com"
-            data-callback="handleGoogleLogin"
-            data-auto_prompt="false">
-          </div>
-
-          <div
-            class="g_id_signin"
-            data-type="standard"
-            data-size="large"
-            data-theme="outline"
-            data-text="sign_in_with"
-            data-shape="rectangular"
-            data-logo_alignment="left">
-          </div>
-        </div>
-
-        <div class="demo-note" id="loginStatusNote">
-          <b>Informasi Login Google</b>
-          Gunakan email resmi kampus: <code>@mhs.cwe.ac.id</code> untuk mahasiswa atau <code>@dosen.cwe.ac.id</code> untuk dosen.
-        </div>
-      </form>
     </div>
   </div>
-
-  <!-- SCRIPT AUTH, SLIDER & MODAL -->
-  <script src="shared/js/auth.js"></script>
 
   <script>
-    // 1. SLIDESHOW
-    const slides = document.querySelectorAll('.slide');
-    const dots = document.querySelectorAll('.dot-btn');
-    const slideTag = document.getElementById('slideTag');
-    const slideTitle = document.getElementById('slideTitle');
-    const prevSlideBtn = document.getElementById('prevSlideBtn');
-    const nextSlideBtn = document.getElementById('nextSlideBtn');
+    const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
-    let currentSlide = 0;
-    let slideInterval;
+    document.addEventListener('DOMContentLoaded', async () => {
+      const sidebar = document.getElementById('sidebar');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
 
-    function showSlide(index) {
-      currentSlide = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle('active', i === currentSlide));
-      dots.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
-      slideTag.textContent = slides[currentSlide].dataset.tag;
-      slideTitle.textContent = slides[currentSlide].dataset.title;
-    }
-
-    function startAutoSlide() {
-      clearInterval(slideInterval);
-      slideInterval = setInterval(() => showSlide(currentSlide + 1), 4500);
-    }
-
-    prevSlideBtn.addEventListener('click', () => { showSlide(currentSlide - 1); startAutoSlide(); });
-    nextSlideBtn.addEventListener('click', () => { showSlide(currentSlide + 1); startAutoSlide(); });
-    dots.forEach((dot, index) => dot.addEventListener('click', () => { showSlide(index); startAutoSlide(); }));
-    startAutoSlide();
-
-    // 2. MODAL LOGIN
-    const openBtn = document.getElementById('openLoginModalBtn');
-    const closeBtn = document.getElementById('closeLoginModalBtn');
-    const modalBackdrop = document.getElementById('loginModalBackdrop');
-    const identityInput = document.getElementById('identity');
-
-    function openLoginModal() {
-      document.body.classList.add('modal-open');
-      modalBackdrop.classList.add('active');
-      modalBackdrop.setAttribute('aria-hidden', 'false');
-      setTimeout(() => identityInput.focus(), 200);
-    }
-
-    function closeLoginModal() {
-      document.body.classList.remove('modal-open');
-      modalBackdrop.classList.remove('active');
-      modalBackdrop.setAttribute('aria-hidden', 'true');
-    }
-
-    openBtn.addEventListener('click', openLoginModal);
-    closeBtn.addEventListener('click', closeLoginModal);
-    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeLoginModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalBackdrop.classList.contains('active')) closeLoginModal(); });
-
-    // 3. SHOW/HIDE PASSWORD
-    const toggleBtn = document.getElementById('togglePassword');
-    const pwdInput = document.getElementById('password');
-    const eyeIcon = document.getElementById('eyeIcon');
-
-    toggleBtn.addEventListener('click', () => {
-      const isPassword = pwdInput.type === 'password';
-      pwdInput.type = isPassword ? 'text' : 'password';
-      eyeIcon.innerHTML = isPassword
-        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
-        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
-    });
-
-    // Helper untuk membaca foto profil dari JWT Google Token
-    function parseJwtPayload(token) {
-      try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(
-          atob(base64)
-            .split('')
-            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-            .join('')
-        );
-        return JSON.parse(jsonPayload);
-      } catch (e) {
-        return {};
+      // 1. Tampilkan Nama & Foto Profil Google (jika login via Google)
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) {
+        try { userObj = JSON.parse(userRaw); } catch (e) {}
       }
-    }
 
-    // 4. GOOGLE SIGN-IN (SIMPAN NAMA & FOTO PROFIL GOOGLE)
-    async function handleGoogleLogin(response) {
-      const idToken = response.credential;
-      const googleProfile = parseJwtPayload(idToken);
-      const statusNote = document.getElementById('loginStatusNote');
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
 
-      statusNote.style.borderColor = '#1d4ed8';
-      statusNote.style.background = '#eff6ff';
-      statusNote.innerHTML =
-        '<b>Memverifikasi domain email kampus...</b><br>Mohon tunggu sebentar.';
+      document.getElementById('userDisplayName').textContent = savedName;
+      const avatarContainer = document.getElementById('userAvatarContainer');
 
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.src = avatarUrl;
+        img.alt = savedName;
+        img.className = 'user-avatar-img';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          avatarContainer.innerHTML = `<span id="userInitial">${savedName.charAt(0).toUpperCase()}</span>`;
+        };
+        avatarContainer.innerHTML = '';
+        avatarContainer.appendChild(img);
+      } else {
+        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+      }
+
+      // 2. Toggle Sidebar Mobile
+      menuToggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+
+      // 3. Logout (Tetap jaga data "Ingat Saya" di perangkat)
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('lms_role');
+        localStorage.removeItem('lms_user');
+        localStorage.removeItem('lms_avatar');
+        localStorage.removeItem('user');
+        window.location.href = '../../index.html';
+      });
+
+      // 4. Selesaikan Skeleton & Tampilkan Konten
+      const startTime = Date.now();
+      const minSkeletonDuration = 650;
+
+      function revealDashboard() {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, minSkeletonDuration - elapsed);
+        setTimeout(() => {
+          document.body.classList.remove('is-loading');
+        }, remaining);
+      }
+
+      // 5. Ambil Data Live dari Backend Spring Boot
       try {
-        const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: idToken })
-        });
-
-        const data = await res.json();
-
-        if (res.ok) {
-          const detectedRole = data.role.toLowerCase();
-          const avatarUrl = data.picture || data.foto || data.avatarUrl || googleProfile.picture || '';
-          const fullName = data.namaLengkap || googleProfile.name || data.email;
-
-          localStorage.setItem('lms_role', detectedRole);
-          localStorage.setItem('lms_user', fullName);
-          if (avatarUrl) {
-            localStorage.setItem('lms_avatar', avatarUrl);
-          } else {
-            localStorage.removeItem('lms_avatar');
+        if (userObj && userObj.id) {
+          const res = await fetch(`${API_BASE_URL}/api/mahasiswa/dashboard/${userObj.id}`);
+          if (res.ok) {
+            const dashData = await res.json();
+            if (dashData.totalKelas !== undefined) document.getElementById('statKelas').textContent = dashData.totalKelas;
+            if (dashData.tugasBelumSelesai !== undefined) document.getElementById('statBelum').textContent = dashData.tugasBelumSelesai;
+            if (dashData.tugasSelesai !== undefined) document.getElementById('statSelesai').textContent = dashData.tugasSelesai;
+            if (dashData.nilaiTerbaru !== undefined) document.getElementById('statNilai').textContent = dashData.nilaiTerbaru;
           }
-
-          localStorage.setItem('user', JSON.stringify({
-            ...data,
-            namaLengkap: fullName,
-            picture: avatarUrl,
-            role: detectedRole
-          }));
-
-          const target = detectedRole === 'admin'
-            ? 'admin/html/a-dashboard.html'
-            : detectedRole === 'dosen'
-              ? 'dosen/html/a-dashboard.html'
-              : 'mahasiswa/html/a-dashboard.html';
-
-          window.location.href = target;
-
-        } else {
-          statusNote.style.borderColor = '#dc2626';
-          statusNote.style.background = '#fef2f2';
-          statusNote.innerHTML =
-            `<b style="color:#b91c1c;">Login Ditolak</b><br>${data.message || 'Email tidak terdaftar sebagai civitas POLTEK CWE.'}`;
         }
-
       } catch (err) {
-        console.error('Google Login Error:', err);
-        statusNote.style.borderColor = '#dc2626';
-        statusNote.style.background = '#fef2f2';
-        statusNote.innerHTML =
-          '<b style="color:#b91c1c;">Koneksi Gagal</b><br>Tidak dapat terhubung ke server backend.';
+        console.warn('Menggunakan tampilan data default dashboard:', err);
+      } finally {
+        revealDashboard();
       }
-    }
+    });
   </script>
 
 </body>
