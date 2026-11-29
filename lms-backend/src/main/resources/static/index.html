@@ -47,7 +47,7 @@
     .page-wrapper {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 0.92fr 1.08fr; /* Kanan lebih lebar & full mentok tepi layar */
+      grid-template-columns: 0.92fr 1.08fr;
       transition: filter 0.35s ease, transform 0.35s ease;
     }
 
@@ -260,7 +260,6 @@
       background: linear-gradient(155deg, #0b1f3a 0%, #173b6c 55%, #1d4ed8 100%);
     }
 
-    /* Pola garis halus di latar belakang slider */
     .right-showcase::before {
       content: "";
       position: absolute;
@@ -289,7 +288,6 @@
       transform: scale(1);
     }
 
-    /* Mode 1: Foto Penuh Full-Bleed (Untuk foto suasana/kegiatan kampus) */
     .slide-photo-full {
       width: 100%;
       height: 100%;
@@ -298,30 +296,6 @@
       display: block;
     }
 
-    /* Mode 2: Foto Cutout Rombongan Penuh di Bawah Layar */
-/* Mode 2: Foto Cutout Rombongan Seimbang di Tengah Layar */
-    .slide-cutout-wrap {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center; /* Posisikan di tengah, bukan tenggelam di bawah */
-      padding: 40px 28px 95px; /* Ruang bawah cukup agar tidak ketutup teks caption */
-      background:
-        radial-gradient(circle at 50% 48%, rgba(96, 165, 250, 0.36) 0%, rgba(29, 78, 216, 0.12) 45%, transparent 72%);
-    }
-
-    .slide-cutout-img {
-      width: 108%;
-      max-width: 860px;
-      height: auto;
-      object-fit: contain;
-      display: block;
-      filter: drop-shadow(0 24px 36px rgba(5, 15, 35, 0.5));
-    }
-
-    /* Overlay gradasi gelap halus di bagian bawah untuk teks caption & kontrol */
     .slide-gradient {
       position: absolute;
       inset: 0;
@@ -543,7 +517,8 @@
       transition: color 0.2s ease;
     }
 
-    .login-form input {
+    .login-form input[type="text"],
+    .login-form input[type="password"] {
       width: 100%;
       height: 46px;
       padding: 0 40px 0 40px;
@@ -583,10 +558,33 @@
       border-radius: 6px;
     }
 
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: -2px 0 16px;
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .remember-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue-primary);
+      cursor: pointer;
+    }
+
     .submit-btn {
       width: 100%;
       height: 46px;
-      margin-top: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -696,10 +694,6 @@
         height: 460px;
         min-height: 420px;
       }
-
-      .slide-cutout-img {
-        max-height: 390px;
-      }
     }
 
     @media (max-width: 640px) {
@@ -800,7 +794,6 @@
       </footer>
     </div>
 
-    <!-- KANAN: FULL-HEIGHT SLIDESHOW GALERI KAMPUS -->
     <!-- KANAN: FULL-HEIGHT SLIDESHOW GALERI KAMPUS -->
     <section class="right-showcase" aria-label="Galeri Kegiatan Kampus">
 
@@ -914,6 +907,13 @@
               </svg>
             </button>
           </div>
+        </div>
+
+        <div class="remember-row">
+          <label class="remember-label" for="rememberMe">
+            <input type="checkbox" id="rememberMe" checked>
+            <span>Ingat saya di perangkat ini</span>
+          </label>
         </div>
 
         <button class="submit-btn" type="submit">
