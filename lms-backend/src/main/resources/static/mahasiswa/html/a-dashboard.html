@@ -6,7 +6,7 @@
   <title>Dashboard Mahasiswa | LMS POLTEK CWE</title>
   <link rel="icon" type="image/png" href="../../assets/img/logo-poltek.png">
 
-  <!-- Font Akademik Modern (Sama dengan index.html) -->
+  <!-- Font Akademik Modern -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -42,49 +42,40 @@
     }
 
     /* =========================================
-       1. PAGE PRELOADER (SAAT HALAMAN BELUM SIAP)
+       1. ANIMASI SKELETON SHIMMER (SAAT LOADING)
        ========================================= */
-    .page-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+    .skel-box {
+      display: inline-block;
+      background: linear-gradient(
+        90deg,
+        #e2e8f0 0%,
+        #f1f5f9 45%,
+        #dbeafe 55%,
+        #e2e8f0 100%
+      );
+      background-size: 250% 100%;
+      animation: skeletonShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+      color: transparent !important;
+      user-select: none;
     }
 
-    .page-loader.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+    .skel-circle {
+      border-radius: 50% !important;
     }
 
-    .loader-spinner {
-      width: 44px;
-      height: 44px;
-      border: 3.5px solid var(--blue-border);
-      border-top-color: var(--blue-primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
-    .loader-text {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--navy);
-      letter-spacing: 0.2px;
+    /* Tampilkan blok skeleton saat body masih berstatus .is-loading */
+    body.is-loading .real-content {
+      display: none !important;
     }
 
-    .loader-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: -10px;
+    body:not(.is-loading) .skeleton-only {
+      display: none !important;
     }
 
     /* =========================================
@@ -375,22 +366,26 @@
       margin: 0 auto;
     }
 
-    /* Animasi Masuk Staggered */
-    .animate-in {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Animasi Masuk Staggered saat Skeleton selesai */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    body.page-ready .animate-in {
-      opacity: 1;
-      transform: translateY(0);
+    body:not(.is-loading) .reveal {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .delay-1 { transition-delay: 0.06s; }
-    .delay-2 { transition-delay: 0.14s; }
-    .delay-3 { transition-delay: 0.22s; }
-    .delay-4 { transition-delay: 0.30s; }
+    body:not(.is-loading) .reveal-1 { animation-delay: 0.04s; }
+    body:not(.is-loading) .reveal-2 { animation-delay: 0.12s; }
+    body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
+    body:not(.is-loading) .reveal-4 { animation-delay: 0.28s; }
 
     /* WELCOME BANNER */
     .page-header {
@@ -530,8 +525,7 @@
       border-radius: 8px 8px 4px 4px;
       background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%);
       height: 0%;
-      transition: height 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-      position: relative;
+      transition: height 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
     }
 
     .chart-bar:hover {
@@ -581,6 +575,11 @@
       flex-shrink: 0;
     }
 
+    .activity-info {
+      flex: 1;
+      min-width: 0;
+    }
+
     .activity-info b {
       display: block;
       font-size: 13.5px;
@@ -589,6 +588,7 @@
     }
 
     .activity-info small {
+      display: block;
       font-size: 12px;
       color: var(--text-muted);
     }
@@ -718,27 +718,7 @@
     }
 
     /* =========================================
-       7. SKELETON SHIMMER (SAAT DATA DIMUAT)
-       ========================================= */
-    .skeleton {
-      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
-      border-radius: 8px;
-      color: transparent !important;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    /* =========================================
-       8. RESPONSIVE (TABLET & HP)
+       7. RESPONSIVE (TABLET & HP)
        ========================================= */
     @media (max-width: 1100px) {
       .stats-grid {
@@ -791,14 +771,7 @@
   </style>
 </head>
 
-<body>
-
-  <!-- OVERLAY LOADING AWAL -->
-  <div class="page-loader" id="pageLoader">
-    <div class="loader-spinner"></div>
-    <div class="loader-text">Memuat Dashboard Akademik...</div>
-    <div class="loader-sub">Menyiapkan data perkuliahan POLTEK CWE</div>
-  </div>
+<body class="is-loading">
 
   <div class="app-shell">
     <!-- SIDEBAR NAVIGASI -->
@@ -835,7 +808,34 @@
           </a>
 
           <div class="nav-section-label">Kelas Saya</div>
-          <div id="sidebarCourses">
+
+          <!-- SKELETON SIDEBAR KELAS -->
+          <div class="skeleton-only">
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:82%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
+            </div>
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:74%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
+            </div>
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:88%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DATA ASLI SIDEBAR KELAS -->
+          <div class="real-content" id="sidebarCourses">
             <a href="f-kelas.html" class="course-nav-item">
               <div class="course-avatar">M</div>
               <div class="course-nav-meta">
@@ -881,7 +881,15 @@
 
         <div class="topbar-right">
           <span class="semester-pill">TA 2026/2027</span>
-          <div class="user-chip">
+
+          <!-- Skeleton Profil Topbar -->
+          <div class="user-chip skeleton-only">
+            <div class="skel-box skel-circle" style="width:32px;height:32px;"></div>
+            <div class="skel-box" style="width:110px;height:14px;"></div>
+          </div>
+
+          <!-- Profil Topbar Asli -->
+          <div class="user-chip real-content">
             <div class="user-avatar" id="userInitial">M</div>
             <span id="userDisplayName">Mahasiswa CWE</span>
           </div>
@@ -890,15 +898,58 @@
 
       <main class="content-area">
         <!-- HEADER HALAMAN -->
-        <div class="page-header animate-in delay-1">
-          <div>
+        <div class="page-header">
+          <div class="skeleton-only" style="width:100%;max-width:440px;">
+            <div class="skel-box" style="width:65%;height:30px;margin-bottom:10px;"></div>
+            <div class="skel-box" style="width:95%;height:15px;"></div>
+          </div>
+
+          <div class="real-content reveal reveal-1">
             <h1 id="welcomeHeading">Dashboard Mahasiswa</h1>
             <p>Pantau pembelajaran, tenggat tugas, dan perkembangan akademik Anda secara terpadu.</p>
           </div>
         </div>
 
-        <!-- 4 KARTU RINGKASAN -->
-        <section class="stats-grid animate-in delay-2">
+        <!-- =======================================
+             SKELETON 4 KARTU RINGKASAN
+             ======================================= -->
+        <section class="stats-grid skeleton-only">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:95px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:130px;height:12px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:120px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:140px;height:12px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:110px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:46px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:150px;height:12px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:90px;height:14px;"></div>
+              <div class="skel-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div class="skel-box" style="width:54px;height:32px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:135px;height:12px;"></div>
+          </div>
+        </section>
+
+        <!-- DATA ASLI 4 KARTU RINGKASAN -->
+        <section class="stats-grid real-content reveal reveal-2">
           <div class="stat-card">
             <div class="stat-top">
               <span class="stat-label">Kelas Diikuti</span>
@@ -944,8 +995,68 @@
           </div>
         </section>
 
-        <!-- GRAFIK AKTIVITAS & AKTIVITAS TERBARU -->
-        <section class="mid-grid animate-in delay-3">
+        <!-- =======================================
+             SKELETON GRAFIK & AKTIVITAS TERBARU
+             ======================================= -->
+        <section class="mid-grid skeleton-only">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div class="skel-box" style="width:170px;height:18px;"></div>
+              <div class="skel-box" style="width:90px;height:13px;"></div>
+            </div>
+            <div class="chart-wrap">
+              <div class="skel-box" style="flex:1;height:45%;"></div>
+              <div class="skel-box" style="flex:1;height:68%;"></div>
+              <div class="skel-box" style="flex:1;height:52%;"></div>
+              <div class="skel-box" style="flex:1;height:82%;"></div>
+              <div class="skel-box" style="flex:1;height:60%;"></div>
+              <div class="skel-box" style="flex:1;height:75%;"></div>
+              <div class="skel-box" style="flex:1;height:48%;"></div>
+              <div class="skel-box" style="flex:1;height:90%;"></div>
+              <div class="skel-box" style="flex:1;height:58%;"></div>
+              <div class="skel-box" style="flex:1;height:72%;"></div>
+            </div>
+            <div class="chart-labels">
+              <div class="skel-box" style="width:55px;height:12px;"></div>
+              <div class="skel-box" style="width:55px;height:12px;"></div>
+              <div class="skel-box" style="width:55px;height:12px;"></div>
+              <div class="skel-box" style="width:55px;height:12px;"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div class="skel-box" style="width:140px;height:18px;"></div>
+              <div class="skel-box" style="width:65px;height:13px;"></div>
+            </div>
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="skel-box" style="width:38px;height:38px;flex-shrink:0;"></div>
+                <div style="flex:1;">
+                  <div class="skel-box" style="width:72%;height:14px;margin-bottom:6px;"></div>
+                  <div class="skel-box" style="width:88%;height:12px;"></div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="skel-box" style="width:38px;height:38px;flex-shrink:0;"></div>
+                <div style="flex:1;">
+                  <div class="skel-box" style="width:64%;height:14px;margin-bottom:6px;"></div>
+                  <div class="skel-box" style="width:80%;height:12px;"></div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="skel-box" style="width:38px;height:38px;flex-shrink:0;"></div>
+                <div style="flex:1;">
+                  <div class="skel-box" style="width:68%;height:14px;margin-bottom:6px;"></div>
+                  <div class="skel-box" style="width:84%;height:12px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DATA ASLI GRAFIK & AKTIVITAS TERBARU -->
+        <section class="mid-grid real-content reveal reveal-3">
           <div class="panel-card">
             <div class="panel-head">
               <h2>Aktivitas Pembelajaran</h2>
@@ -1008,8 +1119,54 @@
           </div>
         </section>
 
-        <!-- KELAS YANG DIIKUTI -->
-        <section class="panel-card animate-in delay-4">
+        <!-- =======================================
+             SKELETON KARTU KELAS YANG DIIKUTI
+             ======================================= -->
+        <section class="panel-card skeleton-only">
+          <div class="panel-head">
+            <div>
+              <div class="skel-box" style="width:160px;height:18px;margin-bottom:6px;"></div>
+              <div class="skel-box" style="width:210px;height:12px;"></div>
+            </div>
+            <div class="skel-box" style="width:96px;height:34px;border-radius:9px;"></div>
+          </div>
+
+          <div class="courses-grid">
+            <div class="course-card">
+              <div class="skel-box" style="width:100%;height:122px;border-radius:0;"></div>
+              <div class="course-body">
+                <div class="skel-box" style="width:70%;height:13px;margin-bottom:14px;"></div>
+                <div class="course-footer">
+                  <div class="skel-box" style="width:90px;height:13px;"></div>
+                  <div class="skel-box" style="width:52px;height:20px;border-radius:999px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="course-card">
+              <div class="skel-box" style="width:100%;height:122px;border-radius:0;"></div>
+              <div class="course-body">
+                <div class="skel-box" style="width:70%;height:13px;margin-bottom:14px;"></div>
+                <div class="course-footer">
+                  <div class="skel-box" style="width:90px;height:13px;"></div>
+                  <div class="skel-box" style="width:52px;height:20px;border-radius:999px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="course-card">
+              <div class="skel-box" style="width:100%;height:122px;border-radius:0;"></div>
+              <div class="course-body">
+                <div class="skel-box" style="width:70%;height:13px;margin-bottom:14px;"></div>
+                <div class="course-footer">
+                  <div class="skel-box" style="width:90px;height:13px;"></div>
+                  <div class="skel-box" style="width:52px;height:20px;border-radius:999px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DATA ASLI KELAS YANG DIIKUTI -->
+        <section class="panel-card real-content reveal reveal-4">
           <div class="panel-head">
             <div>
               <h2>Kelas yang Diikuti</h2>
@@ -1070,7 +1227,6 @@
     const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
     document.addEventListener('DOMContentLoaded', async () => {
-      const loader = document.getElementById('pageLoader');
       const sidebar = document.getElementById('sidebar');
       const menuToggleBtn = document.getElementById('menuToggleBtn');
       const logoutBtn = document.getElementById('logoutBtn');
@@ -1093,22 +1249,27 @@
         window.location.href = '../../index.html';
       });
 
-      // 4. Jalankan Animasi Masuk & Grafik Setelah Loading Selesai
-      function finishLoading() {
-        setTimeout(() => {
-          loader.classList.add('hidden');
-          document.body.classList.add('page-ready');
+      // 4. Selesaikan Skeleton & Jalankan Animasi Masuk + Grafik
+      const startTime = Date.now();
+      const minSkeletonDuration = 700; // Jeda minimum 0.7 detik agar animasi skeleton terlihat mulus
 
-          // Animasikan tinggi batang grafik
+      function revealDashboard() {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, minSkeletonDuration - elapsed);
+
+        setTimeout(() => {
+          document.body.classList.remove('is-loading');
+
+          // Animasikan tinggi batang grafik setelah skeleton berganti ke konten asli
           document.querySelectorAll('.chart-bar').forEach((bar, idx) => {
             setTimeout(() => {
               bar.style.height = bar.dataset.height;
-            }, 150 + idx * 45);
+            }, 120 + idx * 45);
           });
-        }, 450);
+        }, remaining);
       }
 
-      // 5. Coba Ambil Data Live dari Backend (Fallback ke data default jika server mati)
+      // 5. Ambil Data Live dari Backend Spring Boot
       try {
         const userRaw = localStorage.getItem('user');
         if (userRaw) {
@@ -1127,7 +1288,7 @@
       } catch (err) {
         console.warn('Menggunakan tampilan data default dashboard:', err);
       } finally {
-        finishLoading();
+        revealDashboard();
       }
     });
   </script>
