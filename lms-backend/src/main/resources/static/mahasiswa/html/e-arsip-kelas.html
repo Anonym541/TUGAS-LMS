@@ -1,1 +1,284 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arsip Kelas · LMS POLTEK CWE</title><link rel="stylesheet" href="../../shared/css/global.css"></head><body data-role="mahasiswa" data-page="archive" data-title="Arsip Kelas"><div id="app"></div><script src="../../shared/js/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsip Kelas | LMS POLTEK CWE</title>
+  <link rel="icon" type="image/png" href="../../assets/img/logo-poltek.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --blue-primary: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eff6ff;
+      --blue-border: #dbeafe;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-page: #f8fafc;
+      --surface: #ffffff;
+      --sidebar-w: 264px;
+      --topbar-h: 72px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--bg-page); color: var(--text-dark); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+    .skel-box {
+      display: inline-block;
+      background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 45%, #dbeafe 55%, #e2e8f0 100%);
+      background-size: 250% 100%; animation: skeletonShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px; color: transparent !important; user-select: none;
+    }
+    .skel-circle { border-radius: 50% !important; }
+    @keyframes skeletonShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    body.is-loading .real-content { display: none !important; }
+    body:not(.is-loading) .skeleton-only { display: none !important; }
+
+    /* SIDEBAR & LAYOUT */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar-overlay { position: fixed; inset: 0; background: rgba(11, 31, 58, 0.45); backdrop-filter: blur(2px); z-index: 45; opacity: 0; visibility: hidden; transition: all 0.25s ease; }
+    .sidebar-overlay.active { opacity: 1; visibility: visible; }
+    .sidebar {
+      width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; transition: transform 0.3s ease;
+    }
+    .sidebar-brand { height: var(--topbar-h); padding: 0 22px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); text-decoration: none; }
+    .sidebar-brand img { width: 38px; height: 38px; object-fit: contain; }
+    .sidebar-brand b { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14.5px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .sidebar-brand small { display: block; font-size: 9.5px; font-weight: 600; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 20px 14px; }
+    .nav-section-label { padding: 0 12px; margin: 18px 0 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #94a3b8; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 4px; border-radius: 10px; color: #475569; text-decoration: none; font-size: 13.5px; font-weight: 500; transition: all 0.2s ease; }
+    .nav-item:hover { background: #f1f5f9; color: var(--navy); }
+    .nav-item.active { background: var(--blue-soft); color: var(--blue-primary); font-weight: 600; }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .course-nav-item { display: flex; align-items: center; gap: 11px; padding: 9px 12px; margin-bottom: 4px; border-radius: 10px; text-decoration: none; color: var(--text-dark); transition: background 0.2s ease; }
+    .course-nav-item:hover { background: #f1f5f9; }
+    .course-avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--blue-primary); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+    .course-nav-meta b { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-dark); line-height: 1.3; }
+    .course-nav-meta small { font-size: 11px; color: var(--text-muted); }
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); }
+    .logout-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #475569; font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+    .logout-btn:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+    /* TOPBAR */
+    .main-wrapper { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: var(--topbar-h); background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle { display: none; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 9px; background: #ffffff; color: var(--navy); place-items: center; cursor: pointer; }
+    .breadcrumb { font-size: 13px; color: var(--text-muted); }
+    .breadcrumb strong { color: var(--navy); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .semester-pill { padding: 5px 12px; border-radius: 999px; background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--blue-primary); font-size: 11.5px; font-weight: 600; }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 5px; border-radius: 999px; border: 1px solid var(--border); background: #ffffff; }
+    .user-avatar-wrap { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--blue-primary) 0%, var(--navy) 100%); color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; border: 1.5px solid var(--blue-border); }
+    .user-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .user-chip span { font-size: 12.5px; font-weight: 600; color: var(--navy); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ARCHIVE GRID */
+    .content-area { padding: 32px; max-width: 1360px; width: 100%; margin: 0 auto; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    body:not(.is-loading) .reveal { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    body:not(.is-loading) .reveal-1 { animation-delay: 0.04s; }
+    body:not(.is-loading) .reveal-2 { animation-delay: 0.12s; }
+
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 800; color: var(--navy); letter-spacing: -0.6px; }
+    .page-header p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .courses-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .course-card { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: #ffffff; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .course-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(11, 31, 58, 0.08); }
+    .course-banner { padding: 22px 20px; min-height: 122px; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #ffffff; position: relative; }
+    .course-banner h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+    .course-banner span { font-size: 12px; color: #cbd5e1; font-weight: 500; }
+    .course-body { padding: 16px 20px; }
+    .course-lecturer { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; }
+    .course-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+    .open-course-link { font-size: 12px; font-weight: 700; color: var(--blue-primary); text-decoration: none; }
+    .archive-chip { padding: 3px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 600; }
+
+    @media (max-width: 1100px) { .courses-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .menu-toggle { display: grid; }
+      .topbar { padding: 0 16px; height: 64px; }
+      .semester-pill { display: none; }
+      .user-chip span { max-width: 115px; }
+      .content-area { padding: 18px 16px 28px; }
+      .courses-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body class="is-loading">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <a href="a-dashboard.html" class="sidebar-brand">
+          <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
+          <div>
+            <b>LMS POLTEK CWE</b>
+            <small>Portal Mahasiswa</small>
+          </div>
+        </a>
+
+        <div class="sidebar-scroll">
+          <a href="a-dashboard.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="b-kalender.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Kalender</span>
+          </a>
+          <a href="c-tugas.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Daftar Tugas</span>
+          </a>
+          <a href="d-pengaturan.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Pengaturan</span>
+          </a>
+          <a href="e-arsip.html" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            <span>Arsip Kelas</span>
+          </a>
+
+          <div class="nav-section-label">Kelas Saya</div>
+          <a href="f-kelas.html?kelasId=1" class="course-nav-item">
+            <div class="course-avatar">M</div>
+            <div class="course-nav-meta"><b>Matematika Terapan</b><small>TRPL 2024</small></div>
+          </a>
+          <a href="f-kelas.html?kelasId=2" class="course-nav-item">
+            <div class="course-avatar">P</div>
+            <div class="course-nav-meta"><b>Pemrograman Dasar</b><small>TRPL 2024</small></div>
+          </a>
+          <a href="f-kelas.html?kelasId=3" class="course-nav-item">
+            <div class="course-avatar">R</div>
+            <div class="course-nav-meta"><b>Rekayasa Perangkat Lunak</b><small>TRPL 2024</small></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" id="logoutBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar dari LMS</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Buka menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">Portal / <strong>Arsip Kelas</strong></div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="semester-pill">TA 2026/2027</span>
+          <div class="user-chip skeleton-only">
+            <div class="skel-box skel-circle" style="width:34px;height:34px;"></div>
+            <div class="skel-box" style="width:110px;height:14px;"></div>
+          </div>
+          <div class="user-chip real-content">
+            <div class="user-avatar-wrap" id="userAvatarContainer"><span id="userInitial">M</span></div>
+            <span id="userDisplayName">Mahasiswa CWE</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div class="page-header real-content reveal reveal-1">
+          <h1>Arsip Kelas</h1>
+          <p>Riwayat mata kuliah dari semester sebelumnya yang telah selesai diikuti.</p>
+        </div>
+
+        <div class="courses-grid skeleton-only">
+          <div class="course-card"><div class="skel-box" style="width:100%;height:190px;border-radius:0;"></div></div>
+          <div class="course-card"><div class="skel-box" style="width:100%;height:190px;border-radius:0;"></div></div>
+        </div>
+
+        <div class="courses-grid real-content reveal reveal-2">
+          <article class="course-card">
+            <div class="course-banner">
+              <h3>Algoritma & Struktur Data</h3>
+              <span>Semester Ganjil · TRPL 2024</span>
+            </div>
+            <div class="course-body">
+              <p class="course-lecturer">Laksmi Anindyati · Nilai Akhir: A</p>
+              <div class="course-footer">
+                <a href="f-kelas.html?kelasId=101" class="open-course-link">LIHAT MATERI →</a>
+                <span class="archive-chip">Selesai</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <div class="course-banner">
+              <h3>Basis Data Relasional</h3>
+              <span>Semester Ganjil · TRPL 2024</span>
+            </div>
+            <div class="course-body">
+              <p class="course-lecturer">Dwi Prasetyo · Nilai Akhir: A</p>
+              <div class="course-footer">
+                <a href="f-kelas.html?kelasId=102" class="open-course-link">LIHAT MATERI →</a>
+                <span class="archive-chip">Selesai</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
+
+      document.getElementById('userDisplayName').textContent = savedName;
+      const avatarContainer = document.getElementById('userAvatarContainer');
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.src = avatarUrl; img.alt = savedName; img.className = 'user-avatar-img'; img.referrerPolicy = 'no-referrer';
+        img.onerror = () => { avatarContainer.innerHTML = `<span id="userInitial">${savedName.charAt(0).toUpperCase()}</span>`; };
+        avatarContainer.innerHTML = ''; avatarContainer.appendChild(img);
+      } else {
+        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+      }
+
+      menuToggleBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); });
+      sidebarOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('lms_role'); localStorage.removeItem('lms_user'); localStorage.removeItem('lms_avatar'); localStorage.removeItem('user');
+        window.location.href = '../../index.html';
+      });
+
+      setTimeout(() => document.body.classList.remove('is-loading'), 500);
+    });
+  </script>
+</body>
+</html>
