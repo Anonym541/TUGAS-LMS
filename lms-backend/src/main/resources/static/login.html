@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,266 +5,438 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masuk · LMS POLTEK CWE</title>
 
-  <link rel="stylesheet" href="shared/css/global.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
       --navy: #172b3a;
-      --navy-light: #263f50;
-      --green: #718879;
-      --text: #202b35;
-      --muted: #78838d;
-      --border: #e5e9ec;
+      --navy-mid: #1f394d;
+      --navy-light: #2b4a62;
+      --green: #688573;
+      --green-soft: #eef3f0;
+      --text: #1c2731;
+      --muted: #6b7782;
+      --border: #e3e8ec;
       --surface: #ffffff;
-      --background: #f8f9fa;
+      --bg-subtle: #f7f9fa;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body.login-body {
-      margin: 0;
+      display: block !important;
+      width: 100% !important;
       min-height: 100vh;
       background: var(--surface);
-      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--text);
+      overflow-x: hidden;
     }
 
     .login-layout {
       display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
+      grid-template-columns: 1.05fr 0.95fr;
       min-height: 100vh;
     }
 
-    /* LEFT PANEL */
-
+    /* =========================================
+       LEFT PANEL: MODERN ARCHITECTURAL CAMPUS
+       ========================================= */
     .login-brand {
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       min-height: 100vh;
-      padding: 42px 52px;
+      padding: 46px 56px;
       overflow: hidden;
-      color: white;
-      background: var(--navy);
+      color: #ffffff;
+      background: linear-gradient(145deg, #122330 0%, var(--navy) 52%, #1e3b38 100%);
     }
 
-    .brand-photo {
+    /* Pola Grid Akademik Halus */
+    .brand-grid-pattern {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      opacity: 0.65;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 30% 45%, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at 30% 45%, black 35%, transparent 85%);
+      pointer-events: none;
     }
 
-    .brand-overlay {
+    /* Cahaya Ambient Bergerak Pelan */
+    .ambient-orb {
       position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(13, 31, 44, 0.65) 0%,
-        rgba(13, 31, 44, 0.35) 38%,
-        rgba(13, 31, 44, 0.88) 100%
-      );
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.42;
+      pointer-events: none;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: #4e7361;
+      top: -80px;
+      right: -60px;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: #2c5573;
+      bottom: 40px;
+      left: -80px;
+      animation-delay: -6s;
     }
 
     .brand-lockup,
-    .brand-content,
+    .brand-center,
     .login-copyright {
       position: relative;
       z-index: 2;
     }
 
     .brand-lockup {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 13px;
+      gap: 14px;
+      text-decoration: none;
+      color: #ffffff;
+      animation: fadeDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .brand-symbol {
-      width: 43px;
-      height: 43px;
+      width: 44px;
+      height: 44px;
       display: grid;
       place-items: center;
-      border-radius: 8px;
-      background: white;
+      border-radius: 10px;
+      background: #ffffff;
       color: var(--navy);
-      font-size: 23px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 22px;
       font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
     }
 
     .brand-lockup b {
       display: block;
+      font-family: "Plus Jakarta Sans", sans-serif;
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
     }
 
     .brand-lockup small {
       display: block;
-      margin-top: 4px;
-      font-size: 9px;
-      letter-spacing: 1.6px;
-      color: rgba(255,255,255,0.75);
+      margin-top: 3px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: rgba(255, 255, 255, 0.7);
     }
 
-    .brand-content {
-      max-width: 540px;
-      margin-bottom: 65px;
+    .brand-center {
+      max-width: 480px;
+      margin: auto 0;
+      padding: 40px 0;
     }
 
-    .brand-content .eyebrow {
-      display: inline-block;
-      margin-bottom: 18px;
-      color: #d1dfd5;
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      margin-bottom: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 2px;
+      letter-spacing: 1.2px;
+      color: #d6e6dc;
+      animation: fadeUp 0.75s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .brand-content h1 {
-      margin: 0;
-      color: white;
-      font-size: clamp(36px, 4.3vw, 58px);
-      font-weight: 650;
-      line-height: 1.13;
-      letter-spacing: -2px;
+    .brand-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8cc4a3;
+      box-shadow: 0 0 8px #8cc4a3;
     }
 
-    .brand-content h1 span {
-      color: #c4d6c9;
+    .brand-center h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: #ffffff;
+      font-size: clamp(32px, 3.4vw, 46px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -1.2px;
+      animation: fadeUp 0.75s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .brand-content p {
-      max-width: 390px;
-      margin-top: 22px;
-      color: rgba(255,255,255,0.82);
+    .brand-center h1 span {
+      color: #b8d1c1;
+    }
+
+    .brand-center p {
+      margin-top: 18px;
+      color: rgba(255, 255, 255, 0.76);
       font-size: 14px;
-      line-height: 1.9;
+      line-height: 1.8;
+      animation: fadeUp 0.75s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Kartu Ringkasan Ekosistem (Pengganti Foto agar Tidak Kaku) */
+    .campus-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 34px;
+      animation: fadeUp 0.75s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .highlight-card {
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .highlight-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .highlight-card b {
+      display: block;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .highlight-card span {
+      display: block;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.5;
     }
 
     .login-copyright {
-      color: rgba(255,255,255,0.65);
-      font-size: 10px;
-      letter-spacing: 0.7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      animation: fadeUp 0.75s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    /* RIGHT PANEL */
-
+    /* =========================================
+       RIGHT PANEL: CLEAN & INTERACTIVE FORM
+       ========================================= */
     .login-form-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 55px 45px;
-      background: #fff;
+      padding: 48px 40px;
+      background: var(--surface);
     }
 
     .login-form {
       width: 100%;
-      max-width: 390px;
+      max-width: 400px;
     }
 
     .form-heading {
-      margin-bottom: 36px;
+      margin-bottom: 30px;
+      animation: fadeUp 0.65s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .form-heading .eyebrow {
-      display: block;
-      margin-bottom: 13px;
+      display: inline-block;
+      margin-bottom: 10px;
       color: var(--green);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
     }
 
     .form-heading h2 {
-      margin: 0;
+      font-family: "Plus Jakarta Sans", sans-serif;
       color: var(--navy);
-      font-size: 31px;
+      font-size: 29px;
       font-weight: 700;
-      letter-spacing: -1.1px;
+      letter-spacing: -0.8px;
     }
 
     .form-heading p {
-      margin: 11px 0 0;
+      margin-top: 8px;
       color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
+      font-size: 13.5px;
+      line-height: 1.65;
     }
 
-    .login-form label {
+    .field-group {
+      margin-bottom: 20px;
+      animation: fadeUp 0.65s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .field-group.delay-2 {
+      animation-delay: 0.32s;
+    }
+
+    .field-label {
       display: block;
-      margin-bottom: 21px;
-      color: #34414c;
-      font-size: 12px;
-      font-weight: 650;
+      margin-bottom: 8px;
+      color: #2f3c47;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: #939ea8;
+      display: flex;
+      pointer-events: none;
+      transition: color 0.2s ease;
     }
 
     .login-form input {
-      display: block;
       width: 100%;
-      height: 49px;
-      margin-top: 9px;
-      padding: 0 15px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      height: 48px;
+      padding: 0 42px 0 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
       outline: none;
-      background: #fff;
+      background: var(--bg-subtle);
       color: var(--text);
       font-family: inherit;
-      font-size: 13px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      font-size: 13.5px;
+      transition: all 0.22s ease;
     }
 
     .login-form input::placeholder {
-      color: #a0a8ae;
+      color: #9ba5ae;
+    }
+
+    .login-form input:hover {
+      border-color: #cfd7de;
+      background: #ffffff;
     }
 
     .login-form input:focus {
+      background: #ffffff;
       border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(113,136,121,0.11);
+      box-shadow: 0 0 0 4px rgba(104, 133, 115, 0.12);
+    }
+
+    .input-shell:focus-within .input-icon {
+      color: var(--green);
+    }
+
+    .toggle-pwd {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #88949e;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .toggle-pwd:hover {
+      color: var(--navy);
+      background: rgba(23, 43, 58, 0.05);
+    }
+
+    .form-actions {
+      animation: fadeUp 0.65s 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .primary-btn {
       width: 100%;
-      height: 49px;
+      height: 48px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 17px;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 20px;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       background: var(--navy);
-      color: white;
+      color: #ffffff;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 650;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      box-shadow: 0 6px 16px rgba(23, 43, 58, 0.16);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .primary-btn:hover {
       background: var(--navy-light);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(23, 43, 58, 0.22);
     }
 
-    .primary-btn span {
-      font-size: 19px;
+    .primary-btn:active {
+      transform: translateY(0);
+    }
+
+    .primary-btn .arrow {
+      font-size: 17px;
+      transition: transform 0.22s ease;
+    }
+
+    .primary-btn:hover .arrow {
+      transform: translateX(4px);
     }
 
     /* GOOGLE LOGIN */
+    .google-section {
+      animation: fadeUp 0.65s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
 
     .login-divider {
       display: flex;
       align-items: center;
-      gap: 13px;
-      margin: 27px 0 19px;
-      color: #929ba3;
-      font-size: 10px;
+      gap: 12px;
+      margin: 24px 0 18px;
+      color: #8f99a2;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
       white-space: nowrap;
     }
 
@@ -280,100 +451,119 @@
     .google-login {
       display: flex;
       justify-content: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .demo-note {
-      padding: 14px 15px;
-      border: 1px solid #e7ebe7;
-      border-left: 3px solid var(--green);
-      border-radius: 5px;
-      background: #f7f9f7;
-      color: #69766d;
-      font-size: 11px;
-      line-height: 1.8;
+      padding: 13px 15px;
+      border: 1px solid #e3ebe5;
+      border-left: 3.5px solid var(--green);
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: #4f6155;
+      font-size: 11.5px;
+      line-height: 1.65;
+      transition: all 0.25s ease;
     }
 
     .demo-note b {
       display: block;
       margin-bottom: 2px;
-      color: #405748;
-      font-size: 11px;
+      color: #2f4637;
+      font-size: 12px;
     }
 
     .demo-note code {
-      color: #405748;
-      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.75);
+      color: #263d2e;
+      font-weight: 600;
+      font-size: 11px;
     }
 
     .back-link {
-      display: inline-block;
-      margin-top: 24px;
-      color: #89939b;
-      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
       text-decoration: none;
-      transition: color 0.2s;
+      transition: color 0.2s ease, transform 0.2s ease;
     }
 
     .back-link:hover {
       color: var(--navy);
+      transform: translateX(-3px);
     }
 
-    /* RESPONSIVE */
-
-    @media (max-width: 900px) {
-      .login-layout {
-        grid-template-columns: 1fr 1fr;
+    /* =========================================
+       KEYFRAMES ANIMATION
+       ========================================= */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
       }
-
-      .login-brand {
-        padding: 30px;
-      }
-
-      .login-form-wrap {
-        padding: 35px 25px;
-      }
-
-      .brand-content h1 {
-        font-size: 38px;
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
 
-    @media (max-width: 650px) {
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatOrb {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        transform: translate(-25px, 28px) scale(1.08);
+      }
+    }
+
+    /* =========================================
+       RESPONSIVE
+       ========================================= */
+    @media (max-width: 960px) {
       .login-layout {
-        display: flex;
-        flex-direction: column;
+        grid-template-columns: 1fr;
       }
 
       .login-brand {
-        min-height: 270px;
-        padding: 25px;
+        min-height: auto;
+        padding: 32px 28px;
       }
 
-      .brand-content {
-        margin: 65px 0 5px;
+      .brand-center {
+        padding: 28px 0 12px;
       }
 
-      .brand-content h1 {
-        font-size: 32px;
-      }
-
-      .brand-content p {
-        margin-top: 10px;
-        font-size: 12px;
-      }
-
+      .campus-highlights,
       .login-copyright {
         display: none;
       }
 
       .login-form-wrap {
-        flex: 1;
-        padding: 45px 25px;
+        padding: 40px 24px 56px;
       }
+    }
 
-      .form-heading h2 {
-        font-size: 27px;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -383,136 +573,177 @@
 
   <main class="login-layout">
 
-    <!-- LEFT: CAMPUS PHOTO -->
+    <!-- LEFT PANEL: MODERN ACADEMIC IDENTITY (TANPA FOTO) -->
     <section class="login-brand">
+      <div class="brand-grid-pattern"></div>
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
 
-      <!-- FOTO DUMMY, GANTI DENGAN FOTO TIM KAMPUS -->
-      <img
-        class="brand-photo"
-        src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85"
-        alt="Mahasiswa sedang melakukan kegiatan bersama"
-      >
-
-      <div class="brand-overlay"></div>
-
-      <div class="brand-lockup">
+      <a href="index.html" class="brand-lockup">
         <span class="brand-symbol">C</span>
         <span>
           <b>LMS POLTEK CWE</b>
           <small>LEARNING MANAGEMENT SYSTEM</small>
         </span>
-      </div>
+      </a>
 
-      <div class="brand-content">
-        <span class="eyebrow">PORTAL AKADEMIK</span>
+      <div class="brand-center">
+        <div class="brand-pill">
+          <span class="dot"></span>
+          <span>SISTEM AKADEMIK TERPADU</span>
+        </div>
 
         <h1>
-          Belajar dan<br>
-          berkembang<br>
-          <span>bersama.</span>
+          Ruang Belajar Digital<br>
+          <span>Politeknik Citra<br>Widya Edukasi.</span>
         </h1>
 
         <p>
-          Satu platform untuk mendukung kegiatan pembelajaran,
-          mengakses materi, dan mengelola aktivitas akademik
-          Politeknik Citra Widya Edukasi.
+          Kelola perkuliahan, akses modul mingguan, pengumpulan tugas, dan evaluasi akademik secara terintegrasi dalam satu portal.
         </p>
+
+        <div class="campus-highlights">
+          <div class="highlight-card">
+            <b>Akses Berbasis Peran</b>
+            <span>Dashboard khusus untuk Mahasiswa, Dosen, dan Administrator.</span>
+          </div>
+          <div class="highlight-card">
+            <b>Autentikasi Kampus</b>
+            <span>Mendukung NIM/NIDN serta SSO email resmi institusi.</span>
+          </div>
+        </div>
       </div>
 
-      <small class="login-copyright">
-        POLITEKNIK CITRA WIDYA EDUKASI · 2026
-      </small>
-
+      <div class="login-copyright">
+        <span>POLITEKNIK CITRA WIDYA EDUKASI</span>
+        <span>© 2026</span>
+      </div>
     </section>
 
-
-    <!-- RIGHT: LOGIN FORM -->
+    <!-- RIGHT PANEL: LOGIN FORM -->
     <section class="login-form-wrap">
-
       <form class="login-form" id="loginForm">
 
         <div class="form-heading">
-          <span class="eyebrow">PORTAL PENGGUNA</span>
-          <h2>Selamat datang</h2>
+          <span class="eyebrow">Autentikasi Pengguna</span>
+          <h2>Selamat datang kembali</h2>
           <p>
-            Silakan masuk menggunakan akun akademik
-            untuk melanjutkan aktivitas Anda.
+            Masuk menggunakan kredensial akademik Anda untuk melanjutkan ke dashboard.
           </p>
         </div>
 
-        <label>
-          Email / NIM / NIDN
-          <input
-            id="identity"
-            placeholder="Masukkan email atau nomor identitas"
-            required
-          >
-        </label>
-
-        <label>
-          Password
-          <input
-            id="password"
-            type="password"
-            placeholder="Masukkan password"
-            required
-          >
-        </label>
-
-        <button class="primary-btn full" type="submit">
-          <span>Masuk ke akun</span>
-          <span>→</span>
-        </button>
-
-        <div class="login-divider">
-          ATAU MASUK DENGAN AKUN KAMPUS
-        </div>
-
-        <div class="google-login">
-          <div
-            id="g_id_onload"
-            data-client_id="1047565775377-80ir3b1bb1n8r7th3ch8ht9j1nuv1di7.apps.googleusercontent.com"
-            data-callback="handleGoogleLogin"
-            data-auto_prompt="false">
-          </div>
-
-          <div
-            class="g_id_signin"
-            data-type="standard"
-            data-size="large"
-            data-theme="outline"
-            data-text="sign_in_with"
-            data-shape="rectangular"
-            data-logo_alignment="left">
+        <div class="field-group">
+          <label class="field-label" for="identity">Email / NIM / NIDN</label>
+          <div class="input-shell">
+            <span class="input-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <input
+              id="identity"
+              type="text"
+              placeholder="Contoh: 202415012 atau nama@mhs.cwe.ac.id"
+              required
+            >
           </div>
         </div>
 
-        <div class="demo-note" id="loginStatusNote">
-          <b>Informasi Login Google</b>
-          Gunakan email resmi kampus:
-          <code>@mhs.cwe.ac.id</code> untuk mahasiswa
-          atau <code>@dosen.cwe.ac.id</code> untuk dosen.
+        <div class="field-group delay-2">
+          <label class="field-label" for="password">Password</label>
+          <div class="input-shell">
+            <span class="input-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input
+              id="password"
+              type="password"
+              placeholder="Masukkan kata sandi"
+              required
+            >
+            <button type="button" class="toggle-pwd" id="togglePassword" aria-label="Tampilkan password">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <a class="back-link" href="index.html">
-          ← Kembali ke halaman utama
-        </a>
+        <div class="form-actions">
+          <button class="primary-btn" type="submit" id="submitBtn">
+            <span>Masuk ke Akun</span>
+            <span class="arrow">→</span>
+          </button>
+        </div>
+
+        <div class="google-section">
+          <div class="login-divider">
+            <span>ATAU MASUK DENGAN AKUN KAMPUS</span>
+          </div>
+
+          <div class="google-login">
+            <div
+              id="g_id_onload"
+              data-client_id="1047565775377-80ir3b1bb1n8r7th3ch8ht9j1nuv1di7.apps.googleusercontent.com"
+              data-callback="handleGoogleLogin"
+              data-auto_prompt="false">
+            </div>
+
+            <div
+              class="g_id_signin"
+              data-type="standard"
+              data-size="large"
+              data-theme="outline"
+              data-text="sign_in_with"
+              data-shape="rectangular"
+              data-logo_alignment="left">
+            </div>
+          </div>
+
+          <div class="demo-note" id="loginStatusNote">
+            <b>Informasi Login Google</b>
+            Gunakan email resmi kampus: <code>@mhs.cwe.ac.id</code> untuk mahasiswa atau <code>@dosen.cwe.ac.id</code> untuk dosen.
+          </div>
+
+          <a class="back-link" href="index.html">
+            <span>←</span>
+            <span>Kembali ke halaman utama</span>
+          </a>
+        </div>
 
       </form>
-
     </section>
 
   </main>
 
-
   <script src="shared/js/auth.js"></script>
 
   <script>
+    // Fitur Show/Hide Password
+    const toggleBtn = document.getElementById('togglePassword');
+    const pwdInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = pwdInput.type === 'password';
+      pwdInput.type = isPassword ? 'text' : 'password';
+      eyeIcon.innerHTML = isPassword
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+    });
+
+    // Handler Google Sign-In
     async function handleGoogleLogin(response) {
       const idToken = response.credential;
       const statusNote = document.getElementById('loginStatusNote');
 
-      statusNote.style.borderColor = '';
+      statusNote.style.borderColor = '#688573';
+      statusNote.style.background = '#eef3f0';
       statusNote.innerHTML =
         '<b>Memverifikasi domain email kampus...</b><br>Mohon tunggu sebentar.';
 
@@ -545,15 +776,17 @@
 
         } else {
           statusNote.style.borderColor = '#c75b5b';
+          statusNote.style.background = '#fdf3f3';
           statusNote.innerHTML =
             `<b style="color:#b84b4b;">Login Ditolak</b><br>${data.message || 'Email tidak terdaftar sebagai civitas POLTEK CWE.'}`;
         }
 
       } catch (err) {
         console.error('Google Login Error:', err);
-
+        statusNote.style.borderColor = '#c75b5b';
+        statusNote.style.background = '#fdf3f3';
         statusNote.innerHTML =
-          '<b>Koneksi Gagal</b><br>Tidak dapat terhubung ke server backend.';
+          '<b style="color:#b84b4b;">Koneksi Gagal</b><br>Tidak dapat terhubung ke server backend.';
       }
     }
   </script>
