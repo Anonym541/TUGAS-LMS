@@ -147,7 +147,7 @@
       .task-right { width: 100%; justify-content: space-between; padding-top: 12px; border-top: 1px solid #f1f5f9; }
     }
   </style>
-    <!-- Animasi Transisi Antar Halaman & Staggered Card Reveal -->
+  <!-- Animasi Transisi Antar Halaman & Staggered Card Reveal -->
   <script src="../../shared/js/page-transition.js"></script>
 </head>
 
@@ -291,4 +291,98 @@
           <article class="task-card" data-status="done">
             <div class="task-left">
               <div class="task-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="task-meta">
+                <span class="task-course-tag">Matematika Terapan</span>
+                <h3>Latihan Matriks & Transformasi Linear</h3>
+                <p>Dikumpulkan tepat waktu · Nilai: 88 / 100</p>
+              </div>
+            </div>
+            <div class="task-right">
+              <span class="status-badge done">Dinilai (88)</span>
+              <a href="f-kelas.html?kelasId=1&tab=tugas" class="task-action-btn secondary">Lihat Kelas</a>
+            </div>
+          </article>
+
+          <article class="task-card" data-status="done">
+            <div class="task-left">
+              <div class="task-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="task-meta">
+                <span class="task-course-tag">Pemrograman Dasar</span>
+                <h3>Modul 3 — Struktur Kontrol & Perulangan</h3>
+                <p>Dikumpulkan tepat waktu · Nilai: 90 / 100</p>
+              </div>
+            </div>
+            <div class="task-right">
+              <span class="status-badge done">Dinilai (90)</span>
+              <a href="f-kelas.html?kelasId=2&tab=tugas" class="task-action-btn secondary">Lihat Kelas</a>
+            </div>
+          </article>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
+
+      document.getElementById('userDisplayName').textContent = savedName;
+      const avatarContainer = document.getElementById('userAvatarContainer');
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.src = avatarUrl; img.alt = savedName; img.className = 'user-avatar-img'; img.referrerPolicy = 'no-referrer';
+        img.onerror = () => { avatarContainer.innerHTML = `<span id="userInitial">${savedName.charAt(0).toUpperCase()}</span>`; };
+        avatarContainer.innerHTML = ''; avatarContainer.appendChild(img);
+      } else {
+        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+      }
+
+      menuToggleBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); });
+      sidebarOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('lms_role'); localStorage.removeItem('lms_user'); localStorage.removeItem('lms_avatar'); localStorage.removeItem('user');
+        document.body.classList.add('is-leaving');
+        setTimeout(() => { window.location.href = '../../index.html'; }, 230);
+      });
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const taskCards = document.querySelectorAll('.task-card');
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const filter = btn.dataset.filter;
+          let visibleIdx = 0;
+          taskCards.forEach((card) => {
+            const match = filter === 'all' || card.dataset.status === filter;
+            card.style.display = match ? 'flex' : 'none';
+            if (match) {
+              card.style.animation = 'none';
+              void card.offsetWidth;
+              card.style.setProperty('--stagger-delay', `${visibleIdx * 60}ms`);
+              card.style.animation = '';
+              visibleIdx++;
+            }
+          });
+        });
+      });
+
+      setTimeout(() => document.body.classList.remove('is-loading'), 520);
+    });
+  </script>
+</body>
+</html>
