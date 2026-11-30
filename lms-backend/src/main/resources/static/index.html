@@ -1029,7 +1029,7 @@
       <div class="alert-progress-wrap">
         <div class="alert-progress-bar" id="statusAlertProgress"></div>
       </div>
-      <button type="button" class="alert-action-btn" id="statusAlertBtn">Lanjutkan Sekarang</button>
+      <button type="button" class="alert-action-btn" id="statusAlertBtn">Lanjutkan</button>
     </div>
   </div>
 
@@ -1262,7 +1262,7 @@
           });
 
         } else {
-          const errMsg = data.message || 'Email tidak terdaftar sebagai civitas POLTEK CWE.';
+          const errMsg = data.message || 'Email tidak terdaftar sebagai institusi POLTEK CWE.';
           statusNote.style.borderColor = '#dc2626';
           statusNote.style.background = '#fef2f2';
           statusNote.innerHTML = `<b style="color:#b91c1c;">Login Ditolak</b><br>${errMsg}`;
@@ -1272,7 +1272,7 @@
             tag: 'Akses Ditolak',
             title: 'Login Ditolak',
             message: errMsg,
-            btnText: 'Mengerti & Tutup'
+            btnText: 'Tutup'
           });
         }
 
