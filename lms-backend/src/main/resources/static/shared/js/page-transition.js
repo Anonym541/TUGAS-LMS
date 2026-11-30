@@ -1,15 +1,13 @@
 /**
- * LMS POLTEK CWE - Global Theme (Dark/Light), Elevated Shadows,
- * Harmonized Alert Styling & Smooth Page Transitions
+ * LMS POLTEK CWE - Global Theme (Dark/Light), Elevated Nav Shadows,
+ * Harmonized Blue Alert Banner & Smooth Page Transitions
  */
 (function () {
-  // 0. Terapkan tema tersimpan secepat mungkin sebelum render agar anti-kedip
   const savedTheme = localStorage.getItem('lms_theme') || 'light';
   if (savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
 
-  // 1. Suntikkan CSS global untuk Shadow di Semua Halaman, Perbaikan Banner Peringatan & Dark Mode
   const style = document.createElement('style');
   style.textContent = `
     /* =====================================================================
@@ -47,115 +45,139 @@
     body:not(.is-loading) .task-card,
     body:not(.is-loading) .agenda-item,
     body:not(.is-loading) .panel-card,
-    body:not(.is-loading) .alert-banner {
+    body:not(.is-loading) .lms-harmonized-alert {
       animation: lmsCardPopIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
       animation-delay: var(--stagger-delay, 0ms);
     }
 
     /* =====================================================================
-       B. PERBAIKAN WARNA BANNER PERINGATAN AGAR SENADA DENGAN TEMA NAVY-BIRU
+       B. NAVIGASI SAMPING (SIDEBAR) & ATAS (TOPBAR) DENGAN BAYANGAN TEGAS
        ===================================================================== */
-    .alert-banner {
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%) !important;
-      border: 1px solid #bfdbfe !important;
-      border-left: 4px solid #1d4ed8 !important;
-      border-radius: 16px !important;
-      box-shadow: 0 10px 26px -6px rgba(11, 31, 58, 0.08), 0 4px 10px -2px rgba(29, 78, 216, 0.06) !important;
+    body .sidebar,
+    body aside.sidebar {
+      background: #ffffff !important;
+      border-right: 1px solid #cbd5e1 !important;
+      box-shadow:
+        8px 0 30px -4px rgba(11, 31, 58, 0.11),
+        3px 0 12px -2px rgba(15, 23, 42, 0.06) !important;
+      z-index: 55 !important;
     }
-    .alert-banner .alert-icon,
-    .alert-icon {
-      background: #dbeafe !important;
-      color: #1d4ed8 !important;
-      border: 1px solid #bfdbfe !important;
-      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.12) !important;
+
+    body .topbar,
+    body header.topbar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      backdrop-filter: blur(12px) !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-shadow:
+        0 8px 26px -4px rgba(11, 31, 58, 0.09),
+        0 3px 10px -2px rgba(15, 23, 42, 0.05) !important;
+      z-index: 45 !important;
     }
-    .alert-banner small,
-    .alert-banner .alert-label,
-    .alert-text small {
-      color: #1d4ed8 !important;
-      font-weight: 700 !important;
-    }
-    .alert-banner strong,
-    .alert-banner h3,
-    .alert-text strong {
-      color: #0b1f3a !important;
-    }
-    .alert-banner p,
-    .alert-banner span,
-    .alert-text p {
-      color: #475569 !important;
-    }
-    .alert-banner a,
-    .alert-banner button,
-    .alert-btn {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
-      color: #ffffff !important;
-      border: none !important;
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25) !important;
-      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-    }
-    .alert-banner a:hover,
-    .alert-banner button:hover,
-    .alert-btn:hover {
-      transform: translateY(-1px) !important;
-      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.34) !important;
+
+    body .user-chip {
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05) !important;
     }
 
     /* =====================================================================
-       C. ELEVATED SHADOWS & PEMBATAS TEGAS DI SEMUA HALAMAN (LIGHT MODE)
+       C. KARTU & PANEL DENGAN BAYANGAN DI SEMUA HALAMAN
        ===================================================================== */
     body {
       background-color: #f1f5f9 !important;
     }
-    .sidebar {
-      border-right: 1px solid #cbd5e1 !important;
-      box-shadow: 6px 0 28px rgba(11, 31, 58, 0.05) !important;
-    }
-    .topbar {
-      border-bottom: 1px solid #cbd5e1 !important;
-      box-shadow: 0 4px 20px rgba(11, 31, 58, 0.04) !important;
-    }
-    .user-chip {
-      border-color: #cbd5e1 !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
-    }
-    .stat-card,
-    .panel-card,
-    .course-card,
-    .task-card,
-    .agenda-item,
-    .archive-card,
-    .setting-card,
-    .calendar-card {
+    body .stat-card,
+    body .panel-card,
+    body .course-card,
+    body .task-card,
+    body .agenda-item,
+    body .archive-card,
+    body .setting-card,
+    body .calendar-card {
       border: 1px solid #dbe4f0 !important;
       box-shadow:
-        0 10px 25px -5px rgba(11, 31, 58, 0.06),
+        0 10px 25px -5px rgba(11, 31, 58, 0.07),
         0 4px 10px -3px rgba(15, 23, 42, 0.04) !important;
     }
-    .stat-card:hover,
-    .panel-card:hover,
-    .course-card:hover,
-    .task-card:hover,
-    .agenda-item:hover {
+    body .stat-card:hover,
+    body .panel-card:hover,
+    body .course-card:hover,
+    body .task-card:hover,
+    body .agenda-item:hover {
       border-color: #93c5fd !important;
       box-shadow:
-        0 18px 34px -6px rgba(11, 31, 58, 0.11),
-        0 6px 14px -3px rgba(29, 78, 216, 0.08) !important;
+        0 18px 34px -6px rgba(11, 31, 58, 0.12),
+        0 6px 14px -3px rgba(29, 78, 216, 0.09) !important;
     }
-    .task-card.urgent {
+
+    /* Hilangkan warna oranye di kartu tugas/badge agar seragam biru-navy */
+    body .task-card.urgent {
       border-left: 4px solid #1d4ed8 !important;
     }
-    .task-card.urgent .task-icon {
+    body .task-card.urgent .task-icon {
       background: #eff6ff !important;
       color: #1d4ed8 !important;
     }
-    .status-badge.pending {
+    body .status-badge.pending,
+    body .badge-warning,
+    body [class*="badge"][style*="fef3c7"],
+    body [class*="pill"][style*="fef3c7"] {
       background: #dbeafe !important;
       color: #1e40af !important;
+      border: 1px solid #bfdbfe !important;
     }
 
     /* =====================================================================
-       D. TOMBOL TOGGLE TEMA GELAP / TERANG DI TOPBAR
+       D. BANNER PERINGATAN TUGAS — GANTI ORANYE KE NAVY-ROYAL BLUE
+       ===================================================================== */
+    body .lms-harmonized-alert,
+    body .alert-banner,
+    body .reminder-banner,
+    body .warning-banner,
+    body .task-alert {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%) !important;
+      border: 1px solid #bfdbfe !important;
+      border-left: 5px solid #1d4ed8 !important;
+      border-radius: 16px !important;
+      box-shadow:
+        0 12px 28px -6px rgba(11, 31, 58, 0.09),
+        0 4px 12px -2px rgba(29, 78, 216, 0.07) !important;
+    }
+
+    body .lms-harmonized-alert .lms-alert-icon-box {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+      color: #1d4ed8 !important;
+      border: 1px solid #93c5fd !important;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.15) !important;
+    }
+
+    body .lms-harmonized-alert .lms-alert-kicker {
+      color: #1d4ed8 !important;
+      font-weight: 700 !important;
+    }
+
+    body .lms-harmonized-alert .lms-alert-title {
+      color: #0b1f3a !important;
+    }
+
+    body .lms-harmonized-alert .lms-alert-desc {
+      color: #475569 !important;
+    }
+
+    body .lms-harmonized-alert .lms-alert-cta {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0b1f3a 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28) !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+
+    body .lms-harmonized-alert .lms-alert-cta:hover {
+      transform: translateY(-1px) !important;
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.36) !important;
+    }
+
+    /* =====================================================================
+       E. TOMBOL TOGGLE TEMA GELAP / TERANG
        ===================================================================== */
     .lms-theme-toggle {
       width: 38px;
@@ -168,7 +190,7 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
       transition: all 0.22s ease;
     }
     .lms-theme-toggle:hover {
@@ -177,22 +199,26 @@
       color: #1d4ed8;
       transform: translateY(-1px);
     }
-    .lms-theme-toggle svg {
-      width: 18px;
-      height: 18px;
-    }
+    .lms-theme-toggle svg { width: 18px; height: 18px; }
 
     /* =====================================================================
-       E. DARK MODE GLOBAL (BERLAKU DI SEMUA HALAMAN)
+       F. DARK MODE GLOBAL
        ===================================================================== */
     html[data-theme="dark"] body {
       background-color: #090f1d !important;
       color: #e2e8f0 !important;
     }
-    html[data-theme="dark"] .sidebar {
+    html[data-theme="dark"] body .sidebar,
+    html[data-theme="dark"] body aside.sidebar {
       background-color: #0f172a !important;
       border-right: 1px solid #1e293b !important;
-      box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45) !important;
+      box-shadow: 10px 0 36px rgba(0, 0, 0, 0.6) !important;
+    }
+    html[data-theme="dark"] body .topbar,
+    html[data-theme="dark"] body header.topbar {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-bottom: 1px solid #1e293b !important;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55) !important;
     }
     html[data-theme="dark"] .sidebar-brand,
     html[data-theme="dark"] .sidebar-footer {
@@ -237,11 +263,6 @@
       border-color: rgba(59, 130, 246, 0.3) !important;
       color: #60a5fa !important;
     }
-    html[data-theme="dark"] .topbar {
-      background-color: rgba(15, 23, 42, 0.88) !important;
-      border-bottom: 1px solid #1e293b !important;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4) !important;
-    }
     html[data-theme="dark"] .menu-toggle,
     html[data-theme="dark"] .user-chip,
     html[data-theme="dark"] .lms-theme-toggle,
@@ -253,10 +274,6 @@
       border-color: #334155 !important;
       color: #f1f5f9 !important;
     }
-    html[data-theme="dark"] .lms-theme-toggle:hover {
-      border-color: #60a5fa !important;
-      color: #60a5fa !important;
-    }
     html[data-theme="dark"] .tab-btn.active {
       background-color: #2563eb !important;
       border-color: #2563eb !important;
@@ -267,59 +284,36 @@
       border-color: rgba(59, 130, 246, 0.32) !important;
       color: #60a5fa !important;
     }
-    html[data-theme="dark"] .stat-card,
-    html[data-theme="dark"] .panel-card,
-    html[data-theme="dark"] .course-card,
-    html[data-theme="dark"] .task-card,
-    html[data-theme="dark"] .agenda-item,
-    html[data-theme="dark"] .archive-card,
-    html[data-theme="dark"] .setting-card,
-    html[data-theme="dark"] .calendar-card {
+    html[data-theme="dark"] body .stat-card,
+    html[data-theme="dark"] body .panel-card,
+    html[data-theme="dark"] body .course-card,
+    html[data-theme="dark"] body .task-card,
+    html[data-theme="dark"] body .agenda-item,
+    html[data-theme="dark"] body .archive-card,
+    html[data-theme="dark"] body .setting-card,
+    html[data-theme="dark"] body .calendar-card {
       background-color: #111c33 !important;
       border: 1px solid #1e293b !important;
       box-shadow:
         0 14px 30px -6px rgba(0, 0, 0, 0.55),
         0 4px 12px -2px rgba(0, 0, 0, 0.4) !important;
     }
-    html[data-theme="dark"] .stat-card:hover,
-    html[data-theme="dark"] .panel-card:hover,
-    html[data-theme="dark"] .course-card:hover,
-    html[data-theme="dark"] .task-card:hover,
-    html[data-theme="dark"] .agenda-item:hover {
-      border-color: #3b82f6 !important;
-      box-shadow:
-        0 18px 38px -6px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(59, 130, 246, 0.25) !important;
-    }
-    html[data-theme="dark"] .alert-banner {
+    html[data-theme="dark"] body .lms-harmonized-alert {
       background: linear-gradient(135deg, #111c33 0%, #172554 100%) !important;
       border: 1px solid #1d4ed8 !important;
-      border-left: 4px solid #3b82f6 !important;
+      border-left: 5px solid #3b82f6 !important;
       box-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.55) !important;
     }
-    html[data-theme="dark"] .alert-banner .alert-icon,
-    html[data-theme="dark"] .alert-icon,
-    html[data-theme="dark"] .task-icon {
-      background: rgba(59, 130, 246, 0.18) !important;
-      border-color: rgba(59, 130, 246, 0.35) !important;
+    html[data-theme="dark"] body .lms-harmonized-alert .lms-alert-icon-box {
+      background: rgba(59, 130, 246, 0.2) !important;
+      border-color: rgba(59, 130, 246, 0.4) !important;
       color: #60a5fa !important;
     }
-    html[data-theme="dark"] .alert-banner small,
-    html[data-theme="dark"] .alert-text small {
-      color: #60a5fa !important;
-    }
-    html[data-theme="dark"] .alert-banner strong,
-    html[data-theme="dark"] .alert-text strong {
-      color: #f8fafc !important;
-    }
-    html[data-theme="dark"] .alert-banner p,
-    html[data-theme="dark"] .alert-text p {
-      color: #cbd5e1 !important;
-    }
+    html[data-theme="dark"] body .lms-harmonized-alert .lms-alert-kicker { color: #60a5fa !important; }
+    html[data-theme="dark"] body .lms-harmonized-alert .lms-alert-title { color: #f8fafc !important; }
+    html[data-theme="dark"] body .lms-harmonized-alert .lms-alert-desc { color: #cbd5e1 !important; }
     html[data-theme="dark"] .course-footer,
-    html[data-theme="dark"] .task-right {
-      border-color: #1e293b !important;
-    }
+    html[data-theme="dark"] .task-right { border-color: #1e293b !important; }
     html[data-theme="dark"] .skel-box {
       background: linear-gradient(90deg, #1e293b 0%, #334155 45%, #1e3a8a 55%, #1e293b 100%) !important;
       background-size: 250% 100% !important;
@@ -327,7 +321,49 @@
   `;
   document.head.appendChild(style);
 
-  // 2. Top Progress Bar
+  // 2. Deteksi otomatis banner peringatan oranye di dashboard apa pun nama class-nya
+  function harmonizeWarningBanners() {
+    const candidates = document.querySelectorAll('.content-area > div, .content-area section, .real-content');
+    candidates.forEach((el) => {
+      const text = (el.textContent || '').toUpperCase();
+      if (text.includes('TUGAS BELUM DIKERJAKAN') && el.querySelector('a, button')) {
+        el.classList.add('lms-harmonized-alert');
+
+        // Tandai kotak ikon pertama (sebelah kiri)
+        const firstChildDiv = el.querySelector('div > div:first-child, svg');
+        if (firstChildDiv) {
+          const iconBox = firstChildDiv.tagName.toLowerCase() === 'svg' ? firstChildDiv.parentElement : firstChildDiv;
+          if (iconBox && iconBox !== el) {
+            iconBox.classList.add('lms-alert-icon-box');
+          }
+        }
+
+        // Tandai teks kecil, judul, dan deskripsi
+        el.querySelectorAll('small, span').forEach((s) => {
+          if ((s.textContent || '').toUpperCase().includes('BELUM DIKERJAKAN')) {
+            s.classList.add('lms-alert-kicker');
+          }
+        });
+        el.querySelectorAll('strong, b, h3, h4').forEach((t) => t.classList.add('lms-alert-title'));
+        el.querySelectorAll('p').forEach((p) => p.classList.add('lms-alert-desc'));
+
+        // Tandai tombol CTA kanan ("Buka Kelas Tugas ->")
+        const cta = el.querySelector('a[href], button');
+        if (cta) cta.classList.add('lms-alert-cta');
+      }
+    });
+
+    // Ubah badge kuning/oranye kecil di kartu kelas ("1 Tugas") menjadi biru lembut
+    document.querySelectorAll('.course-footer span, .course-card span').forEach((badge) => {
+      if ((badge.textContent || '').trim().endsWith('Tugas')) {
+        badge.style.background = '#dbeafe';
+        badge.style.color = '#1e40af';
+        badge.style.border = '1px solid #bfdbfe';
+      }
+    });
+  }
+
+  // 3. Top Progress Bar
   const loaderBar = document.createElement('div');
   loaderBar.id = 'lms-top-loader';
   document.documentElement.appendChild(loaderBar);
@@ -348,17 +384,17 @@
 
   startTopLoader();
 
-  // 3. Staggered Card Reveal
+  // 4. Staggered Card Reveal
   function applyCardStagger() {
     const cards = document.querySelectorAll(
-      '.real-content .stat-card, .real-content .course-card, .real-content .task-card, .real-content .agenda-item, .real-content.panel-card, .real-content .panel-card, .real-content.alert-banner, .real-content .alert-banner'
+      '.real-content .stat-card, .real-content .course-card, .real-content .task-card, .real-content .agenda-item, .real-content.panel-card, .real-content .panel-card, .lms-harmonized-alert'
     );
     cards.forEach((card, index) => {
       card.style.setProperty('--stagger-delay', `${Math.min(index * 60, 450)}ms`);
     });
   }
 
-  // 4. Tombol Toggle Gelap / Terang di Topbar Semua Halaman
+  // 5. Tombol Toggle Gelap / Terang di Topbar
   function injectThemeToggle() {
     const topbarRight = document.querySelector('.topbar-right');
     if (!topbarRight || document.getElementById('lmsThemeToggleBtn')) return;
@@ -397,6 +433,7 @@
 
   const observer = new MutationObserver(() => {
     if (!document.body.classList.contains('is-loading')) {
+      harmonizeWarningBanners();
       applyCardStagger();
       finishTopLoader();
     }
@@ -404,13 +441,13 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     injectThemeToggle();
+    harmonizeWarningBanners();
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     if (!document.body.classList.contains('is-loading')) {
       applyCardStagger();
       finishTopLoader();
     }
 
-    // Smooth exit saat klik link internal
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[href]');
       if (!link) return;
