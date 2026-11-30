@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Kelas | LMS POLTEK CWE</title>
+  <link rel="icon" type="image/png" href="../../assets/img/logo-poltek.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --blue-primary: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eff6ff;
+      --blue-border: #dbeafe;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-page: #f1f5f9;
+      --surface: #ffffff;
+      --sidebar-w: 264px;
+      --topbar-h: 72px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--bg-page); color: var(--text-dark); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+    /* SKELETON */
+    .skel-box {
+      display: inline-block;
+      background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 45%, #dbeafe 55%, #e2e8f0 100%);
+      background-size: 250% 100%; animation: skeletonShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px; color: transparent !important; user-select: none;
+    }
+    .skel-circle { border-radius: 50% !important; }
+    @keyframes skeletonShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    body.is-loading .real-content { display: none !important; }
+    body:not(.is-loading) .skeleton-only { display: none !important; }
+
+    /* LAYOUT & SIDEBAR */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar-overlay { position: fixed; inset: 0; background: rgba(11, 31, 58, 0.45); backdrop-filter: blur(2px); z-index: 45; opacity: 0; visibility: hidden; transition: all 0.25s ease; }
+    .sidebar-overlay.active { opacity: 1; visibility: visible; }
+    .sidebar {
+      width: var(--sidebar-w); background: var(--surface); border-right: 1px solid #cbd5e1;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 55; transition: transform 0.3s ease;
+      box-shadow: 8px 0 30px -4px rgba(11, 31, 58, 0.11);
+    }
+    .sidebar-brand { height: var(--topbar-h); padding: 0 22px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); text-decoration: none; }
+    .sidebar-brand img { width: 38px; height: 38px; object-fit: contain; }
+    .sidebar-brand b { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14.5px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .sidebar-brand small { display: block; font-size: 9.5px; font-weight: 600; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 20px 14px; }
+    .nav-section-label { padding: 0 12px; margin: 18px 0 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #94a3b8; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 4px; border-radius: 10px; color: #475569; text-decoration: none; font-size: 13.5px; font-weight: 500; transition: all 0.2s ease; }
+    .nav-item:hover { background: #f1f5f9; color: var(--navy); }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .course-nav-item { display: flex; align-items: center; gap: 11px; padding: 9px 12px; margin-bottom: 4px; border-radius: 10px; text-decoration: none; color: var(--text-dark); transition: background 0.2s ease; }
+    .course-nav-item:hover { background: #f1f5f9; }
+    .course-nav-item.active { background: var(--blue-soft); color: var(--blue-primary); font-weight: 600; }
+    .course-avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--blue-primary); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+    .course-nav-meta b { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-dark); line-height: 1.3; }
+    .course-nav-meta small { font-size: 11px; color: var(--text-muted); }
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); }
+    .logout-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #475569; font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+    .logout-btn:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+    /* TOPBAR */
+    .main-wrapper { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: var(--topbar-h); background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-bottom: 1px solid #cbd5e1; padding: 0 32px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 45;
+      box-shadow: 0 8px 26px -4px rgba(11, 31, 58, 0.09);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle { display: none; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 9px; background: #ffffff; color: var(--navy); place-items: center; cursor: pointer; }
+    .breadcrumb { font-size: 13px; color: var(--text-muted); }
+    .breadcrumb strong { color: var(--navy); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .semester-pill { padding: 5px 12px; border-radius: 999px; background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--blue-primary); font-size: 11.5px; font-weight: 600; }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 5px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; }
+    .user-avatar-wrap { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--blue-primary) 0%, var(--navy) 100%); color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+    .user-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .user-chip span { font-size: 12.5px; font-weight: 600; color: var(--navy); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* CONTENT AREA */
+    .content-area { padding: 28px 32px 48px; max-width: 1360px; width: 100%; margin: 0 auto; }
+
+    /* CLASS HERO BANNER */
+    .class-hero {
+      border-radius: 20px; padding: 28px 32px; color: #ffffff;
+      background: linear-gradient(125deg, #0b1f3a 0%, #1d4ed8 65%, #2563eb 100%);
+      box-shadow: 0 16px 34px -8px rgba(11, 31, 58, 0.25);
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+      margin-bottom: 22px; position: relative; overflow: hidden;
+    }
+    .class-hero::after {
+      content: ""; position: absolute; right: -40px; top: -40px;
+      width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .class-hero-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.4px; margin-bottom: 10px;
+    }
+    .class-hero h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 4px; }
+    .class-hero p { font-size: 13.5px; color: rgba(255, 255, 255, 0.85); }
+    .class-hero-meta { text-align: right; font-size: 12.5px; color: rgba(255, 255, 255, 0.9); flex-shrink: 0; }
+    .class-hero-meta b { display: block; font-size: 14px; font-weight: 700; color: #ffffff; }
+
+    /* SUB-NAVIGATION TABS */
+    .class-tabs { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+    .class-tab-btn {
+      padding: 10px 18px; border-radius: 11px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: var(--text-muted); font-family: inherit;
+      font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .class-tab-btn:hover { background: #eff6ff; color: var(--navy); }
+    .class-tab-btn.active {
+      background: var(--blue-primary); border-color: var(--blue-primary);
+      color: #ffffff; box-shadow: 0 8px 18px rgba(29, 78, 216, 0.26);
+    }
+
+    /* MAIN 2-COLUMN GRID */
+    .class-grid { display: grid; grid-template-columns: 1fr 370px; gap: 22px; align-items: start; }
+
+    /* STREAM FEED (MATERI & PERTANYAAN DOSEN) */
+    .feed-stack { display: flex; flex-direction: column; gap: 18px; }
+    .feed-card {
+      background: #ffffff; border: 1px solid #dbe4f0; border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 10px 25px -5px rgba(11, 31, 58, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+      transition: all 0.22s ease;
+    }
+    .feed-card:hover { border-color: #93c5fd; }
+    .feed-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .feed-author { display: flex; align-items: center; gap: 12px; }
+    .feed-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--blue-soft); color: var(--blue-primary); border: 1px solid var(--blue-border);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .feed-icon.question { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .feed-title-wrap h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--navy); }
+    .feed-title-wrap small { font-size: 12px; color: var(--text-muted); }
+    .feed-type-pill {
+      padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--blue-soft); color: var(--blue-primary); border: 1px solid var(--blue-border);
+    }
+    .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 16px; }
+
+    /* LAMPIRAN DOSEN (MATERI / FILE) */
+    .lecturer-attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .lec-file-chip {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      border-radius: 12px; border: 1px solid #dbe4f0; background: #f8fafc;
+      text-decoration: none; color: var(--navy); transition: all 0.2s ease;
+    }
+    .lec-file-chip:hover { border-color: var(--blue-primary); background: var(--blue-soft); transform: translateY(-1px); }
+    .lec-file-badge {
+      padding: 4px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 800;
+      background: #dbeafe; color: #1d4ed8; flex-shrink: 0;
+    }
+    .lec-file-info b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+    .lec-file-info small { font-size: 11px; color: var(--text-muted); }
+
+    /* JAWABAN SINGKAT PERTANYAAN / DISKUSI */
+    .question-box {
+      padding-top: 14px; border-top: 1px solid #e2e8f0;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .question-input-row { display: flex; gap: 10px; }
+    .question-input {
+      flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s;
+    }
+    .question-input:focus { border-color: var(--blue-primary); }
+    .btn-primary-sm {
+      padding: 10px 16px; border-radius: 10px; border: none;
+      background: var(--blue-primary); color: #ffffff; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-primary-sm:hover { background: var(--blue-hover); }
+    .answer-list { display: flex; flex-direction: column; gap: 8px; }
+    .answer-item {
+      padding: 10px 14px; border-radius: 10px; background: #f8fafc;
+      border: 1px solid #e2e8f0; font-size: 12.5px;
+    }
+    .answer-item b { color: var(--navy); }
+
+    /* =====================================================================
+       PANEL KANAN: TUGAS ANDA & UPLOAD / LINK / DRIVE / GOOGLE APPS
+       ===================================================================== */
+    .submission-panel {
+      background: #ffffff; border: 1px solid #dbe4f0; border-radius: 18px;
+      padding: 22px; position: sticky; top: 92px;
+      box-shadow: 0 12px 28px -6px rgba(11, 31, 58, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+    }
+    .sub-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .sub-panel-header h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); }
+    .sub-status-pill {
+      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;
+    }
+    .sub-status-pill.submitted { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .sub-task-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* DAFTAR LAMPIRAN MAHASISWA */
+    .attached-items-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .attached-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid #dbe4f0;
+      background: #f8fafc; transition: all 0.2s ease;
+    }
+    .attached-item:hover { border-color: #93c5fd; background: #eff6ff; }
+    .attached-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .att-type-icon {
+      width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; flex-shrink: 0;
+    }
+    .att-type-icon.file { background: #dbeafe; color: #1d4ed8; }
+    .att-type-icon.link { background: #e0e7ff; color: #4338ca; }
+    .att-type-icon.drive { background: #dcfce7; color: #15803d; }
+    .att-type-icon.docs { background: #dbeafe; color: #1d4ed8; }
+    .att-type-icon.sheets { background: #d1fae5; color: #047857; }
+    .att-type-icon.slides { background: #fef3c7; color: #b45309; }
+
+    .att-meta { min-width: 0; }
+    .att-meta b {
+      display: block; font-size: 12.5px; font-weight: 600; color: var(--navy);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .att-meta small { display: block; font-size: 11px; color: var(--text-muted); }
+    .att-remove-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: none;
+      background: transparent; color: #94a3b8; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .att-remove-btn:hover { background: #fee2e2; color: #dc2626; }
+
+    .empty-attach-box {
+      padding: 18px 14px; border-radius: 12px; border: 1.5px dashed #cbd5e1;
+      text-align: center; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
+    }
+
+    /* DROPDOWN + TAMBAH ATAU BUAT (ALA GOOGLE CLASSROOM) */
+    .add-create-wrapper { position: relative; margin-bottom: 10px; }
+    .btn-add-create {
+      width: 100%; padding: 11px 16px; border-radius: 11px;
+      border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--blue-primary);
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .btn-add-create:hover { background: var(--blue-soft); border-color: var(--blue-primary); }
+
+    .add-create-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 8px);
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
+      padding: 8px; z-index: 60;
+      box-shadow: 0 20px 40px -8px rgba(11, 31, 58, 0.22);
+      display: none;
+    }
+    .add-create-menu.open { display: block; animation: menuDrop 0.18s ease-out; }
+    @keyframes menuDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .menu-group-title {
+      padding: 6px 10px 4px; font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8;
+    }
+    .menu-option {
+      width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 9px 11px; border-radius: 9px; border: none; background: transparent;
+      color: var(--text-dark); font-family: inherit; font-size: 13px; font-weight: 500;
+      text-align: left; cursor: pointer; transition: background 0.15s;
+    }
+    .menu-option:hover { background: var(--blue-soft); color: var(--blue-primary); }
+    .menu-divider { height: 1px; background: #e2e8f0; margin: 6px 4px; }
+
+    .btn-submit-work {
+      width: 100%; padding: 12px 16px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0b1f3a 100%);
+      color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28);
+      transition: all 0.2s ease;
+    }
+    .btn-submit-work:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.36); }
+    .btn-submit-work.unsubmit { background: #f1f5f9; color: var(--navy); border: 1px solid #cbd5e1; box-shadow: none; }
+
+    /* MODAL INPUT LINK / GOOGLE DRIVE PICKER */
+    .lms-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(11, 31, 58, 0.55);
+      backdrop-filter: blur(3px); z-index: 100;
+      display: none; place-items: center; padding: 16px;
+    }
+    .lms-modal-backdrop.open { display: grid; }
+    .lms-modal-box {
+      width: 100%; max-width: 480px; background: #ffffff;
+      border-radius: 18px; border: 1px solid #cbd5e1; padding: 24px;
+      box-shadow: 0 24px 48px rgba(11, 31, 58, 0.28);
+    }
+    .lms-modal-box h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .lms-modal-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .modal-field { margin-bottom: 14px; }
+    .modal-field label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+    .modal-field input {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid #cbd5e1; font-family: inherit; font-size: 13.5px;
+    }
+    .drive-file-picker { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 16px; }
+    .drive-item-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 13px; border-radius: 11px; border: 1px solid #dbe4f0;
+      background: #f8fafc; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .drive-item-btn:hover { border-color: var(--blue-primary); background: var(--blue-soft); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-cancel-modal {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    /* DARK MODE PENYESUAIAN KHUSUS HALAMAN KELAS */
+    html[data-theme="dark"] .feed-card,
+    html[data-theme="dark"] .submission-panel,
+    html[data-theme="dark"] .lms-modal-box,
+    html[data-theme="dark"] .add-create-menu {
+      background-color: #111c33 !important;
+      border-color: #1e293b !important;
+    }
+    html[data-theme="dark"] .feed-title-wrap h3,
+    html[data-theme="dark"] .sub-panel-header h2,
+    html[data-theme="dark"] .lec-file-info b,
+    html[data-theme="dark"] .att-meta b,
+    html[data-theme="dark"] .lms-modal-box h3,
+    html[data-theme="dark"] .modal-field label,
+    html[data-theme="dark"] .menu-option {
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .feed-body,
+    html[data-theme="dark"] .answer-item {
+      color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] .lec-file-chip,
+    html[data-theme="dark"] .attached-item,
+    html[data-theme="dark"] .answer-item,
+    html[data-theme="dark"] .drive-item-btn,
+    html[data-theme="dark"] .btn-add-create {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    html[data-theme="dark"] .menu-option:hover {
+      background-color: #1e293b !important;
+      color: #60a5fa !important;
+    }
+
+    @media (max-width: 980px) {
+      .class-grid { grid-template-columns: 1fr; }
+      .submission-panel { position: static; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .menu-toggle { display: grid; }
+      .topbar { padding: 0 16px; height: 64px; }
+      .semester-pill { display: none; }
+      .content-area { padding: 18px 16px 36px; }
+      .class-hero { flex-direction: column; align-items: flex-start; padding: 22px; }
+      .class-hero-meta { text-align: left; }
+    }
+  </style>
+  <script src="../../shared/js/page-transition.js"></script>
+</head>
+
+<body class="is-loading">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <a href="a-dashboard.html" class="sidebar-brand">
+          <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
+          <div>
+            <b>LMS POLTEK CWE</b>
+            <small>Portal Mahasiswa</small>
+          </div>
+        </a>
+
+        <div class="sidebar-scroll">
+          <a href="a-dashboard.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="b-kalender.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Kalender</span>
+          </a>
+          <a href="c-tugas.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Daftar Tugas</span>
+          </a>
+          <a href="d-pengaturan.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Pengaturan</span>
+          </a>
+          <a href="e-arsip.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            <span>Arsip Kelas</span>
+          </a>
+
+          <div class="nav-section-label">Kelas Saya</div>
+          <a href="f-kelas.html?kelasId=1" class="course-nav-item" data-kelas-nav="1">
+            <div class="course-avatar">M</div>
+            <div class="course-nav-meta"><b>Matematika Terapan</b><small>TRPL 2024</small></div>
+          </a>
+          <a href="f-kelas.html?kelasId=2" class="course-nav-item" data-kelas-nav="2">
+            <div class="course-avatar">P</div>
+            <div class="course-nav-meta"><b>Pemrograman Dasar</b><small>TRPL 2024</small></div>
+          </a>
+          <a href="f-kelas.html?kelasId=3" class="course-nav-item" data-kelas-nav="3">
+            <div class="course-avatar">R</div>
+            <div class="course-nav-meta"><b>Rekayasa Perangkat Lunak</b><small>TRPL 2024</small></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" id="logoutBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar dari LMS</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Buka menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">Kelas / <strong id="breadcrumbCourseName">Pemrograman Dasar</strong></div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="semester-pill">TA 2026/2027</span>
+          <div class="user-chip real-content">
+            <div class="user-avatar-wrap" id="userAvatarContainer"><span id="userInitial">M</span></div>
+            <span id="userDisplayName">Mahasiswa CWE</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- HERO BANNER MATA KULIAH -->
+        <section class="class-hero real-content">
+          <div>
+            <span class="class-hero-badge" id="heroClassBadge">TRPL 2024 · SEMESTER AKTIF</span>
+            <h1 id="heroCourseTitle">Pemrograman Dasar</h1>
+            <p id="heroCourseDesc">Materi mingguan, forum pertanyaan dosen, dan pengumpulan tugas praktikum.</p>
+          </div>
+          <div class="class-hero-meta">
+            <span>Dosen Pengampu</span>
+            <b id="heroLecturerName">Laksmi Anindyati</b>
+            <small id="heroStudentCount">38 Mahasiswa Terdaftar</small>
+          </div>
+        </section>
+
+        <!-- TAB STREAM / TUGAS & MATERI -->
+        <div class="class-tabs real-content">
+          <button type="button" class="class-tab-btn active" data-tab="semua">Forum & Materi Kelas</button>
+          <button type="button" class="class-tab-btn" data-tab="materi">Materi Dosen</button>
+          <button type="button" class="class-tab-btn" data-tab="pertanyaan">Pertanyaan & Diskusi</button>
+        </div>
+
+        <!-- GRID 2 KOLOM: KIRI STREAM MATERI/PERTANYAAN, KANAN PENGUMPULAN TUGAS -->
+        <div class="class-grid real-content">
+          <!-- KOLOM KIRI: STREAM MATERI & PERTANYAAN -->
+          <div class="feed-stack" id="classFeedContainer">
+            <!-- ITEM 1: TUGAS PRAKTIKUM -->
+            <article class="feed-card" data-feed-type="materi">
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div class="feed-title-wrap">
+                    <h3 id="feedTaskTitle">Tugas Praktikum — Implementasi Struktur Data & Fungsi</h3>
+                    <small id="feedTaskMeta">Diposting oleh Laksmi Anindyati · Tenggat: 30 Nov 2026, 23:59 WIB</small>
+                  </div>
+                </div>
+                <span class="feed-type-pill">Penugasan</span>
+              </div>
+              <div class="feed-body" id="feedTaskDesc">
+                Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel <strong>Tugas Anda</strong> di sebelah kanan. Anda dapat mengunggah file langsung, menempelkan tautan repository/Cloud, mengimpor dari Google Drive, atau membuat dokumen Google Docs/Sheets/Slides baru.
+              </div>
+              <div class="lecturer-attachments">
+                <a href="https://drive.google.com" target="_blank" rel="noopener" class="lec-file-chip">
+                  <span class="lec-file-badge">PDF</span>
+                  <div class="lec-file-info">
+                    <b>Modul_Praktikum_Pertemuan_6.pdf</b>
+                    <small>Google Drive · Materi Dosen</small>
+                  </div>
+                </a>
+                <a href="https://docs.google.com/document/u/0/" target="_blank" rel="noopener" class="lec-file-chip">
+                  <span class="lec-file-badge">DOCS</span>
+                  <div class="lec-file-info">
+                    <b>Template_Laporan_Praktikum.docx</b>
+                    <small>Google Docs · Format Laporan</small>
+                  </div>
+                </a>
+              </div>
+            </article>
+
+            <!-- ITEM 2: PERTANYAAN DOSEN -->
+            <article class="feed-card" data-feed-type="pertanyaan">
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-icon question">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </div>
+                  <div class="feed-title-wrap">
+                    <h3 id="feedQuestionTitle">Pertanyaan Diskusi: Studi Kasus Efisiensi Algoritma</h3>
+                    <small>Pertanyaan Kelas · 100 Poin Keaktifan</small>
+                  </div>
+                </div>
+                <span class="feed-type-pill">Pertanyaan</span>
+              </div>
+              <div class="feed-body" id="feedQuestionBody">
+                Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner pada dataset besar, serta berikan contoh penerapannya pada aplikasi kampus!
+              </div>
+              <div class="question-box">
+                <div class="answer-list" id="questionAnswersList"></div>
+                <form class="question-input-row" id="questionAnswerForm">
+                  <input type="text" class="question-input" id="questionAnswerInput" placeholder="Tulis jawaban Anda untuk pertanyaan dosen..." required>
+                  <button type="submit" class="btn-primary-sm">Kirim Jawaban</button>
+                </form>
+              </div>
+            </article>
+
+            <!-- ITEM 3: MATERI SLIDE PERKULIAHAN -->
+            <article class="feed-card" data-feed-type="materi">
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  </div>
+                  <div class="feed-title-wrap">
+                    <h3>Slide Materi Pertemuan 5 — Konsep Modularisasi</h3>
+                    <small>Materi Referensi · Diperbarui minggu ini</small>
+                  </div>
+                </div>
+                <span class="feed-type-pill">Materi</span>
+              </div>
+              <div class="lecturer-attachments" style="margin-bottom:0;">
+                <a href="https://docs.google.com/presentation/u/0/" target="_blank" rel="noopener" class="lec-file-chip">
+                  <span class="lec-file-badge">SLIDES</span>
+                  <div class="lec-file-info">
+                    <b>Presentasi_Pertemuan_05.pptx</b>
+                    <small>Google Slides · Slide Kuliah</small>
+                  </div>
+                </a>
+                <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank" rel="noopener" class="lec-file-chip">
+                  <span class="lec-file-badge">SHEETS</span>
+                  <div class="lec-file-info">
+                    <b>Dataset_Uji_Coba_Kelas.xlsx</b>
+                    <small>Google Sheets · Data Latihan</small>
+                  </div>
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <!-- KOLOM KANAN: PANEL PENGUMPULAN TUGAS (FILE, LINK, DRIVE, GOOGLE APPS) -->
+          <aside class="submission-panel">
+            <div class="sub-panel-header">
+              <h2>Tugas Anda</h2>
+              <span class="sub-status-pill" id="submissionStatusBadge">Ditugaskan</span>
+            </div>
+            <p class="sub-task-caption" id="submissionTaskName">Tugas Praktikum Pertemuan 6</p>
+
+            <!-- Input file tersembunyi -->
+            <input type="file" id="localFileInput" multiple style="display:none;">
+
+            <!-- Daftar item yang dilampirkan mahasiswa -->
+            <div id="attachedItemsContainer"></div>
+
+            <!-- Tombol + Tambah atau Buat (Dropdown Lengkap) -->
+            <div class="add-create-wrapper" id="addCreateWrapper">
+              <button type="button" class="btn-add-create" id="toggleAddMenuBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Tambah atau buat</span>
+              </button>
+
+              <div class="add-create-menu" id="addCreateMenu">
+                <div class="menu-group-title">Lampirkan dari</div>
+                <button type="button" class="menu-option" data-action="drive">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><polygon points="12 2 2 19 22 19 12 2"/></svg>
+                  <span>Google Drive</span>
+                </button>
+                <button type="button" class="menu-option" data-action="link">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4338ca" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  <span>Link / Tautan URL</span>
+                </button>
+                <button type="button" class="menu-option" data-action="file">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Upload File dari Perangkat</span>
+                </button>
+
+                <div class="menu-divider"></div>
+                <div class="menu-group-title">Buat baru (Google Workspace)</div>
+
+                <button type="button" class="menu-option" data-action="create-docs">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+                  <span>Google Dokumen (Docs)</span>
+                </button>
+                <button type="button" class="menu-option" data-action="create-sheets">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                  <span>Google Spreadsheet (Sheets)</span>
+                </button>
+                <button type="button" class="menu-option" data-action="create-slides">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+                  <span>Google Slide (Presentasi)</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-submit-work" id="submitWorkBtn">Serahkan Tugas</button>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL LINK & GOOGLE DRIVE -->
+  <div class="lms-modal-backdrop" id="attachmentModal">
+    <div class="lms-modal-box">
+      <h3 id="modalTitle">Tambahkan Tautan</h3>
+      <p id="modalDesc">Tempelkan tautan Google Drive, GitHub, atau dokumen online Anda.</p>
+
+      <!-- Form Link -->
+      <div id="linkFormSection">
+        <div class="modal-field">
+          <label for="linkTitleInput">Judul Lampiran</label>
+          <input type="text" id="linkTitleInput" placeholder="Contoh: Laporan Praktikum / Repository GitHub">
+        </div>
+        <div class="modal-field">
+          <label for="linkUrlInput">Alamat URL (https://...)</label>
+          <input type="url" id="linkUrlInput" placeholder="https://docs.google.com/document/d/...">
+        </div>
+      </div>
+
+      <!-- Picker Google Drive -->
+      <div id="drivePickerSection" style="display:none;">
+        <div class="drive-file-picker" id="driveFilesList">
+          <button type="button" class="drive-item-btn" data-drive-name="Laporan_Praktikum_Erwin.docx" data-drive-type="docs" data-drive-url="https://docs.google.com/document/u/0/">
+            <div><b>Laporan_Praktikum_Erwin.docx</b><br><small style="color:#64748b;">Google Docs · Tersimpan di Drive Saya</small></div>
+            <span class="lec-file-badge">Pilih</span>
+          </button>
+          <button type="button" class="drive-item-btn" data-drive-name="Data_Perhitungan_Tugas.xlsx" data-drive-type="sheets" data-drive-url="https://docs.google.com/spreadsheets/u/0/">
+            <div><b>Data_Perhitungan_Tugas.xlsx</b><br><small style="color:#64748b;">Google Sheets · Tersimpan di Drive Saya</small></div>
+            <span class="lec-file-badge">Pilih</span>
+          </button>
+          <button type="button" class="drive-item-btn" data-drive-name="Presentasi_Kelompok_TRPL.pptx" data-drive-type="slides" data-drive-url="https://docs.google.com/presentation/u/0/">
+            <div><b>Presentasi_Kelompok_TRPL.pptx</b><br><small style="color:#64748b;">Google Slides · Tersimpan di Drive Saya</small></div>
+            <span class="lec-file-badge">Pilih</span>
+          </button>
+          <button type="button" class="drive-item-btn" data-drive-name="Source_Code_Project.zip" data-drive-type="drive" data-drive-url="https://drive.google.com">
+            <div><b>Source_Code_Project.zip</b><br><small style="color:#64748b;">Arsip ZIP · Tersimpan di Drive Saya</small></div>
+            <span class="lec-file-badge">Pilih</span>
+          </button>
+        </div>
+        <div class="modal-field">
+          <label for="customDriveUrl">Atau tempel link berbagi dari Google Drive Anda:</label>
+          <input type="url" id="customDriveUrl" placeholder="https://drive.google.com/file/d/...">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel-modal" id="closeModalBtn">Batal</button>
+        <button type="button" class="btn-primary-sm" id="confirmModalBtn">Tambahkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Data Kelas Dinamis Berdasarkan URL (?kelasId=1/2/3)
+      const coursesData = {
+        '1': {
+          name: 'Matematika Terapan',
+          lecturer: 'Laksmi Anindyati',
+          students: '40 Mahasiswa Terdaftar',
+          taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
+          questionTitle: 'Pertanyaan Diskusi: Penerapan Eigenvalue pada Pengolahan Citra',
+          questionBody: 'Bagaimana konsep matriks transformasi digunakan untuk melakukan rotasi dan penskalaan objek pada grafika komputer?'
+        },
+        '2': {
+          name: 'Pemrograman Dasar',
+          lecturer: 'Laksmi Anindyati',
+          students: '38 Mahasiswa Terdaftar',
+          taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
+          questionTitle: 'Pertanyaan Diskusi: Efisiensi Pencarian Linear vs Biner',
+          questionBody: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner pada dataset besar, serta berikan contoh penerapannya!'
+        },
+        '3': {
+          name: 'Rekayasa Perangkat Lunak',
+          lecturer: 'Dwi Prasetyo',
+          students: '36 Mahasiswa Terdaftar',
+          taskTitle: 'Praktikum 2 — Penyusunan Dokumen SRS & Use Case',
+          questionTitle: 'Pertanyaan Diskusi: Kebutuhan Fungsional vs Non-Fungsional',
+          questionBody: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!'
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const kelasId = params.get('kelasId') || '2';
+      const activeCourse = coursesData[kelasId] || coursesData['2'];
+
+      document.title = `${activeCourse.name} | LMS POLTEK CWE`;
+      document.getElementById('breadcrumbCourseName').textContent = activeCourse.name;
+      document.getElementById('heroCourseTitle').textContent = activeCourse.name;
+      document.getElementById('heroLecturerName').textContent = activeCourse.lecturer;
+      document.getElementById('heroStudentCount').textContent = activeCourse.students;
+      document.getElementById('feedTaskTitle').textContent = activeCourse.taskTitle;
+      document.getElementById('submissionTaskName').textContent = activeCourse.taskTitle;
+      document.getElementById('feedQuestionTitle').textContent = activeCourse.questionTitle;
+      document.getElementById('feedQuestionBody').textContent = activeCourse.questionBody;
+
+      document.querySelectorAll('[data-kelas-nav]').forEach((el) => {
+        if (el.dataset.kelasNav === kelasId) el.classList.add('active');
+      });
+
+      // 2. Profil Pengguna & Sidebar Mobile
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
+
+      document.getElementById('userDisplayName').textContent = savedName;
+      const avatarContainer = document.getElementById('userAvatarContainer');
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.src = avatarUrl; img.alt = savedName; img.className = 'user-avatar-img'; img.referrerPolicy = 'no-referrer';
+        img.onerror = () => { avatarContainer.innerHTML = `<span id="userInitial">${savedName.charAt(0).toUpperCase()}</span>`; };
+        avatarContainer.innerHTML = ''; avatarContainer.appendChild(img);
+      } else {
+        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+      }
+
+      menuToggleBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); });
+      sidebarOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('lms_role'); localStorage.removeItem('lms_user'); localStorage.removeItem('lms_avatar'); localStorage.removeItem('user');
+        document.body.classList.add('is-leaving');
+        setTimeout(() => { window.location.href = '../../index.html'; }, 230);
+      });
+
+      // 3. Filter Tab Materi / Pertanyaan
+      const tabBtns = document.querySelectorAll('.class-tab-btn');
+      const feedCards = document.querySelectorAll('.feed-card');
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const filter = btn.dataset.tab;
+          feedCards.forEach((card) => {
+            card.style.display = (filter === 'semua' || card.dataset.feedType === filter) ? 'block' : 'none';
+          });
+        });
+      });
+
+      // 4. Kirim Jawaban Pertanyaan Dosen
+      const answerStorageKey = `lms_answers_kelas_${kelasId}`;
+      const answersList = document.getElementById('questionAnswersList');
+      let savedAnswers = JSON.parse(localStorage.getItem(answerStorageKey) || '[]');
+
+      function renderAnswers() {
+        answersList.innerHTML = savedAnswers.map((ans) => `
+          <div class="answer-item">
+            <b>${ans.author}</b> · <small style="color:#64748b;">${ans.time}</small>
+            <div style="margin-top:3px;">${ans.text}</div>
+          </div>
+        `).join('');
+      }
+      renderAnswers();
+
+      document.getElementById('questionAnswerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('questionAnswerInput');
+        const text = input.value.trim();
+        if (!text) return;
+        savedAnswers.push({ author: savedName, time: 'Baru saja', text });
+        localStorage.setItem(answerStorageKey, JSON.stringify(savedAnswers));
+        input.value = '';
+        renderAnswers();
+      });
+
+      // 5. Sistem Pengumpulan Tugas (File, Link, Google Drive, Docs, Sheets, Slides)
+      const subStorageKey = `lms_submission_kelas_${kelasId}`;
+      let submissionState = JSON.parse(localStorage.getItem(subStorageKey) || '{"submitted":false,"items":[]}');
+
+      const attachedContainer = document.getElementById('attachedItemsContainer');
+      const statusBadge = document.getElementById('submissionStatusBadge');
+      const submitWorkBtn = document.getElementById('submitWorkBtn');
+      const toggleAddMenuBtn = document.getElementById('toggleAddMenuBtn');
+      const addCreateMenu = document.getElementById('addCreateMenu');
+      const localFileInput = document.getElementById('localFileInput');
+
+      function saveSubmission() {
+        localStorage.setItem(subStorageKey, JSON.stringify(submissionState));
+        renderSubmission();
+      }
+
+      function renderSubmission() {
+        if (submissionState.items.length === 0) {
+          attachedContainer.innerHTML = `<div class="empty-attach-box">Belum ada file atau tautan yang dilampirkan.</div>`;
+        } else {
+          attachedContainer.innerHTML = `<div class="attached-items-list">` + submissionState.items.map((item, idx) => `
+            <div class="attached-item">
+              <a href="${item.url || '#'}" ${item.url ? 'target="_blank" rel="noopener"' : ''} class="attached-item-left" style="text-decoration:none;flex:1;">
+                <div class="att-type-icon ${item.type}">${item.badge}</div>
+                <div class="att-meta">
+                  <b>${item.name}</b>
+                  <small>${item.subtitle}</small>
+                </div>
+              </a>
+              ${!submissionState.submitted ? `<button type="button" class="att-remove-btn" data-remove-idx="${idx}" title="Hapus lampiran">✕</button>` : ''}
+            </div>
+          `).join('') + `</div>`;
+        }
+
+        document.querySelectorAll('[data-remove-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.removeIdx);
+            submissionState.items.splice(idx, 1);
+            saveSubmission();
+          });
+        });
+
+        if (submissionState.submitted) {
+          statusBadge.textContent = 'Diserahkan';
+          statusBadge.classList.add('submitted');
+          submitWorkBtn.textContent = 'Batalkan Pengiriman';
+          submitWorkBtn.classList.add('unsubmit');
+          toggleAddMenuBtn.style.display = 'none';
+        } else {
+          statusBadge.textContent = 'Ditugaskan';
+          statusBadge.classList.remove('submitted');
+          submitWorkBtn.textContent = submissionState.items.length > 0 ? 'Serahkan Tugas' : 'Tandai Selesai';
+          submitWorkBtn.classList.remove('unsubmit');
+          toggleAddMenuBtn.style.display = 'flex';
+        }
+      }
+
+      renderSubmission();
+
+      // Toggle Dropdown Tambah atau Buat
+      toggleAddMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addCreateMenu.classList.toggle('open');
+      });
+      document.addEventListener('click', () => addCreateMenu.classList.remove('open'));
+
+      // Modal Link & Google Drive
+      const modal = document.getElementById('attachmentModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const linkFormSection = document.getElementById('linkFormSection');
+      const drivePickerSection = document.getElementById('drivePickerSection');
+      let currentModalMode = 'link';
+
+      function openModal(mode) {
+        currentModalMode = mode;
+        if (mode === 'link') {
+          modalTitle.textContent = 'Tambahkan Tautan / Link';
+          modalDesc.textContent = 'Masukkan tautan dokumen, Google Drive, atau repository kode Anda.';
+          linkFormSection.style.display = 'block';
+          drivePickerSection.style.display = 'none';
+          document.getElementById('linkTitleInput').value = '';
+          document.getElementById('linkUrlInput').value = '';
+        } else {
+          modalTitle.textContent = 'Sisipkan dari Google Drive';
+          modalDesc.textContent = 'Pilih file dari Google Drive Anda atau tempelkan tautan file Drive.';
+          linkFormSection.style.display = 'none';
+          drivePickerSection.style.display = 'block';
+          document.getElementById('customDriveUrl').value = '';
+        }
+        modal.classList.add('open');
+      }
+
+      document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+
+      // Klik salah satu item cepat di Google Drive Picker
+      document.querySelectorAll('.drive-item-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          submissionState.items.push({
+            type: btn.dataset.driveType,
+            badge: btn.dataset.driveType.toUpperCase(),
+            name: btn.dataset.driveName,
+            subtitle: 'Google Drive',
+            url: btn.dataset.driveUrl
+          });
+          modal.classList.remove('open');
+          saveSubmission();
+        });
+      });
+
+      document.getElementById('confirmModalBtn').addEventListener('click', () => {
+        if (currentModalMode === 'link') {
+          const title = document.getElementById('linkTitleInput').value.trim() || 'Tautan Tugas Mahasiswa';
+          const url = document.getElementById('linkUrlInput').value.trim();
+          if (!url) return;
+          submissionState.items.push({
+            type: 'link',
+            badge: 'LINK',
+            name: title,
+            subtitle: url,
+            url
+          });
+        } else {
+          const driveUrl = document.getElementById('customDriveUrl').value.trim();
+          if (!driveUrl) return;
+          submissionState.items.push({
+            type: 'drive',
+            badge: 'DRIVE',
+            name: 'Lampiran Google Drive',
+            subtitle: driveUrl,
+            url: driveUrl
+          });
+        }
+        modal.classList.remove('open');
+        saveSubmission();
+      });
+
+      // Handle semua opsi menu "Tambah atau buat"
+      document.querySelectorAll('.menu-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const action = opt.dataset.action;
+          addCreateMenu.classList.remove('open');
+
+          if (action === 'file') {
+            localFileInput.click();
+          } else if (action === 'link') {
+            openModal('link');
+          } else if (action === 'drive') {
+            openModal('drive');
+          } else if (action === 'create-docs') {
+            const docName = `${savedName} - Laporan ${activeCourse.name}`;
+            submissionState.items.push({
+              type: 'docs',
+              badge: 'DOCS',
+              name: docName,
+              subtitle: 'Google Dokumen · Klik untuk membuka editor',
+              url: 'https://docs.google.com/document/create'
+            });
+            saveSubmission();
+            window.open('https://docs.google.com/document/create', '_blank', 'noopener');
+          } else if (action === 'create-sheets') {
+            const sheetName = `${savedName} - Spreadsheet ${activeCourse.name}`;
+            submissionState.items.push({
+              type: 'sheets',
+              badge: 'SHEETS',
+              name: sheetName,
+              subtitle: 'Google Spreadsheet · Klik untuk membuka editor',
+              url: 'https://docs.google.com/spreadsheets/create'
+            });
+            saveSubmission();
+            window.open('https://docs.google.com/spreadsheets/create', '_blank', 'noopener');
+          } else if (action === 'create-slides') {
+            const slideName = `${savedName} - Presentasi ${activeCourse.name}`;
+            submissionState.items.push({
+              type: 'slides',
+              badge: 'SLIDES',
+              name: slideName,
+              subtitle: 'Google Slide · Klik untuk membuka editor',
+              url: 'https://docs.google.com/presentation/create'
+            });
+            saveSubmission();
+            window.open('https://docs.google.com/presentation/create', '_blank', 'noopener');
+          }
+        });
+      });
+
+      // Upload File dari Perangkat
+      localFileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        files.forEach((f) => {
+          const sizeKB = Math.max(1, Math.round(f.size / 1024));
+          const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+          submissionState.items.push({
+            type: 'file',
+            badge: ext,
+            name: f.name,
+            subtitle: `File Perangkat · ${sizeKB} KB`,
+            url: URL.createObjectURL(f)
+          });
+        });
+        localFileInput.value = '';
+        saveSubmission();
+      });
+
+      // Tombol Serahkan / Batalkan Pengiriman
+      submitWorkBtn.addEventListener('click', () => {
+        submissionState.submitted = !submissionState.submitted;
+        saveSubmission();
+      });
+
+      setTimeout(() => document.body.classList.remove('is-loading'), 420);
+    });
+  </script>
+</body>
+</html>
