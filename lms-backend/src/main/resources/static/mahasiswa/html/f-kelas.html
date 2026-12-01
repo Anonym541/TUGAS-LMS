@@ -1565,7 +1565,7 @@
         `;
 
         const studentItemsHtml = subState.items.length === 0
-          ? `<div class="empty-attach-box">${expired && !subState.submitted ? 'Tidak ada tugas yang dikumpulkan sebelum batas waktu.' : 'Belum ada file atau tautan yang dilampirkan.'}</div>`
+          ? `<div class="empty-attach-box">${expired && !subState.submitted ? '' : 'Belum ada file atau tautan yang dilampirkan.'}</div>`
           : `<div class="attached-items-list">` + subState.items.map((item, idx) => `
               <div class="attached-item">
                 <a href="${item.url || '#'}" ${item.url ? 'target="_blank" rel="noopener"' : ''} class="attached-item-left" style="text-decoration:none;flex:1;">
@@ -1585,7 +1585,7 @@
           statusBadgeText = 'Diserahkan';
           statusBadgeClass = 'submitted';
         } else if (expired) {
-          statusBadgeText = 'Waktu Habis';
+          statusBadgeText = '';
           statusBadgeClass = 'expired';
         } else if (isLate) {
           statusBadgeText = 'Susulan';
