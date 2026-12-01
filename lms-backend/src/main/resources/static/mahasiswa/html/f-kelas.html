@@ -118,9 +118,9 @@
     .class-hero-meta b { display: block; font-size: 14.5px; font-weight: 700; color: #ffffff; }
 
     /* =====================================================================
-       MENU SORTIR KATEGORI (PERTEMUAN, KETERLAMBATAN, DISKUSI, QUIZ)
+       1 TOMBOL DROPDOWN SORTIR & FILTER
        ===================================================================== */
-    .sort-filter-bar {
+    .sort-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -129,43 +129,116 @@
       flex-wrap: wrap;
     }
 
-    .sort-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .sort-dropdown-wrap {
+      position: relative;
+      display: inline-block;
     }
 
-    .sort-pill-btn {
-      padding: 9px 16px;
-      border-radius: 11px;
+    .btn-sort-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 12px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
-      color: var(--text-muted);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .btn-sort-trigger:hover {
+      border-color: var(--blue-primary);
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .sort-active-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .sort-dropdown-menu {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 8px);
+      width: 270px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 60;
+      box-shadow: 0 20px 40px -8px rgba(11, 31, 58, 0.22);
+      display: none;
+    }
+
+    .sort-dropdown-menu.open {
+      display: block;
+      animation: menuDrop 0.18s ease-out;
+    }
+
+    .sort-group-label {
+      padding: 6px 10px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+    }
+
+    .sort-option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-dark);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
+      text-align: left;
       cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      transition: background 0.15s;
     }
 
-    .sort-pill-btn:hover {
-      background: #eff6ff;
-      color: var(--navy);
+    .sort-option-btn:hover {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
     }
 
-    .sort-pill-btn.active {
-      background: var(--blue-primary);
-      border-color: var(--blue-primary);
-      color: #ffffff;
-      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.24);
+    .sort-option-btn.selected {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-weight: 700;
     }
 
-    .sort-pill-btn[data-filter="keterlambatan"].active {
-      background: #be123c;
-      border-color: #be123c;
-      box-shadow: 0 8px 18px rgba(190, 18, 60, 0.24);
+    .sort-check {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue-primary);
+    }
+
+    .sort-divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 6px 4px;
+    }
+
+    .list-count-caption {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
     }
 
     /* =====================================================================
@@ -212,7 +285,7 @@
 
     .pertemuan-title-group {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 15px;
       min-width: 0;
     }
@@ -228,6 +301,7 @@
       font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
+      margin-top: 2px;
       transition: all 0.2s ease;
     }
 
@@ -255,12 +329,35 @@
       color: #ffffff;
     }
 
+    .pertemuan-info-col {
+      min-width: 0;
+    }
+
     .pertemuan-judul {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 16.5px;
       font-weight: 700;
       color: var(--navy);
       line-height: 1.35;
+      margin-bottom: 5px;
+    }
+
+    .pertemuan-dates-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .date-dot {
+      color: #cbd5e1;
+    }
+
+    .deadline-text-expired {
+      color: #be123c;
+      font-weight: 600;
     }
 
     .pertemuan-right-meta {
@@ -287,6 +384,11 @@
     .pertemuan-status-mini.late-tag {
       background: #ffe4e6;
       color: #be123c;
+    }
+
+    .pertemuan-status-mini.expired-tag {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .pertemuan-arrow-icon {
@@ -412,6 +514,9 @@
       font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s;
     }
     .btn-primary-sm:hover { background: var(--blue-hover); }
+    .btn-primary-sm:disabled {
+      background: #cbd5e1; color: #64748b; cursor: not-allowed;
+    }
     .answer-list { display: flex; flex-direction: column; gap: 8px; }
     .answer-item {
       padding: 10px 14px; border-radius: 10px; background: #f8fafc;
@@ -432,7 +537,16 @@
       background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;
     }
     .sub-status-pill.submitted { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
-    .sub-task-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; }
+    .sub-status-pill.expired { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+    .sub-task-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .sub-deadline-box {
+      font-size: 11.5px; font-weight: 600; color: #475569;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+    }
+    .sub-deadline-box.expired {
+      color: #b91c1c;
+    }
 
     /* DAFTAR LAMPIRAN MAHASISWA */
     .attached-items-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
@@ -465,7 +579,7 @@
     .att-remove-btn:hover { background: #fee2e2; color: #dc2626; }
 
     .empty-attach-box {
-      padding: 18px 14px; border-radius: 12px; border: 1.5px dashed #cbd5e1;
+      padding: 16px 14px; border-radius: 12px; border: 1.5px dashed #cbd5e1;
       text-align: center; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
     }
 
@@ -515,8 +629,17 @@
       cursor: pointer; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28);
       transition: all 0.2s ease;
     }
-    .btn-submit-work:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.36); }
+    .btn-submit-work:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.36); }
     .btn-submit-work.unsubmit { background: #f1f5f9; color: var(--navy); border: 1px solid #cbd5e1; box-shadow: none; }
+    .btn-submit-work:disabled,
+    .btn-submit-work.expired-disabled {
+      background: #e2e8f0 !important;
+      color: #64748b !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: none !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+    }
 
     /* MODAL INPUT LINK / GOOGLE DRIVE PICKER */
     .lms-modal-backdrop {
@@ -562,7 +685,8 @@
     /* DARK MODE */
     html[data-theme="dark"] .pertemuan-card-link,
     html[data-theme="dark"] .btn-back-pertemuan,
-    html[data-theme="dark"] .sort-pill-btn:not(.active),
+    html[data-theme="dark"] .btn-sort-trigger,
+    html[data-theme="dark"] .sort-dropdown-menu,
     html[data-theme="dark"] .feed-card,
     html[data-theme="dark"] .submission-panel,
     html[data-theme="dark"] .lms-modal-box,
@@ -576,6 +700,8 @@
     }
     html[data-theme="dark"] .pertemuan-judul,
     html[data-theme="dark"] .btn-back-pertemuan,
+    html[data-theme="dark"] .btn-sort-trigger,
+    html[data-theme="dark"] .sort-option-btn,
     html[data-theme="dark"] .feed-title-wrap h3,
     html[data-theme="dark"] .sub-panel-header h2,
     html[data-theme="dark"] .lec-file-info b,
@@ -600,7 +726,8 @@
       border-color: #334155 !important;
       color: #e2e8f0 !important;
     }
-    html[data-theme="dark"] .menu-option:hover {
+    html[data-theme="dark"] .menu-option:hover,
+    html[data-theme="dark"] .sort-option-btn:hover {
       background-color: #1e293b !important;
       color: #60a5fa !important;
     }
@@ -613,9 +740,8 @@
         grid-template-columns: 1fr;
       }
 
-      /* Beri ruang ekstra di bawah halaman detail agar konten tidak tertutup panel fixed */
       .detail-view-section {
-        padding-bottom: 245px;
+        padding-bottom: 260px;
       }
 
       .submission-panel {
@@ -632,14 +758,18 @@
       }
 
       .submission-panel .sub-task-caption {
-        margin-bottom: 10px;
+        margin-bottom: 2px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
+      .submission-panel .sub-deadline-box {
+        margin-bottom: 10px;
+      }
+
       .submission-panel .attached-items-list {
-        max-height: 92px;
+        max-height: 86px;
         overflow-y: auto;
         margin-bottom: 10px;
       }
@@ -649,7 +779,6 @@
         margin-bottom: 10px;
       }
 
-      /* Menu dropdown '+ Tambah atau buat' membuka ke atas di layar HP */
       .submission-panel .add-create-menu {
         top: auto;
         bottom: calc(100% + 8px);
@@ -757,7 +886,7 @@
           <div>
             <span class="class-hero-badge" id="heroClassBadge">TRPL 2024 · SEMESTER AKTIF</span>
             <h1 id="heroCourseTitle">Pemrograman Dasar</h1>
-            <p id="heroCourseDesc">Pilih kategori atau klik salah satu daftar di bawah untuk membuka materi dan pengumpulan tugas.</p>
+            <p id="heroCourseDesc">Pilih kategori sortir atau klik salah satu daftar di bawah untuk masuk ke halaman materi dan pengumpulan tugas.</p>
           </div>
           <div class="class-hero-meta">
             <span>Dosen Pengampu</span>
@@ -768,20 +897,62 @@
 
         <!-- VIEW 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ -->
         <div id="pertemuanListWrapper" class="real-content">
-          <div class="sort-filter-bar">
-            <div class="sort-pills" id="sortPillsContainer">
-              <button type="button" class="sort-pill-btn active" data-filter="semua">Semua</button>
-              <button type="button" class="sort-pill-btn" data-filter="pertemuan">Pertemuan</button>
-              <button type="button" class="sort-pill-btn" data-filter="keterlambatan">Keterlambatan</button>
-              <button type="button" class="sort-pill-btn" data-filter="diskusi">Diskusi</button>
-              <button type="button" class="sort-pill-btn" data-filter="quiz">Quiz</button>
+          <div class="sort-toolbar">
+            <div class="sort-dropdown-wrap">
+              <button type="button" class="btn-sort-trigger" id="sortTriggerBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                <span>Sortir & Filter</span>
+                <span class="sort-active-badge" id="sortActiveLabel">Semua · Terlama</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+
+              <div class="sort-dropdown-menu" id="sortDropdownMenu">
+                <div class="sort-group-label">Urutkan Tanggal Upload</div>
+                <button type="button" class="sort-option-btn selected" data-sort-order="oldest">
+                  <span>Terlama ke Terbaru</span>
+                  <span class="sort-check">✓</span>
+                </button>
+                <button type="button" class="sort-option-btn" data-sort-order="newest">
+                  <span>Terbaru ke Terlama</span>
+                  <span class="sort-check"></span>
+                </button>
+
+                <div class="sort-divider"></div>
+                <div class="sort-group-label">Tampilkan Kategori</div>
+                <button type="button" class="sort-option-btn selected" data-filter-cat="semua">
+                  <span>Semua Daftar</span>
+                  <span class="sort-check">✓</span>
+                </button>
+                <button type="button" class="sort-option-btn" data-filter-cat="pertemuan">
+                  <span>Pertemuan Saja</span>
+                  <span class="sort-check"></span>
+                </button>
+                <button type="button" class="sort-option-btn" data-filter-cat="keterlambatan">
+                  <span>Keterlambatan Saja</span>
+                  <span class="sort-check"></span>
+                </button>
+                <button type="button" class="sort-option-btn" data-filter-cat="diskusi">
+                  <span>Diskusi Saja</span>
+                  <span class="sort-check"></span>
+                </button>
+                <button type="button" class="sort-option-btn" data-filter-cat="quiz">
+                  <span>Quiz Saja</span>
+                  <span class="sort-check"></span>
+                </button>
+                <button type="button" class="sort-option-btn" data-filter-cat="belum">
+                  <span>Belum Dikerjakan</span>
+                  <span class="sort-check"></span>
+                </button>
+              </div>
             </div>
+
+            <span class="list-count-caption" id="listCountCaption">Menampilkan 5 daftar</span>
           </div>
 
           <section id="pertemuanListView" class="pertemuan-list"></section>
         </div>
 
-        <!-- VIEW 2: HALAMAN KHUSUS ITEM TERPILIH (TANPA TAB FORUM/MATERI/PERTANYAAN) -->
+        <!-- VIEW 2: HALAMAN KHUSUS ITEM TERPILIH -->
         <section id="pertemuanDetailView" class="detail-view-section real-content" style="display:none;">
           <div class="detail-topbar-actions">
             <button type="button" class="btn-back-pertemuan" id="backToMeetingsBtn">
@@ -890,7 +1061,10 @@
               badgeLabel: 'Pertemuan 1',
               title: 'Konsep Dasar Matriks & Operasi Aljabar Linear',
               taskTitle: 'Tugas 1 — Operasi Dasar & Determinan Matriks',
+              uploadedDate: '08 Nov 2026',
+              uploadedTimestamp: 1762560000000,
               deadline: '15 Nov 2026, 23:59 WIB',
+              deadlineISO: '2026-11-15T23:59:00+07:00',
               taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Pertemuan_01_Matriks.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
@@ -902,7 +1076,10 @@
               badgeLabel: 'Pertemuan 2',
               title: 'Aplikasi Matriks & Transformasi Linear',
               taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
+              uploadedDate: '22 Nov 2026',
+              uploadedTimestamp: 1763769600000,
               deadline: '30 Nov 2026, 23:59 WIB',
+              deadlineISO: '2026-11-30T23:59:00+07:00',
               taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
@@ -915,8 +1092,11 @@
               badgeLabel: 'Keterlambatan',
               title: 'Susulan Pengumpulan Tugas 1 & 2 (Perpanjangan Waktu)',
               taskTitle: 'Slot Keterlambatan — Pengumpulan Susulan Matriks',
-              deadline: '04 Des 2026, 23:59 WIB',
-              taskDesc: 'Slot khusus dibuka oleh dosen bagi mahasiswa yang terlambat mengumpulkan atau melewati batas waktu pada Tugas 1 dan Tugas 2. Silakan unggah berkas susulan Anda di sini.',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764547200000,
+              deadline: '08 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-08T23:59:00+07:00',
+              taskDesc: 'Slot khusus dibuka oleh dosen bagi mahasiswa yang terlambat mengumpulkan atau melewati batas waktu pada Tugas 1 dan Tugas 2. Silakan unggah berkas susulan Anda sebelum masa berakhir.',
               attachments: [
                 { type: 'docs', name: 'Format_Surat_Keterangan_Susulan.docx', sub: 'Google Docs · Lampiran Opsional', url: 'https://docs.google.com/document/u/0/' }
               ]
@@ -927,7 +1107,10 @@
               badgeLabel: 'Diskusi',
               title: 'Penerapan Eigenvalue pada Pengolahan Citra Digital',
               taskTitle: 'Forum Diskusi Kelas — 100 Poin Keaktifan',
-              deadline: '05 Des 2026, 23:59 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764558000000,
+              deadline: '09 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-09T23:59:00+07:00',
               taskDesc: 'Bagaimana konsep matriks transformasi dan eigenvalue digunakan untuk melakukan rotasi serta penskalaan objek pada grafika komputer? Tuliskan analisis singkat Anda di kolom diskusi di bawah.',
               attachments: [],
               hasDiscussionForm: true
@@ -938,7 +1121,10 @@
               badgeLabel: 'Quiz 1',
               title: 'Evaluasi Tengah Modul: Determinan, Invers & SPL',
               taskTitle: 'Quiz 1 — Aljabar Linear & Eliminasi Gauss-Jordan',
-              deadline: '07 Des 2026, 21:00 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764568800000,
+              deadline: '10 Des 2026, 21:00 WIB',
+              deadlineISO: '2026-12-10T21:00:00+07:00',
               taskDesc: 'Kerjakan soal evaluasi waktu terbatas (45 menit). Jika sudah selesai mengerjakan melalui tautan lembar soal di bawah, lampirkan bukti/lembar coretan pada panel Tugas Anda.',
               attachments: [
                 { type: 'sheets', name: 'Lembar_Soal_Quiz_1_Matematika.xlsx', sub: 'Google Sheets · Lembar Evaluasi', url: 'https://docs.google.com/spreadsheets/u/0/' }
@@ -957,7 +1143,10 @@
               badgeLabel: 'Pertemuan 1',
               title: 'Pengenalan Algoritma, Tipe Data & Struktur Kontrol',
               taskTitle: 'Praktikum 1 — Percabangan & Perulangan Java',
+              uploadedDate: '09 Nov 2026',
+              uploadedTimestamp: 1762646400000,
               deadline: '16 Nov 2026, 23:59 WIB',
+              deadlineISO: '2026-11-16T23:59:00+07:00',
               taskDesc: 'Buat program Java berbasis konsol untuk menghitung indeks prestasi mahasiswa menggunakan percabangan dan perulangan.',
               attachments: [
                 { type: 'drive', name: 'Modul_01_Dasar_Java.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
@@ -969,7 +1158,10 @@
               badgeLabel: 'Pertemuan 2',
               title: 'Modularisasi Fungsi & Struktur Data Array',
               taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
+              uploadedDate: '23 Nov 2026',
+              uploadedTimestamp: 1763856000000,
               deadline: '30 Nov 2026, 23:59 WIB',
+              deadlineISO: '2026-11-30T23:59:00+07:00',
               taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
@@ -982,7 +1174,10 @@
               badgeLabel: 'Keterlambatan',
               title: 'Susulan Praktikum 1 & 2 (Habis Waktu Pengumpulan)',
               taskTitle: 'Slot Keterlambatan — Susulan Kode Program Java',
-              deadline: '04 Des 2026, 23:59 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764547200000,
+              deadline: '07 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-07T23:59:00+07:00',
               taskDesc: 'Slot keterlambatan yang dibuka dosen bagi mahasiswa yang terlewat deadline Praktikum 1 atau 2. Unggah file .java / .zip beserta laporan PDF Anda.',
               attachments: []
             },
@@ -992,7 +1187,10 @@
               badgeLabel: 'Diskusi',
               title: 'Efisiensi Pencarian Linear vs Biner pada Dataset Besar',
               taskTitle: 'Diskusi Kelas — Analisis Kompleksitas Waktu',
-              deadline: '06 Des 2026, 23:59 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764558000000,
+              deadline: '08 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-08T23:59:00+07:00',
               taskDesc: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner, serta berikan contoh penerapannya pada aplikasi kampus!',
               attachments: [],
               hasDiscussionForm: true
@@ -1003,7 +1201,10 @@
               badgeLabel: 'Quiz 1',
               title: 'Quiz Logika Pemrograman, Array & Method Java',
               taskTitle: 'Quiz 1 — Pemrograman Dasar Java',
-              deadline: '08 Des 2026, 20:00 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764568800000,
+              deadline: '10 Des 2026, 20:00 WIB',
+              deadlineISO: '2026-12-10T20:00:00+07:00',
               taskDesc: 'Selesaikan studi kasus tracing kode Java pada lampiran berikut, kemudian kumpulkan jawaban Anda pada panel Tugas Anda.',
               attachments: [
                 { type: 'docs', name: 'Soal_Quiz_1_Java.docx', sub: 'Google Docs · Lembar Soal', url: 'https://docs.google.com/document/u/0/' }
@@ -1022,7 +1223,10 @@
               badgeLabel: 'Pertemuan 1',
               title: 'Software Development Life Cycle (SDLC) & Agile',
               taskTitle: 'Tugas 1 — Perbandingan Model Waterfall dan Scrum',
+              uploadedDate: '10 Nov 2026',
+              uploadedTimestamp: 1762732800000,
               deadline: '18 Nov 2026, 23:59 WIB',
+              deadlineISO: '2026-11-18T23:59:00+07:00',
               taskDesc: 'Analisis studi kasus pengembangan sistem akademik dan tentukan metodologi SDLC yang paling sesuai beserta alasannya.',
               attachments: [
                 { type: 'slides', name: 'Materi_01_SDLC_Agile.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
@@ -1034,7 +1238,10 @@
               badgeLabel: 'Pertemuan 2',
               title: 'Analisis Kebutuhan & Pemodelan UML (Use Case)',
               taskTitle: 'Praktikum 2 — Penyusunan Dokumen SRS & Use Case',
+              uploadedDate: '23 Nov 2026',
+              uploadedTimestamp: 1763856000000,
               deadline: '30 Nov 2026, 23:59 WIB',
+              deadlineISO: '2026-11-30T23:59:00+07:00',
               taskDesc: 'Susun spesifikasi kebutuhan perangkat lunak (SRS) lengkap dengan diagram Use Case dan skenario aktor utama.',
               attachments: [
                 { type: 'docs', name: 'Template_Dokumen_SRS.docx', sub: 'Google Docs · Template Resmi', url: 'https://docs.google.com/document/u/0/' }
@@ -1046,7 +1253,10 @@
               badgeLabel: 'Keterlambatan',
               title: 'Susulan Dokumen SRS & Diagram Use Case',
               taskTitle: 'Slot Keterlambatan — Pengumpulan Susulan SRS',
-              deadline: '05 Des 2026, 23:59 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764547200000,
+              deadline: '07 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-07T23:59:00+07:00',
               taskDesc: 'Slot susulan bagi kelompok atau mahasiswa yang melewati batas waktu pengumpulan dokumen SRS.',
               attachments: []
             },
@@ -1056,7 +1266,10 @@
               badgeLabel: 'Diskusi',
               title: 'Kebutuhan Fungsional vs Non-Fungsional Sistem Akademik',
               taskTitle: 'Diskusi Kelas — Spesifikasi Kebutuhan Sistem',
-              deadline: '07 Des 2026, 23:59 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764558000000,
+              deadline: '09 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-09T23:59:00+07:00',
               taskDesc: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!',
               attachments: [],
               hasDiscussionForm: true
@@ -1067,7 +1280,10 @@
               badgeLabel: 'Quiz 1',
               title: 'Quiz Pemodelan UML & Normalisasi Database',
               taskTitle: 'Quiz 1 — Rekayasa Perangkat Lunak',
-              deadline: '09 Des 2026, 21:00 WIB',
+              uploadedDate: '01 Des 2026',
+              uploadedTimestamp: 1764568800000,
+              deadline: '11 Des 2026, 21:00 WIB',
+              deadlineISO: '2026-12-11T21:00:00+07:00',
               taskDesc: 'Kerjakan soal evaluasi pemodelan sistem pada dokumen terlampir dan unggah hasilnya.',
               attachments: [
                 { type: 'drive', name: 'Soal_Quiz_1_RPL.pdf', sub: 'Google Drive · Lembar Soal', url: 'https://drive.google.com' }
@@ -1131,8 +1347,29 @@
       const heroStudentCount = document.getElementById('heroStudentCount');
       const localFileInput = document.getElementById('localFileInput');
 
+      // SORT & FILTER STATE
+      const sortTriggerBtn = document.getElementById('sortTriggerBtn');
+      const sortDropdownMenu = document.getElementById('sortDropdownMenu');
+      const sortActiveLabel = document.getElementById('sortActiveLabel');
+      const listCountCaption = document.getElementById('listCountCaption');
+
       let currentMeetingId = initialMeetingId;
-      let activeSortFilter = 'semua';
+      let activeSortOrder = 'oldest'; // 'oldest' | 'newest'
+      let activeCategoryFilter = 'semua'; // 'semua' | 'pertemuan' | 'keterlambatan' | 'diskusi' | 'quiz' | 'belum'
+
+      const filterLabelMap = {
+        semua: 'Semua',
+        pertemuan: 'Pertemuan',
+        keterlambatan: 'Keterlambatan',
+        diskusi: 'Diskusi',
+        quiz: 'Quiz',
+        belum: 'Belum Dikerjakan'
+      };
+
+      function isDeadlinePassed(meeting) {
+        if (!meeting.deadlineISO) return false;
+        return Date.now() > new Date(meeting.deadlineISO).getTime();
+      }
 
       function getSubStorageKey(meetingId) {
         return `lms_sub_${kelasId}_${meetingId}`;
@@ -1184,6 +1421,12 @@
         return '';
       }
 
+      function updateSortIndicator() {
+        const orderText = activeSortOrder === 'oldest' ? 'Terlama' : 'Terbaru';
+        const catText = filterLabelMap[activeCategoryFilter] || 'Semua';
+        sortActiveLabel.textContent = `${catText} · ${orderText}`;
+      }
+
       // RENDER VIEW 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ
       function renderListPage() {
         currentMeetingId = null;
@@ -1191,37 +1434,70 @@
         breadcrumbContainer.innerHTML = `Kelas / <strong>${activeCourse.name}</strong>`;
         heroClassBadge.textContent = `TRPL 2024 · SEMESTER AKTIF`;
         heroCourseTitle.textContent = activeCourse.name;
-        heroCourseDesc.textContent = `Pilih kategori sortir atau klik salah satu daftar di bawah untuk masuk ke halaman materi dan pengumpulan tugas.`;
+        heroCourseDesc.textContent = `Pilih sortir atau klik salah satu daftar di bawah untuk masuk ke halaman materi dan pengumpulan tugas.`;
         heroLecturerName.textContent = activeCourse.lecturer;
         heroStudentCount.textContent = activeCourse.students;
 
         detailView.style.display = 'none';
         listWrapper.style.display = 'block';
+        updateSortIndicator();
 
-        const filteredItems = activeCourse.meetings.filter((m) => {
-          return activeSortFilter === 'semua' || m.category === activeSortFilter;
+        let items = activeCourse.meetings.filter((m) => {
+          const subState = getSubmissionState(m.id);
+          if (activeCategoryFilter === 'semua') return true;
+          if (activeCategoryFilter === 'belum') return !subState.submitted;
+          return m.category === activeCategoryFilter;
         });
 
-        if (filteredItems.length === 0) {
+        items = items.sort((a, b) => {
+          return activeSortOrder === 'oldest'
+            ? a.uploadedTimestamp - b.uploadedTimestamp
+            : b.uploadedTimestamp - a.uploadedTimestamp;
+        });
+
+        listCountCaption.textContent = `Menampilkan ${items.length} daftar`;
+
+        if (items.length === 0) {
           listView.innerHTML = `
             <div style="background:#ffffff;border:1px solid #dbe4f0;border-radius:16px;padding:28px;text-align:center;color:#64748b;font-size:13.5px;">
-              Belum ada item pada kategori <strong>${activeSortFilter}</strong>.
+              Tidak ada item untuk filter <strong>${filterLabelMap[activeCategoryFilter]}</strong>.
             </div>
           `;
           return;
         }
 
-        listView.innerHTML = filteredItems.map((m) => {
+        listView.innerHTML = items.map((m) => {
           const subState = getSubmissionState(m.id);
           const isLate = m.category === 'keterlambatan';
-          let statusLabel = subState.submitted ? 'Sudah Diserahkan' : (isLate ? 'Slot Susulan Aktif' : 'Ditugaskan');
-          let statusClass = subState.submitted ? 'done' : (isLate ? 'late-tag' : '');
+          const expired = isDeadlinePassed(m);
+
+          let statusLabel = 'Ditugaskan';
+          let statusClass = '';
+          if (subState.submitted) {
+            statusLabel = 'Sudah Diserahkan';
+            statusClass = 'done';
+          } else if (expired) {
+            statusLabel = 'Waktu Habis';
+            statusClass = 'expired-tag';
+          } else if (isLate) {
+            statusLabel = 'Slot Susulan Aktif';
+            statusClass = 'late-tag';
+          }
 
           return `
             <button type="button" class="pertemuan-card-link ${isLate ? 'is-late-slot' : ''}" data-open-mid="${m.id}">
               <div class="pertemuan-title-group">
                 <span class="pertemuan-badge ${getBadgeStyleClass(m.category)}">${m.badgeLabel}</span>
-                <h2 class="pertemuan-judul">${m.title}</h2>
+                <div class="pertemuan-info-col">
+                  <h2 class="pertemuan-judul">${m.title}</h2>
+                  <div class="pertemuan-dates-row">
+                    <span>Diupload: <strong>${m.uploadedDate}</strong></span>
+                    <span class="date-dot">•</span>
+                    <span class="${expired && !subState.submitted ? 'deadline-text-expired' : ''}">
+                      Berakhir: <strong>${m.deadline}</strong>
+                    </span>
+                  </div>
+                </div>
               </div>
               <div class="pertemuan-right-meta">
                 <span class="pertemuan-status-mini ${statusClass}">
@@ -1246,13 +1522,15 @@
 
         currentMeetingId = m.id;
         const isLate = m.category === 'keterlambatan';
+        const expired = isDeadlinePassed(m);
+
         document.title = `${m.badgeLabel} - ${activeCourse.name} | LMS POLTEK CWE`;
         breadcrumbContainer.innerHTML = `Kelas / <a href="f-kelas.html?kelasId=${kelasId}" id="breadcrumbBackLink">${activeCourse.name}</a> / <strong>${m.badgeLabel}</strong>`;
         heroClassBadge.textContent = `${activeCourse.name.toUpperCase()} · ${m.badgeLabel.toUpperCase()}`;
         heroCourseTitle.textContent = m.title;
         heroCourseDesc.textContent = isLate
-          ? `Slot keterlambatan dibuka dosen untuk pengumpulan susulan setelah batas waktu utama berakhir.`
-          : `Rincian instruksi, lampiran dosen, dan pengumpulan untuk ${m.badgeLabel}.`;
+          ? `Slot keterlambatan dibuka dosen untuk pengumpulan susulan sebelum masa berakhir.`
+          : `Diupload ${m.uploadedDate} · Berakhir ${m.deadline}`;
         heroLecturerName.textContent = activeCourse.lecturer;
         heroStudentCount.textContent = activeCourse.students;
 
@@ -1284,7 +1562,7 @@
             <div class="feed-header">
               <div class="feed-title-wrap">
                 <h3>${m.taskTitle}</h3>
-                <small>Diposting oleh ${activeCourse.lecturer} · Tenggat: ${m.deadline}</small>
+                <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${m.deadline}</small>
               </div>
               <span class="feed-type-pill ${isLate ? 'late' : ''}">${m.badgeLabel}</span>
             </div>
@@ -1294,8 +1572,8 @@
               <div class="question-box" style="margin-top:14px;">
                 <div class="answer-list">${answersHtml}</div>
                 <form class="question-input-row" id="activeQuestionForm">
-                  <input type="text" class="question-input" placeholder="Tulis tanggapan atau jawaban diskusi Anda..." required>
-                  <button type="submit" class="btn-primary-sm">Kirim Jawaban</button>
+                  <input type="text" class="question-input" placeholder="${expired ? 'Waktu diskusi telah berakhir' : 'Tulis tanggapan atau jawaban diskusi Anda...'}" ${expired ? 'disabled' : 'required'}>
+                  <button type="submit" class="btn-primary-sm" ${expired ? 'disabled' : ''}>Kirim Jawaban</button>
                 </form>
               </div>
             ` : ''}
@@ -1303,7 +1581,7 @@
         `;
 
         const studentItemsHtml = subState.items.length === 0
-          ? `<div class="empty-attach-box">Belum ada file atau tautan yang dilampirkan.</div>`
+          ? `<div class="empty-attach-box">${expired && !subState.submitted ? 'Tidak ada tugas yang dikumpulkan sebelum batas waktu.' : 'Belum ada file atau tautan yang dilampirkan.'}</div>`
           : `<div class="attached-items-list">` + subState.items.map((item, idx) => `
               <div class="attached-item">
                 <a href="${item.url || '#'}" ${item.url ? 'target="_blank" rel="noopener"' : ''} class="attached-item-left" style="text-decoration:none;flex:1;">
@@ -1313,22 +1591,50 @@
                     <small>${item.subtitle}</small>
                   </div>
                 </a>
-                ${!subState.submitted ? `<button type="button" class="att-remove-btn" data-remove-idx="${idx}" title="Hapus lampiran">✕</button>` : ''}
+                ${(!subState.submitted && !expired) ? `<button type="button" class="att-remove-btn" data-remove-idx="${idx}" title="Hapus lampiran">✕</button>` : ''}
               </div>
             `).join('') + `</div>`;
+
+        let statusBadgeText = 'Ditugaskan';
+        let statusBadgeClass = '';
+        if (subState.submitted) {
+          statusBadgeText = 'Diserahkan';
+          statusBadgeClass = 'submitted';
+        } else if (expired) {
+          statusBadgeText = 'Waktu Habis';
+          statusBadgeClass = 'expired';
+        } else if (isLate) {
+          statusBadgeText = 'Susulan';
+        }
+
+        let submitBtnText = subState.items.length > 0 ? 'Serahkan Tugas' : 'Tandai Selesai';
+        let submitBtnClass = '';
+        let submitBtnDisabled = false;
+
+        if (expired) {
+          submitBtnText = subState.submitted ? 'Sudah Diserahkan (Terkunci)' : 'Batas Waktu Berakhir';
+          submitBtnClass = 'expired-disabled';
+          submitBtnDisabled = true;
+        } else if (subState.submitted) {
+          submitBtnText = 'Batalkan Pengiriman';
+          submitBtnClass = 'unsubmit';
+        }
 
         detailSubmissionPanel.innerHTML = `
           <div class="sub-panel-header">
             <h2>Tugas Anda</h2>
-            <span class="sub-status-pill ${subState.submitted ? 'submitted' : ''}">
-              ${subState.submitted ? 'Diserahkan' : (isLate ? 'Susulan' : 'Ditugaskan')}
+            <span class="sub-status-pill ${statusBadgeClass}">
+              ${statusBadgeText}
             </span>
           </div>
           <p class="sub-task-caption">${m.taskTitle}</p>
+          <div class="sub-deadline-box ${expired ? 'expired' : ''}">
+            <span>${expired ? 'Masa pengumpulan berakhir pada:' : 'Batas akhir pengumpulan:'} <strong>${m.deadline}</strong></span>
+          </div>
 
           ${studentItemsHtml}
 
-          ${!subState.submitted ? `
+          ${(!subState.submitted && !expired) ? `
             <div class="add-create-wrapper">
               <button type="button" class="btn-add-create" id="toggleAddMenuBtn">
                 <span>+ Tambah atau buat</span>
@@ -1368,8 +1674,8 @@
             </div>
           ` : ''}
 
-          <button type="button" class="btn-submit-work ${subState.submitted ? 'unsubmit' : ''}" id="submitWorkBtn">
-            ${subState.submitted ? 'Batalkan Pengiriman' : (subState.items.length > 0 ? 'Serahkan Tugas' : 'Tandai Selesai')}
+          <button type="button" class="btn-submit-work ${submitBtnClass}" id="submitWorkBtn" ${submitBtnDisabled ? 'disabled' : ''}>
+            ${submitBtnText}
           </button>
         `;
 
@@ -1384,7 +1690,7 @@
         }
 
         const qForm = document.getElementById('activeQuestionForm');
-        if (qForm) {
+        if (qForm && !expired) {
           qForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const input = qForm.querySelector('.question-input');
@@ -1398,6 +1704,7 @@
 
         detailSubmissionPanel.querySelectorAll('[data-remove-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (expired) return;
             const idx = Number(btn.dataset.removeIdx);
             const state = getSubmissionState(m.id);
             state.items.splice(idx, 1);
@@ -1416,6 +1723,7 @@
 
         detailSubmissionPanel.querySelectorAll('.menu-option').forEach((opt) => {
           opt.addEventListener('click', () => {
+            if (expired) return;
             const action = opt.dataset.action;
             if (addCreateMenu) addCreateMenu.classList.remove('open');
 
@@ -1459,19 +1767,44 @@
           });
         });
 
-        document.getElementById('submitWorkBtn').addEventListener('click', () => {
-          const state = getSubmissionState(m.id);
-          state.submitted = !state.submitted;
-          saveSubmissionState(m.id, state);
-        });
+        const submitWorkBtn = document.getElementById('submitWorkBtn');
+        if (submitWorkBtn && !expired) {
+          submitWorkBtn.addEventListener('click', () => {
+            const state = getSubmissionState(m.id);
+            state.submitted = !state.submitted;
+            saveSubmissionState(m.id, state);
+          });
+        }
       }
 
-      // EVENT MENU SORTIR (SEMUA, PERTEMUAN, KETERLAMBATAN, DISKUSI, QUIZ)
-      document.querySelectorAll('.sort-pill-btn').forEach((btn) => {
+      // EVENT 1 TOMBOL DROPDOWN SORTIR & FILTER
+      sortTriggerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sortDropdownMenu.classList.toggle('open');
+      });
+
+      sortDropdownMenu.querySelectorAll('[data-sort-order]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.sort-pill-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          activeSortFilter = btn.dataset.filter;
+          activeSortOrder = btn.dataset.sortOrder;
+          sortDropdownMenu.querySelectorAll('[data-sort-order]').forEach((b) => {
+            const isSel = b.dataset.sortOrder === activeSortOrder;
+            b.classList.toggle('selected', isSel);
+            b.querySelector('.sort-check').textContent = isSel ? '✓' : '';
+          });
+          sortDropdownMenu.classList.remove('open');
+          renderListPage();
+        });
+      });
+
+      sortDropdownMenu.querySelectorAll('[data-filter-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategoryFilter = btn.dataset.filterCat;
+          sortDropdownMenu.querySelectorAll('[data-filter-cat]').forEach((b) => {
+            const isSel = b.dataset.filterCat === activeCategoryFilter;
+            b.classList.toggle('selected', isSel);
+            b.querySelector('.sort-check').textContent = isSel ? '✓' : '';
+          });
+          sortDropdownMenu.classList.remove('open');
           renderListPage();
         });
       });
@@ -1506,6 +1839,7 @@
       document.addEventListener('click', () => {
         const menu = document.getElementById('addCreateMenu');
         if (menu) menu.classList.remove('open');
+        sortDropdownMenu.classList.remove('open');
       });
 
       // MODAL LINK & GOOGLE DRIVE
