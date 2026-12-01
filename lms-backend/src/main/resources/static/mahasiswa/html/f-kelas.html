@@ -229,7 +229,7 @@
     .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 16px; }
 
     /* =====================================================================
-       QUIZ 1 PER 1 + TOMBOL SKIP + ACAK PER AKUN + ANTI-SCREENSHOT HP/DESKTOP
+       QUIZ 1 PER 1 + TOMBOL SKIP + AUTO-SWAP SOAL SAAT KELUAR / SCREENSHOT
        ===================================================================== */
     .quiz-shield-container {
       position: relative;
@@ -328,6 +328,21 @@
       color: #ffffff;
     }
 
+    .quiz-swap-notice {
+      padding: 11px 15px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     /* WATERMARK FORENSIK BERGERAK PENUH LAYAR */
     .quiz-watermark-layer {
       position: absolute;
@@ -339,7 +354,7 @@
       flex-wrap: wrap;
       align-content: space-around;
       justify-content: space-around;
-      opacity: 0.14;
+      opacity: 0.13;
     }
 
     .quiz-watermark-text {
@@ -543,7 +558,7 @@
       color: #6d28d9;
     }
 
-    /* OVERLAY HITAM ANTI-SCREENSHOT HP & DESKTOP */
+    /* OVERLAY HITAM ANTI-SCREENSHOT & ROTASI SOAL HP + LAPTOP */
     .screenshot-privacy-overlay {
       position: fixed;
       inset: 0;
@@ -566,15 +581,16 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 21px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       color: #f87171;
     }
 
     .screenshot-privacy-overlay p {
       font-size: 13.5px;
       color: #cbd5e1;
-      max-width: 420px;
-      margin-bottom: 18px;
+      max-width: 440px;
+      margin-bottom: 20px;
+      line-height: 1.6;
     }
 
     /* LAMPIRAN GOOGLE WORKSPACE DARI DOSEN */
@@ -758,11 +774,11 @@
 </head>
 
 <body class="is-loading">
-  <!-- LAYAR HITAM PROTEKSI ANTI-SCREENSHOT HP & DESKTOP -->
+  <!-- LAYAR PERINGATAN + AUTO-ROTASI SOAL SAAT KELUAR / SCREENSHOT HP & LAPTOP -->
   <div class="screenshot-privacy-overlay" id="privacyShieldOverlay">
-    <h2>Tampilan Soal Diblokir Sementara</h2>
-    <p>Terdeteksi penarikan panel notifikasi, tombol volume, gestur 3 jari, atau perpindahan jendela saat Quiz berlangsung.</p>
-    <button type="button" class="btn-primary-sm" id="resumeQuizBtn">Kembali Mengerjakan Soal</button>
+    <h2>Aktivitas Keluar / Screenshot Terdeteksi</h2>
+    <p>Anda terdeteksi meninggalkan layar soal atau mengambil tangkapan layar. Soal yang barusan muncul telah <strong>dipindahkan & diganti dengan soal baru</strong>.</p>
+    <button type="button" class="btn-primary-sm" id="resumeQuizBtn">Lanjut Mengerjakan Soal Baru</button>
   </div>
 
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -997,6 +1013,7 @@
         slides: 'https://ssl.gstatic.com/docs/presentations/images/favicon5.ico'
       };
 
+      // SETIAP SLOT SOAL MEMILIKI MULTI-VARIAN (UNTUK AUTO-SWAP JIKA KELUAR / SCREENSHOT)
       const coursesData = {
         '1': {
           name: 'Matematika Terapan',
@@ -1074,51 +1091,147 @@
               deadline: '10 Des 2026, 21:00 WIB',
               deadlineISO: '2026-12-10T21:00:00+07:00',
               durationMinutes: 15,
-              taskDesc: 'Soal ditampilkan 1 per 1 dengan urutan acak unik per akun dan perangkat. Anda dapat menekan tombol Skip jika ingin melewati soal terlebih dahulu.',
-              questions: [
+              taskDesc: 'Soal ditampilkan 1 per 1 dengan urutan acak unik per akun. Jika Anda keluar halaman atau mengambil screenshot, soal akan otomatis diganti & dipindahkan.',
+              questionSlots: [
                 {
-                  qid: 'mtk_q1',
-                  question: 'Syarat utama agar dua buah matriks A dan B dapat dikalikan (A × B) adalah...',
-                  options: [
-                    { key: 'a', text: 'Jumlah kolom matriks A sama dengan jumlah baris matriks B' },
-                    { key: 'b', text: 'Ordo matriks A dan matriks B harus sama persis' },
-                    { key: 'c', text: 'Determinan kedua matriks tidak boleh bernilai nol' },
-                    { key: 'd', text: 'Kedua matriks harus merupakan matriks persegi' }
-                  ],
-                  correctKey: 'a'
+                  slotId: 'mtk_s1',
+                  variants: [
+                    {
+                      question: 'Diketahui matriks A = [[4, 3], [2, 5]]. Berapakah nilai determinan matriks A (det(A))?',
+                      options: [
+                        { key: 'a', text: '14' },
+                        { key: 'b', text: '26' },
+                        { key: 'c', text: '12' },
+                        { key: 'd', text: '20' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Diketahui matriks B = [[6, 2], [4, 3]]. Berapakah nilai determinan matriks B (det(B))?',
+                      options: [
+                        { key: 'a', text: '10' },
+                        { key: 'b', text: '26' },
+                        { key: 'c', text: '18' },
+                        { key: 'd', text: '8' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Diketahui matriks C = [[5, 4], [3, 4]]. Berapakah nilai determinan matriks C (det(C))?',
+                      options: [
+                        { key: 'a', text: '8' },
+                        { key: 'b', text: '32' },
+                        { key: 'c', text: '20' },
+                        { key: 'd', text: '12' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'mtk_q2',
-                  question: 'Jika determinan suatu matriks persegi A bernilai 0 (det(A) = 0), maka matriks A disebut sebagai...',
-                  options: [
-                    { key: 'a', text: 'Matriks identitas' },
-                    { key: 'b', text: 'Matriks singular dan tidak memiliki invers' },
-                    { key: 'c', text: 'Matriks ortogonal' },
-                    { key: 'd', text: 'Matriks diagonal utama' }
-                  ],
-                  correctKey: 'b'
+                  slotId: 'mtk_s2',
+                  variants: [
+                    {
+                      question: 'Jika matriks A berordo 3 × 4 dan matriks B berordo 4 × 2, maka ordo hasil perkalian matriks A × B adalah...',
+                      options: [
+                        { key: 'a', text: '3 × 2' },
+                        { key: 'b', text: '4 × 4' },
+                        { key: 'c', text: '2 × 3' },
+                        { key: 'd', text: '3 × 4' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Jika matriks P berordo 2 × 5 dan matriks Q berordo 5 × 3, maka ordo hasil perkalian matriks P × Q adalah...',
+                      options: [
+                        { key: 'a', text: '2 × 3' },
+                        { key: 'b', text: '5 × 5' },
+                        { key: 'c', text: '3 × 2' },
+                        { key: 'd', text: '2 × 5' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Jika matriks M berordo 4 × 3 dan matriks N berordo 3 × 5, maka ordo hasil perkalian matriks M × N adalah...',
+                      options: [
+                        { key: 'a', text: '4 × 5' },
+                        { key: 'b', text: '3 × 3' },
+                        { key: 'c', text: '5 × 4' },
+                        { key: 'd', text: '4 × 3' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'mtk_q3',
-                  question: 'Tujuan utama metode eliminasi Gauss-Jordan pada Sistem Persamaan Linear (SPL) adalah mengubah matriks augmented menjadi...',
-                  options: [
-                    { key: 'a', text: 'Matriks segitiga bawah murni' },
-                    { key: 'b', text: 'Matriks transpos simetris' },
-                    { key: 'c', text: 'Matriks eselon baris tereduksi' },
-                    { key: 'd', text: 'Matriks skalar kelipatan dua' }
-                  ],
-                  correctKey: 'c'
+                  slotId: 'mtk_s3',
+                  variants: [
+                    {
+                      question: 'Tujuan utama metode eliminasi Gauss-Jordan pada Sistem Persamaan Linear (SPL) adalah mengubah matriks augmented menjadi...',
+                      options: [
+                        { key: 'a', text: 'Matriks eselon baris tereduksi' },
+                        { key: 'b', text: 'Matriks segitiga bawah murni' },
+                        { key: 'c', text: 'Matriks transpos simetris' },
+                        { key: 'd', text: 'Matriks skalar kelipatan dua' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Ciri sistem persamaan linear tidak memiliki solusi pada bentuk matriks eselon tereduksi adalah munculnya baris berbentuk...',
+                      options: [
+                        { key: 'a', text: '[ 0  0  0 | k ] dengan k ≠ 0' },
+                        { key: 'b', text: '[ 1  0  0 | 0 ]' },
+                        { key: 'c', text: '[ 0  1  0 | 5 ]' },
+                        { key: 'd', text: '[ 0  0  0 | 0 ]' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Jika determinan suatu matriks persegi A bernilai 0 (det(A) = 0), maka matriks A disebut sebagai...',
+                      options: [
+                        { key: 'a', text: 'Matriks singular dan tidak memiliki invers' },
+                        { key: 'b', text: 'Matriks identitas' },
+                        { key: 'c', text: 'Matriks ortogonal' },
+                        { key: 'd', text: 'Matriks diagonal utama' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'mtk_q4',
-                  question: 'Ciri sistem persamaan linear tidak memiliki solusi pada bentuk matriks eselon tereduksi adalah munculnya baris berbentuk...',
-                  options: [
-                    { key: 'a', text: '[ 1  0  0 | 0 ]' },
-                    { key: 'b', text: '[ 0  1  0 | 5 ]' },
-                    { key: 'c', text: '[ 0  0  0 | 0 ]' },
-                    { key: 'd', text: '[ 0  0  0 | k ] dengan k ≠ 0' }
-                  ],
-                  correctKey: 'd'
+                  slotId: 'mtk_s4',
+                  variants: [
+                    {
+                      question: 'Diketahui vektor u = (2, -1, 3) dan v = (4, 2, 1). Berapakah hasil dot product u · v?',
+                      options: [
+                        { key: 'a', text: '9' },
+                        { key: 'b', text: '13' },
+                        { key: 'c', text: '7' },
+                        { key: 'd', text: '11' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Diketahui vektor a = (3, 2, -1) dan b = (2, 4, 2). Berapakah hasil dot product a · b?',
+                      options: [
+                        { key: 'a', text: '12' },
+                        { key: 'b', text: '16' },
+                        { key: 'c', text: '10' },
+                        { key: 'd', text: '14' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Diketahui vektor p = (5, -2, 4) dan q = (1, 3, 2). Berapakah hasil dot product p · q?',
+                      options: [
+                        { key: 'a', text: '7' },
+                        { key: 'b', text: '19' },
+                        { key: 'c', text: '13' },
+                        { key: 'd', text: '5' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 }
               ]
             }
@@ -1198,51 +1311,147 @@
               deadline: '10 Des 2026, 20:00 WIB',
               deadlineISO: '2026-12-10T20:00:00+07:00',
               durationMinutes: 15,
-              taskDesc: 'Kerjakan soal pilihan ganda satu per satu sebelum waktu hitung mundur habis. Gunakan tombol Skip jika ingin melewati soal.',
-              questions: [
+              taskDesc: 'Kerjakan soal pilihan ganda satu per satu. Jika Anda keluar atau screenshot layar, soal otomatis berpindah & diganti varian lain.',
+              questionSlots: [
                 {
-                  qid: 'pd_q1',
-                  question: 'Tipe data primitif di Java yang digunakan untuk menyimpan nilai logika true atau false adalah...',
-                  options: [
-                    { key: 'a', text: 'boolean' },
-                    { key: 'b', text: 'char' },
-                    { key: 'c', text: 'double' },
-                    { key: 'd', text: 'String' }
-                  ],
-                  correctKey: 'a'
+                  slotId: 'pd_s1',
+                  variants: [
+                    {
+                      question: 'Berapakah output dari ekspresi Java: System.out.println(17 % 5 + 2 * 3); ?',
+                      options: [
+                        { key: 'a', text: '8' },
+                        { key: 'b', text: '12' },
+                        { key: 'c', text: '9' },
+                        { key: 'd', text: '15' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Berapakah output dari ekspresi Java: System.out.println(23 % 4 + 3 * 2); ?',
+                      options: [
+                        { key: 'a', text: '9' },
+                        { key: 'b', text: '12' },
+                        { key: 'c', text: '11' },
+                        { key: 'd', text: '6' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Berapakah output dari ekspresi Java: System.out.println(19 % 6 + 4 * 2); ?',
+                      options: [
+                        { key: 'a', text: '9' },
+                        { key: 'b', text: '10' },
+                        { key: 'c', text: '14' },
+                        { key: 'd', text: '8' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'pd_q2',
-                  question: 'Indeks elemen pertama pada sebuah array di bahasa pemrograman Java dimulai dari angka...',
-                  options: [
-                    { key: 'a', text: '1' },
-                    { key: 'b', text: '0' },
-                    { key: 'c', text: '-1' },
-                    { key: 'd', text: 'null' }
-                  ],
-                  correctKey: 'b'
+                  slotId: 'pd_s2',
+                  variants: [
+                    {
+                      question: 'Diketahui int[] data = {14, 27, 35, 42, 59};. Nilai dari data[3] adalah...',
+                      options: [
+                        { key: 'a', text: '42' },
+                        { key: 'b', text: '35' },
+                        { key: 'c', text: '59' },
+                        { key: 'd', text: '27' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Diketahui int[] nilai = {80, 75, 92, 68, 88};. Nilai dari nilai[2] adalah...',
+                      options: [
+                        { key: 'a', text: '92' },
+                        { key: 'b', text: '75' },
+                        { key: 'c', text: '68' },
+                        { key: 'd', text: '80' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Diketahui int[] angka = {11, 22, 33, 44, 55};. Nilai dari angka[4] adalah...',
+                      options: [
+                        { key: 'a', text: '55' },
+                        { key: 'b', text: '44' },
+                        { key: 'c', text: '33' },
+                        { key: 'd', text: '11' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'pd_q3',
-                  question: 'Keyword pada method Java yang menandakan bahwa method tersebut tidak mengembalikan nilai balik adalah...',
-                  options: [
-                    { key: 'a', text: 'static' },
-                    { key: 'b', text: 'return' },
-                    { key: 'c', text: 'void' },
-                    { key: 'd', text: 'final' }
-                  ],
-                  correctKey: 'c'
+                  slotId: 'pd_s3',
+                  variants: [
+                    {
+                      question: 'Keyword pada method Java yang menandakan bahwa method tersebut tidak mengembalikan nilai balik adalah...',
+                      options: [
+                        { key: 'a', text: 'void' },
+                        { key: 'b', text: 'static' },
+                        { key: 'c', text: 'return' },
+                        { key: 'd', text: 'final' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Perintah di dalam perulangan Java yang digunakan untuk menghentikan loop secara langsung sebelum kondisi berakhir adalah...',
+                      options: [
+                        { key: 'a', text: 'break' },
+                        { key: 'b', text: 'continue' },
+                        { key: 'c', text: 'switch' },
+                        { key: 'd', text: 'default' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Tipe data primitif di Java yang digunakan untuk menyimpan nilai logika true atau false adalah...',
+                      options: [
+                        { key: 'a', text: 'boolean' },
+                        { key: 'b', text: 'char' },
+                        { key: 'c', text: 'double' },
+                        { key: 'd', text: 'String' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'pd_q4',
-                  question: 'Syarat mutlak sebelum menjalankan algoritma Binary Search pada sebuah array adalah...',
-                  options: [
-                    { key: 'a', text: 'Panjang array harus bilangan genap' },
-                    { key: 'b', text: 'Array hanya berisi bilangan positif' },
-                    { key: 'c', text: 'Array harus bertipe String' },
-                    { key: 'd', text: 'Elemen array harus sudah dalam keadaan terurut' }
-                  ],
-                  correctKey: 'd'
+                  slotId: 'pd_s4',
+                  variants: [
+                    {
+                      question: 'Syarat mutlak sebelum menjalankan algoritma Binary Search pada sebuah array adalah...',
+                      options: [
+                        { key: 'a', text: 'Elemen array harus sudah dalam keadaan terurut' },
+                        { key: 'b', text: 'Panjang array harus bilangan genap' },
+                        { key: 'c', text: 'Array hanya berisi bilangan positif' },
+                        { key: 'd', text: 'Array harus bertipe String' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Kompleksitas waktu rata-rata algoritma Binary Search pada array terurut berukuran n elemen adalah...',
+                      options: [
+                        { key: 'a', text: 'O(log n)' },
+                        { key: 'b', text: 'O(n²)' },
+                        { key: 'c', text: 'O(n!)' },
+                        { key: 'd', text: 'O(n³)' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Algoritma pengurutan yang membandingkan dan menukar dua elemen bersebelahan secara berulang disebut...',
+                      options: [
+                        { key: 'a', text: 'Bubble Sort' },
+                        { key: 'b', text: 'Binary Search' },
+                        { key: 'c', text: 'Linear Search' },
+                        { key: 'd', text: 'Hashing' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 }
               ]
             }
@@ -1321,40 +1530,82 @@
               deadline: '11 Des 2026, 21:00 WIB',
               deadlineISO: '2026-12-11T21:00:00+07:00',
               durationMinutes: 15,
-              taskDesc: 'Jawab pertanyaan pilihan ganda satu per satu sebelum waktu habis.',
-              questions: [
+              taskDesc: 'Jawab pertanyaan pilihan ganda satu per satu. Keluar halaman atau screenshot akan langsung mengganti & menjauhkan soal.',
+              questionSlots: [
                 {
-                  qid: 'rpl_q1',
-                  question: 'Diagram UML yang menggambarkan interaksi antara aktor dengan fitur-fitur utama sistem disebut...',
-                  options: [
-                    { key: 'a', text: 'Use Case Diagram' },
-                    { key: 'b', text: 'Deployment Diagram' },
-                    { key: 'c', text: 'Component Diagram' },
-                    { key: 'd', text: 'Package Diagram' }
-                  ],
-                  correctKey: 'a'
+                  slotId: 'rpl_s1',
+                  variants: [
+                    {
+                      question: 'Diagram UML yang menggambarkan interaksi antara aktor dengan fitur-fitur utama sistem disebut...',
+                      options: [
+                        { key: 'a', text: 'Use Case Diagram' },
+                        { key: 'b', text: 'Deployment Diagram' },
+                        { key: 'c', text: 'Component Diagram' },
+                        { key: 'd', text: 'Package Diagram' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Diagram UML yang memodelkan urutan pengiriman pesan antar objek berdasarkan urutan waktu adalah...',
+                      options: [
+                        { key: 'a', text: 'Sequence Diagram' },
+                        { key: 'b', text: 'Use Case Diagram' },
+                        { key: 'c', text: 'Deployment Diagram' },
+                        { key: 'd', text: 'Object Diagram' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'rpl_q2',
-                  question: 'Pernyataan "Sistem harus mampu merespons permintaan login dalam waktu kurang dari 2 detik" termasuk kebutuhan...',
-                  options: [
-                    { key: 'a', text: 'Kebutuhan Fungsional' },
-                    { key: 'b', text: 'Kebutuhan Non-Fungsional (Performance)' },
-                    { key: 'c', text: 'Kebutuhan Antarmuka Perangkat Keras' },
-                    { key: 'd', text: 'Aturan Bisnis Keuangan' }
-                  ],
-                  correctKey: 'b'
+                  slotId: 'rpl_s2',
+                  variants: [
+                    {
+                      question: 'Pernyataan "Sistem harus mampu merespons permintaan login dalam waktu kurang dari 2 detik" termasuk kebutuhan...',
+                      options: [
+                        { key: 'a', text: 'Kebutuhan Non-Fungsional (Performance)' },
+                        { key: 'b', text: 'Kebutuhan Fungsional' },
+                        { key: 'c', text: 'Kebutuhan Antarmuka Perangkat Keras' },
+                        { key: 'd', text: 'Aturan Bisnis Keuangan' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Pernyataan "Dosen dapat mengunggah modul PDF dan membuat jadwal kuis mingguan" termasuk kategori...',
+                      options: [
+                        { key: 'a', text: 'Kebutuhan Fungsional' },
+                        { key: 'b', text: 'Kebutuhan Non-Fungsional' },
+                        { key: 'c', text: 'Batasan Perangkat Keras' },
+                        { key: 'd', text: 'Lisensi Perangkat Lunak' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 },
                 {
-                  qid: 'rpl_q3',
-                  question: 'Pertemuan evaluasi di akhir setiap siklus Sprint pada kerangka kerja Scrum disebut...',
-                  options: [
-                    { key: 'a', text: 'Daily Standup' },
-                    { key: 'b', text: 'Backlog Grooming' },
-                    { key: 'c', text: 'Sprint Retrospective' },
-                    { key: 'd', text: 'Waterfall Sign-off' }
-                  ],
-                  correctKey: 'c'
+                  slotId: 'rpl_s3',
+                  variants: [
+                    {
+                      question: 'Pertemuan evaluasi di akhir setiap siklus Sprint pada kerangka kerja Scrum disebut...',
+                      options: [
+                        { key: 'a', text: 'Sprint Retrospective' },
+                        { key: 'b', text: 'Daily Standup' },
+                        { key: 'c', text: 'Backlog Grooming' },
+                        { key: 'd', text: 'Waterfall Sign-off' }
+                      ],
+                      correctKey: 'a'
+                    },
+                    {
+                      question: 'Peran dalam Scrum yang bertanggung jawab memaksimalkan nilai produk dan mengelola Product Backlog adalah...',
+                      options: [
+                        { key: 'a', text: 'Product Owner' },
+                        { key: 'b', text: 'Database Administrator' },
+                        { key: 'c', text: 'Quality Assurance Tester' },
+                        { key: 'd', text: 'Network Engineer' }
+                      ],
+                      correctKey: 'a'
+                    }
+                  ]
                 }
               ]
             }
@@ -1425,7 +1676,9 @@
       let activeCategoryFilter = 'semua';
       let quizCountdownInterval = null;
       let isQuizProtectionActive = false;
+      let activeQuizMeetingRef = null;
       let lastViewportHeight = window.innerHeight;
+      let lastViolationTs = 0;
 
       const filterLabelMap = {
         semua: 'Semua',
@@ -1468,117 +1721,7 @@
       }
 
       // =====================================================================
-      // PROTEKSI ANTI-SCREENSHOT HP (PANEL NOTIFIKASI, VOLUME, 3 JARI, BLUR)
-      // =====================================================================
-      function triggerPrivacyShield() {
-        if (!isQuizProtectionActive) return;
-        privacyShieldOverlay.classList.add('active');
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText('Konten Quiz dilindungi.');
-          }
-        } catch (e) {}
-      }
-
-      document.getElementById('resumeQuizBtn').addEventListener('click', () => {
-        privacyShieldOverlay.classList.remove('active');
-        lastViewportHeight = window.innerHeight;
-      });
-
-      // 1. Deteksi gestur 3 jari screenshot di HP
-      document.addEventListener('touchstart', (e) => {
-        if (!isQuizProtectionActive) return;
-        if (e.touches && e.touches.length >= 3) {
-          e.preventDefault();
-          triggerPrivacyShield();
-        }
-      }, { passive: false });
-
-      document.addEventListener('touchmove', (e) => {
-        if (!isQuizProtectionActive) return;
-        if (e.touches && e.touches.length >= 3) {
-          e.preventDefault();
-          triggerPrivacyShield();
-        }
-      }, { passive: false });
-
-      // 2. Deteksi tombol Volume Down / Volume Up / PrintScreen / Shortcut
-      document.addEventListener('keyup', (e) => {
-        if (!isQuizProtectionActive) return;
-        if (['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key)) {
-          triggerPrivacyShield();
-        }
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (!isQuizProtectionActive) return;
-        const key = (e.key || '').toLowerCase();
-        if (
-          ['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key) ||
-          (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key)) ||
-          (e.ctrlKey && e.shiftKey && ['s', 'i', 'j', 'c'].includes(key)) ||
-          (e.ctrlKey && ['p', 's', 'u', 'c'].includes(key)) ||
-          e.key === 'F12'
-        ) {
-          e.preventDefault();
-          triggerPrivacyShield();
-        }
-      });
-
-      // 3. Deteksi perubahan ukuran layar HP (panel notifikasi / floating screenshot bar muncul)
-      window.addEventListener('resize', () => {
-        if (!isQuizProtectionActive) return;
-        const diff = Math.abs(window.innerHeight - lastViewportHeight);
-        if (diff > 60) {
-          triggerPrivacyShield();
-        }
-        lastViewportHeight = window.innerHeight;
-      });
-
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-          if (!isQuizProtectionActive) return;
-          triggerPrivacyShield();
-        });
-      }
-
-      // 4. Deteksi kehilangan fokus jendela / tab / aplikasi (Power + Volume / Quick Settings)
-      document.addEventListener('contextmenu', (e) => {
-        if (isQuizProtectionActive) e.preventDefault();
-      });
-
-      window.addEventListener('blur', () => {
-        if (isQuizProtectionActive) triggerPrivacyShield();
-      });
-
-      window.addEventListener('pagehide', () => {
-        if (isQuizProtectionActive) triggerPrivacyShield();
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (isQuizProtectionActive && document.hidden) triggerPrivacyShield();
-      });
-
-      function enableQuizSecurity(enable) {
-        isQuizProtectionActive = enable;
-        lastViewportHeight = window.innerHeight;
-        if (enable) {
-          document.body.classList.add('quiz-protected-mode');
-        } else {
-          document.body.classList.remove('quiz-protected-mode');
-          privacyShieldOverlay.classList.remove('active');
-        }
-      }
-
-      function stopQuizTimer() {
-        if (quizCountdownInterval) {
-          clearInterval(quizCountdownInterval);
-          quizCountdownInterval = null;
-        }
-      }
-
-      // =====================================================================
-      // HELPER PENYIMPANAN & STATUS
+      // HELPER STORAGE
       // =====================================================================
       function isDeadlinePassed(meeting) {
         if (!meeting.deadlineISO) return false;
@@ -1601,10 +1744,10 @@
       }
 
       function getQuizStorageKey(meetingId) {
-        return `lms_quiz_v2_${kelasId}_${meetingId}_${hashStringSeed(uniqueStudentSeed)}`;
+        return `lms_quiz_v3_${kelasId}_${meetingId}_${hashStringSeed(uniqueStudentSeed)}`;
       }
       function getQuizState(meetingId) {
-        return JSON.parse(localStorage.getItem(getQuizStorageKey(meetingId)) || '{"started":false,"submitted":false,"currentIndex":0,"answers":{},"skipped":[],"endTime":null,"score":0}');
+        return JSON.parse(localStorage.getItem(getQuizStorageKey(meetingId)) || '{"started":false,"submitted":false,"slotOrder":[],"variantMap":{},"currentPos":0,"answers":{},"skipped":[],"endTime":null,"score":0,"swapAlert":false}');
       }
       function saveQuizState(meetingId, state) {
         localStorage.setItem(getQuizStorageKey(meetingId), JSON.stringify(state));
@@ -1619,6 +1762,163 @@
       function saveAnswers(meetingId, list) {
         localStorage.setItem(getAnsStorageKey(meetingId), JSON.stringify(list));
         renderDetailPage(meetingId);
+      }
+
+      // =====================================================================
+      // AUTO-SWAP & JAUHKAN SOAL SAAT KELUAR / SCREENSHOT DI HP ATAU LAPTOP
+      // =====================================================================
+      function triggerPrivacyShieldAndSwapQuestion() {
+        if (!isQuizProtectionActive || !activeQuizMeetingRef) return;
+
+        // Debounce 700ms agar 1 kejadian keluar/SS tidak memicu swap ganda berturut-turut
+        const now = Date.now();
+        if (now - lastViolationTs < 700) {
+          privacyShieldOverlay.classList.add('active');
+          return;
+        }
+        lastViolationTs = now;
+
+        const m = activeQuizMeetingRef;
+        const st = getQuizState(m.id);
+
+        if (st.started && !st.submitted && Array.isArray(st.slotOrder) && st.slotOrder.length > 0) {
+          const curPos = st.currentPos || 0;
+          const exposedSlotId = st.slotOrder[curPos];
+          const slotDef = (m.questionSlots || []).find((s) => s.slotId === exposedSlotId);
+
+          if (slotDef && slotDef.variants && slotDef.variants.length > 1) {
+            // 1. Ganti soal di slot tersebut ke varian soal berikutnya yang belum dipakai
+            const oldVarIdx = st.variantMap[exposedSlotId] || 0;
+            const nextVarIdx = (oldVarIdx + 1) % slotDef.variants.length;
+            st.variantMap[exposedSlotId] = nextVarIdx;
+
+            // Reset jawaban pada slot yang di-SS karena soalnya sudah berubah total
+            delete st.answers[exposedSlotId];
+          }
+
+          // 2. Jauhkan / pindahkan slot soal yang barusan di-SS ke posisi paling belakang
+          const unansweredPositions = [];
+          st.slotOrder.forEach((sid, idx) => {
+            if (!st.answers[sid]) unansweredPositions.push(idx);
+          });
+
+          if (unansweredPositions.length > 1) {
+            const [removedSlot] = st.slotOrder.splice(curPos, 1);
+            st.slotOrder.push(removedSlot);
+
+            if (!(st.skipped || []).includes(removedSlot)) {
+              st.skipped = [...(st.skipped || []), removedSlot];
+            }
+
+            // Arahkan posisi aktif ke soal lain yang belum dijawab
+            const nextUnansweredPos = st.slotOrder.findIndex((sid) => !st.answers[sid]);
+            st.currentPos = nextUnansweredPos !== -1 ? nextUnansweredPos : 0;
+          }
+
+          st.swapAlert = true;
+          saveQuizState(m.id, st);
+        }
+
+        privacyShieldOverlay.classList.add('active');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('Soal telah diperbarui.');
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById('resumeQuizBtn').addEventListener('click', () => {
+        privacyShieldOverlay.classList.remove('active');
+        lastViewportHeight = window.innerHeight;
+        if (activeQuizMeetingRef) {
+          renderDetailPage(activeQuizMeetingRef.id);
+        }
+      });
+
+      // 1. Gestur 3 jari screenshot di HP
+      document.addEventListener('touchstart', (e) => {
+        if (!isQuizProtectionActive) return;
+        if (e.touches && e.touches.length >= 3) {
+          triggerPrivacyShieldAndSwapQuestion();
+        }
+      }, { passive: true });
+
+      // 2. Tombol Volume Down / Volume Up (HP) & PrintScreen / Shortcut (Laptop)
+      document.addEventListener('keyup', (e) => {
+        if (!isQuizProtectionActive) return;
+        if (['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key)) {
+          triggerPrivacyShieldAndSwapQuestion();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!isQuizProtectionActive) return;
+        const key = (e.key || '').toLowerCase();
+        if (
+          ['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key) ||
+          (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key)) ||
+          (e.ctrlKey && e.shiftKey && ['s', 'i', 'j', 'c'].includes(key)) ||
+          (e.ctrlKey && ['p', 's', 'u', 'c'].includes(key)) ||
+          e.key === 'F12'
+        ) {
+          e.preventDefault();
+          triggerPrivacyShieldAndSwapQuestion();
+        }
+      });
+
+      // 3. Tarik panel notifikasi HP / split screen / resize jendela laptop
+      window.addEventListener('resize', () => {
+        if (!isQuizProtectionActive) return;
+        const diff = Math.abs(window.innerHeight - lastViewportHeight);
+        if (diff > 65) {
+          triggerPrivacyShieldAndSwapQuestion();
+        }
+        lastViewportHeight = window.innerHeight;
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (!isQuizProtectionActive) return;
+          triggerPrivacyShieldAndSwapQuestion();
+        });
+      }
+
+      // 4. Keluar tab / pindah aplikasi ke AI (HP maupun Laptop)
+      document.addEventListener('contextmenu', (e) => {
+        if (isQuizProtectionActive) e.preventDefault();
+      });
+
+      window.addEventListener('blur', () => {
+        if (isQuizProtectionActive) triggerPrivacyShieldAndSwapQuestion();
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (isQuizProtectionActive) triggerPrivacyShieldAndSwapQuestion();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (isQuizProtectionActive && document.hidden) {
+          triggerPrivacyShieldAndSwapQuestion();
+        }
+      });
+
+      function enableQuizSecurity(enable, meetingObj = null) {
+        isQuizProtectionActive = enable;
+        activeQuizMeetingRef = enable ? meetingObj : null;
+        lastViewportHeight = window.innerHeight;
+        if (enable) {
+          document.body.classList.add('quiz-protected-mode');
+        } else {
+          document.body.classList.remove('quiz-protected-mode');
+          privacyShieldOverlay.classList.remove('active');
+        }
+      }
+
+      function stopQuizTimer() {
+        if (quizCountdownInterval) {
+          clearInterval(quizCountdownInterval);
+          quizCountdownInterval = null;
+        }
       }
 
       function renderAttachmentLeading(item) {
@@ -1747,7 +2047,7 @@
       }
 
       // =====================================================================
-      // VIEW 2A: RENDER QUIZ 1 PER 1 + TOMBOL SKIP + ACAK UNIK PER AKUN
+      // VIEW 2A: RENDER QUIZ 1 PER 1 + TOMBOL SKIP + AUTO-SWAP SOAL SAAT KELUAR/SS
       // =====================================================================
       function renderQuizDetail(m, expired) {
         detailClassGrid.classList.add('single-col-quiz');
@@ -1757,21 +2057,28 @@
         const qState = getQuizState(m.id);
         const durationSec = (m.durationMinutes || 15) * 60;
         const letters = ['A', 'B', 'C', 'D'];
+        const slots = m.questionSlots || [];
+        const totalQ = slots.length;
 
-        // Acak urutan nomor soal & urutan pilihan jawaban unik untuk setiap akun/orang
-        const randomizedQuestions = shuffleUniquePerStudent(m.questions || [], `${m.id}_order`).map((q) => ({
-          ...q,
-          shuffledOptions: shuffleUniquePerStudent(q.options, `${m.id}_opt_${q.qid}`)
-        }));
+        function getActiveQuestionForSlot(slotId, variantMap) {
+          const slotDef = slots.find((s) => s.slotId === slotId) || slots[0];
+          const vIdx = (variantMap && typeof variantMap[slotId] === 'number') ? variantMap[slotId] : 0;
+          const variant = slotDef.variants[vIdx % slotDef.variants.length];
+          return {
+            slotId: slotDef.slotId,
+            variantIdx: vIdx,
+            question: variant.question,
+            correctKey: variant.correctKey,
+            shuffledOptions: shuffleUniquePerStudent(variant.options, `${m.id}_${slotDef.slotId}_v${vIdx}`)
+          };
+        }
 
-        const totalQ = randomizedQuestions.length;
-
-        function findNextUnansweredIndex(fromIdx, stateObj) {
+        function findNextUnansweredPos(fromPos, stateObj) {
           for (let step = 1; step <= totalQ; step++) {
-            const candidateIdx = (fromIdx + step) % totalQ;
-            const qItem = randomizedQuestions[candidateIdx];
-            if (!stateObj.answers[qItem.qid]) {
-              return candidateIdx;
+            const candidatePos = (fromPos + step) % totalQ;
+            const sId = stateObj.slotOrder[candidatePos];
+            if (!stateObj.answers[sId]) {
+              return candidatePos;
             }
           }
           return -1;
@@ -1784,8 +2091,9 @@
           if (latest.submitted) return;
 
           let correctCount = 0;
-          randomizedQuestions.forEach((q) => {
-            if (latest.answers[q.qid] === q.correctKey) correctCount++;
+          (latest.slotOrder || []).forEach((sId) => {
+            const qObj = getActiveQuestionForSlot(sId, latest.variantMap);
+            if (latest.answers[sId] === qObj.correctKey) correctCount++;
           });
           const finalScore = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
 
@@ -1813,9 +2121,9 @@
                 <strong>Ketentuan Pengerjaan Quiz:</strong>
                 <ul style="margin:6px 0 0 18px;line-height:1.7;">
                   <li>Jumlah soal: <strong>${totalQ} Soal Pilihan Ganda</strong> (ditampilkan <strong>1 soal per layar</strong>).</li>
-                  <li>Wajib menjawab soal aktif untuk lanjut ke soal berikutnya, atau gunakan tombol <strong>Skip Soal</strong> jika ingin melewati soal sulit.</li>
-                  <li>Urutan nomor soal dan opsi jawaban diacak berbeda untuk setiap akun mahasiswa.</li>
-                  <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong> dengan proteksi anti-screenshot & watermark forensik dinamis.</li>
+                  <li>Gunakan tombol <strong>Skip Soal</strong> jika ingin melewati soal terlebih dahulu.</li>
+                  <li><strong>Anti-AI & Anti-Screenshot (HP & Laptop):</strong> Jika Anda mengambil tangkapan layar atau berpindah tab/aplikasi saat soal tampil, soal tersebut otomatis <strong>diganti dengan soal varian baru & dijauhkan ke akhir</strong>.</li>
+                  <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong>.</li>
                 </ul>
               </div>
 
@@ -1829,12 +2137,26 @@
           const startBtn = document.getElementById('startQuizBtn');
           if (startBtn) {
             startBtn.addEventListener('click', () => {
-              const st = getQuizState(m.id);
-              st.started = true;
-              st.currentIndex = 0;
-              st.answers = {};
-              st.skipped = [];
-              st.endTime = Date.now() + durationSec * 1000;
+              const shuffledSlots = shuffleUniquePerStudent(slots.map((s) => s.slotId), `${m.id}_initial_order`);
+              const initVariants = {};
+              shuffledSlots.forEach((sId, i) => {
+                const slotDef = slots.find((s) => s.slotId === sId);
+                const seedIdx = hashStringSeed(`${uniqueStudentSeed}::${sId}::${i}`) % slotDef.variants.length;
+                initVariants[sId] = seedIdx;
+              });
+
+              const st = {
+                started: true,
+                submitted: false,
+                slotOrder: shuffledSlots,
+                variantMap: initVariants,
+                currentPos: 0,
+                answers: {},
+                skipped: [],
+                endTime: Date.now() + durationSec * 1000,
+                score: 0,
+                swapAlert: false
+              };
               saveQuizState(m.id, st);
               renderDetailPage(m.id);
             });
@@ -1845,13 +2167,18 @@
         // 2. HALAMAN HASIL SETELAH QUIZ SELESAI DIKUMPULKAN
         if (qState.submitted) {
           enableQuizSecurity(false);
-          const reviewHtml = randomizedQuestions.map((q, idx) => {
-            const userPick = qState.answers[q.qid] || '';
-            const optionsHtml = q.shuffledOptions.map((opt, oIdx) => {
+          const orderList = (qState.slotOrder && qState.slotOrder.length > 0)
+            ? qState.slotOrder
+            : slots.map((s) => s.slotId);
+
+          const reviewHtml = orderList.map((sId, idx) => {
+            const qObj = getActiveQuestionForSlot(sId, qState.variantMap);
+            const userPick = qState.answers[sId] || '';
+            const optionsHtml = qObj.shuffledOptions.map((opt, oIdx) => {
               const isSelected = userPick === opt.key;
               let stateClass = '';
-              if (opt.key === q.correctKey) stateClass = 'correct-ans';
-              else if (isSelected && opt.key !== q.correctKey) stateClass = 'wrong-ans';
+              if (opt.key === qObj.correctKey) stateClass = 'correct-ans';
+              else if (isSelected && opt.key !== qObj.correctKey) stateClass = 'wrong-ans';
 
               return `
                 <div class="quiz-option-label ${stateClass}" style="cursor:default;">
@@ -1865,11 +2192,11 @@
               <div class="quiz-q-card" style="margin-bottom:14px;">
                 <div class="quiz-q-header">
                   <span class="quiz-q-num">Soal ${idx + 1} dari ${totalQ}</span>
-                  <span style="font-size:12px;font-weight:700;color:${userPick === q.correctKey ? '#15803d' : '#b91c1c'};">
-                    ${userPick === q.correctKey ? 'Jawaban Benar' : (userPick ? 'Jawaban Kurang Tepat' : 'Tidak Dijawab')}
+                  <span style="font-size:12px;font-weight:700;color:${userPick === qObj.correctKey ? '#15803d' : '#b91c1c'};">
+                    ${userPick === qObj.correctKey ? 'Jawaban Benar' : (userPick ? 'Jawaban Kurang Tepat' : 'Tidak Dijawab')}
                   </span>
                 </div>
-                <div class="quiz-q-text">${q.question}</div>
+                <div class="quiz-q-text">${qObj.question}</div>
                 <div class="quiz-options-list">${optionsHtml}</div>
               </div>
             `;
@@ -1893,24 +2220,36 @@
         }
 
         // 3. MODE PENGERJAAN AKTIF: TAMPILKAN 1 SOAL PER LAYAR
-        enableQuizSecurity(true);
+        enableQuizSecurity(true, m);
 
-        let curIdx = typeof qState.currentIndex === 'number' ? qState.currentIndex : 0;
-        if (curIdx < 0 || curIdx >= totalQ) curIdx = 0;
+        if (!qState.slotOrder || qState.slotOrder.length === 0) {
+          qState.slotOrder = slots.map((s) => s.slotId);
+          saveQuizState(m.id, qState);
+        }
 
-        const currentQuestion = randomizedQuestions[curIdx];
-        const currentPick = qState.answers[currentQuestion.qid] || '';
+        let curPos = typeof qState.currentPos === 'number' ? qState.currentPos : 0;
+        if (curPos < 0 || curPos >= totalQ) curPos = 0;
+
+        const currentSlotId = qState.slotOrder[curPos];
+        const currentQuestion = getActiveQuestionForSlot(currentSlotId, qState.variantMap);
+        const currentPick = qState.answers[currentSlotId] || '';
         const answeredCount = Object.keys(qState.answers).length;
         const remainingUnansweredCount = totalQ - answeredCount;
         const isLastRemainingQuestion = remainingUnansweredCount === 0 || (remainingUnansweredCount === 1 && !currentPick);
         const canSkip = remainingUnansweredCount > 1;
-        const isPreviouslySkipped = (qState.skipped || []).includes(currentQuestion.qid);
+        const isPreviouslySkipped = (qState.skipped || []).includes(currentSlotId);
 
-        const stepDotsHtml = randomizedQuestions.map((q, idx) => {
+        const showSwapBanner = Boolean(qState.swapAlert);
+        if (showSwapBanner) {
+          qState.swapAlert = false;
+          saveQuizState(m.id, qState);
+        }
+
+        const stepDotsHtml = qState.slotOrder.map((sId, idx) => {
           let cls = '';
-          if (idx === curIdx) cls = 'current';
-          else if (qState.answers[q.qid]) cls = 'answered';
-          else if ((qState.skipped || []).includes(q.qid)) cls = 'skipped';
+          if (idx === curPos) cls = 'current';
+          else if (qState.answers[sId]) cls = 'answered';
+          else if ((qState.skipped || []).includes(sId)) cls = 'skipped';
           return `<span class="q-step-dot ${cls}">${idx + 1}</span>`;
         }).join('');
 
@@ -1944,12 +2283,18 @@
               </div>
             </div>
 
+            ${showSwapBanner ? `
+              <div class="quiz-swap-notice">
+                <span>Soal sebelumnya telah dipindahkan ke urutan akhir dan diganti soal baru karena terdeteksi keluar layar / screenshot.</span>
+              </div>
+            ` : ''}
+
             <div class="quiz-q-card">
               <div class="quiz-watermark-layer" id="dynamicWatermarkLayer">${buildDynamicWatermarks()}</div>
 
               <div class="quiz-q-header">
-                <span class="quiz-q-num">Soal ${curIdx + 1} dari ${totalQ}</span>
-                ${isPreviouslySkipped ? `<span class="quiz-skipped-tag">Soal yang Dilewati Sebelumnya</span>` : `<span style="font-size:12px;color:#64748b;">Terjawab: <strong>${answeredCount}/${totalQ}</strong></span>`}
+                <span class="quiz-q-num">Soal ${curPos + 1} dari ${totalQ}</span>
+                ${isPreviouslySkipped ? `<span class="quiz-skipped-tag">Soal yang Dilewati / Diacak Ulang</span>` : `<span style="font-size:12px;color:#64748b;">Terjawab: <strong>${answeredCount}/${totalQ}</strong></span>`}
               </div>
 
               <div class="quiz-q-text">${currentQuestion.question}</div>
@@ -1974,8 +2319,8 @@
         detailFeedStack.querySelectorAll('input[name="active_quiz_opt"]').forEach((radio) => {
           radio.addEventListener('change', () => {
             const st = getQuizState(m.id);
-            st.answers[currentQuestion.qid] = radio.value;
-            st.skipped = (st.skipped || []).filter((id) => id !== currentQuestion.qid);
+            st.answers[currentSlotId] = radio.value;
+            st.skipped = (st.skipped || []).filter((id) => id !== currentSlotId);
             saveQuizState(m.id, st);
 
             detailFeedStack.querySelectorAll('.quiz-option-label').forEach((lbl) => lbl.classList.remove('selected'));
@@ -1989,12 +2334,12 @@
         if (skipBtn && canSkip) {
           skipBtn.addEventListener('click', () => {
             const st = getQuizState(m.id);
-            if (!st.answers[currentQuestion.qid] && !(st.skipped || []).includes(currentQuestion.qid)) {
-              st.skipped = [...(st.skipped || []), currentQuestion.qid];
+            if (!st.answers[currentSlotId] && !(st.skipped || []).includes(currentSlotId)) {
+              st.skipped = [...(st.skipped || []), currentSlotId];
             }
-            const nextIdx = findNextUnansweredIndex(curIdx, st);
-            if (nextIdx !== -1) {
-              st.currentIndex = nextIdx;
+            const nextPos = findNextUnansweredPos(curPos, st);
+            if (nextPos !== -1) {
+              st.currentPos = nextPos;
               saveQuizState(m.id, st);
               renderDetailPage(m.id);
             }
@@ -2004,13 +2349,13 @@
         // EVENT TOMBOL LANJUT / SELESAI
         nextOrFinishBtn.addEventListener('click', () => {
           const st = getQuizState(m.id);
-          if (!st.answers[currentQuestion.qid]) return;
+          if (!st.answers[currentSlotId]) return;
 
-          const nextIdx = findNextUnansweredIndex(curIdx, st);
-          if (nextIdx === -1) {
+          const nextPos = findNextUnansweredPos(curPos, st);
+          if (nextPos === -1) {
             submitQuizNow();
           } else {
-            st.currentIndex = nextIdx;
+            st.currentPos = nextPos;
             saveQuizState(m.id, st);
             renderDetailPage(m.id);
           }
