@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Detail Kelas | LMS POLTEK CWE</title>
   <link rel="icon" type="image/png" href="../../assets/img/logo-poltek.png">
 
@@ -29,13 +29,19 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { background-color: var(--bg-page); color: var(--text-dark); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; overflow-x: hidden; }
 
-    /* BLOKIR PRINT HALAMAN SAAT QUIZ AKTIF */
+    /* BLOKIR PRINT & SCREEN CAPTURE CSS SAAT QUIZ AKTIF */
     @media print {
       body.quiz-protected-mode * { display: none !important; }
       body.quiz-protected-mode::after {
         content: "Mencetak atau menyimpan halaman Quiz tidak diizinkan.";
         display: block; padding: 40px; font-size: 18px; font-weight: 700; color: #000;
       }
+    }
+
+    body.quiz-protected-mode {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
     }
 
     /* SKELETON */
@@ -322,27 +328,27 @@
       color: #ffffff;
     }
 
-    /* WATERMARK DINAMIS ANTI-SCREENSHOT HP */
+    /* WATERMARK FORENSIK BERGERAK PENUH LAYAR */
     .quiz-watermark-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 6;
+      z-index: 15;
       overflow: hidden;
       display: flex;
       flex-wrap: wrap;
       align-content: space-around;
       justify-content: space-around;
-      opacity: 0.085;
+      opacity: 0.14;
     }
 
     .quiz-watermark-text {
-      transform: rotate(-20deg);
+      transform: rotate(-18deg);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      color: #0b1f3a;
-      padding: 24px 14px;
+      color: #6d28d9;
+      padding: 18px 10px;
       white-space: nowrap;
     }
 
@@ -355,6 +361,7 @@
       padding: 22px 24px;
       box-shadow: 0 10px 26px -6px rgba(11, 31, 58, 0.08);
       animation: pageSwapIn 0.2s ease-out;
+      overflow: hidden;
     }
 
     .quiz-q-header {
@@ -536,12 +543,12 @@
       color: #6d28d9;
     }
 
-    /* OVERLAY BLUR SAAT SCREENSHOT / SENTUH 3 JARI / PINDAH APLIKASI DI HP */
+    /* OVERLAY HITAM ANTI-SCREENSHOT HP & DESKTOP */
     .screenshot-privacy-overlay {
       position: fixed;
       inset: 0;
-      background: #050b16;
-      z-index: 99999;
+      background: #000000;
+      z-index: 999999;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -560,6 +567,7 @@
       font-size: 21px;
       font-weight: 800;
       margin-bottom: 8px;
+      color: #f87171;
     }
 
     .screenshot-privacy-overlay p {
@@ -750,10 +758,10 @@
 </head>
 
 <body class="is-loading">
-  <!-- LAYAR PROTEKSI ANTI-SCREENSHOT HP & DESKTOP -->
+  <!-- LAYAR HITAM PROTEKSI ANTI-SCREENSHOT HP & DESKTOP -->
   <div class="screenshot-privacy-overlay" id="privacyShieldOverlay">
-    <h2>Tampilan Soal Disembunyikan</h2>
-    <p>Sistem mendeteksi percobaan tangkapan layar (Screenshot), gestur 3 jari, atau perpindahan aplikasi saat Quiz berlangsung. Dilarang mengambil gambar soal.</p>
+    <h2>Tampilan Soal Diblokir Sementara</h2>
+    <p>Terdeteksi penarikan panel notifikasi, tombol volume, gestur 3 jari, atau perpindahan jendela saat Quiz berlangsung.</p>
     <button type="button" class="btn-primary-sm" id="resumeQuizBtn">Kembali Mengerjakan Soal</button>
   </div>
 
@@ -1417,6 +1425,7 @@
       let activeCategoryFilter = 'semua';
       let quizCountdownInterval = null;
       let isQuizProtectionActive = false;
+      let lastViewportHeight = window.innerHeight;
 
       const filterLabelMap = {
         semua: 'Semua',
@@ -1459,7 +1468,7 @@
       }
 
       // =====================================================================
-      // PROTEKSI ANTI-SCREENSHOT HP (TOUCH 3 JARI / BLUR / VISIBILITY) & DESKTOP
+      // PROTEKSI ANTI-SCREENSHOT HP (PANEL NOTIFIKASI, VOLUME, 3 JARI, BLUR)
       // =====================================================================
       function triggerPrivacyShield() {
         if (!isQuizProtectionActive) return;
@@ -1473,9 +1482,10 @@
 
       document.getElementById('resumeQuizBtn').addEventListener('click', () => {
         privacyShieldOverlay.classList.remove('active');
+        lastViewportHeight = window.innerHeight;
       });
 
-      // Deteksi gestur 3 jari screenshot di HP (Xiaomi/Oppo/Vivo/Realme/Samsung)
+      // 1. Deteksi gestur 3 jari screenshot di HP
       document.addEventListener('touchstart', (e) => {
         if (!isQuizProtectionActive) return;
         if (e.touches && e.touches.length >= 3) {
@@ -1492,10 +1502,10 @@
         }
       }, { passive: false });
 
-      // Deteksi tombol PrintScreen & shortcut screenshot laptop/HP
+      // 2. Deteksi tombol Volume Down / Volume Up / PrintScreen / Shortcut
       document.addEventListener('keyup', (e) => {
         if (!isQuizProtectionActive) return;
-        if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
+        if (['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key)) {
           triggerPrivacyShield();
         }
       });
@@ -1504,7 +1514,7 @@
         if (!isQuizProtectionActive) return;
         const key = (e.key || '').toLowerCase();
         if (
-          e.key === 'PrintScreen' ||
+          ['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key) ||
           (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key)) ||
           (e.ctrlKey && e.shiftKey && ['s', 'i', 'j', 'c'].includes(key)) ||
           (e.ctrlKey && ['p', 's', 'u', 'c'].includes(key)) ||
@@ -1515,6 +1525,24 @@
         }
       });
 
+      // 3. Deteksi perubahan ukuran layar HP (panel notifikasi / floating screenshot bar muncul)
+      window.addEventListener('resize', () => {
+        if (!isQuizProtectionActive) return;
+        const diff = Math.abs(window.innerHeight - lastViewportHeight);
+        if (diff > 60) {
+          triggerPrivacyShield();
+        }
+        lastViewportHeight = window.innerHeight;
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (!isQuizProtectionActive) return;
+          triggerPrivacyShield();
+        });
+      }
+
+      // 4. Deteksi kehilangan fokus jendela / tab / aplikasi (Power + Volume / Quick Settings)
       document.addEventListener('contextmenu', (e) => {
         if (isQuizProtectionActive) e.preventDefault();
       });
@@ -1533,6 +1561,7 @@
 
       function enableQuizSecurity(enable) {
         isQuizProtectionActive = enable;
+        lastViewportHeight = window.innerHeight;
         if (enable) {
           document.body.classList.add('quiz-protected-mode');
         } else {
@@ -1786,7 +1815,7 @@
                   <li>Jumlah soal: <strong>${totalQ} Soal Pilihan Ganda</strong> (ditampilkan <strong>1 soal per layar</strong>).</li>
                   <li>Wajib menjawab soal aktif untuk lanjut ke soal berikutnya, atau gunakan tombol <strong>Skip Soal</strong> jika ingin melewati soal sulit.</li>
                   <li>Urutan nomor soal dan opsi jawaban diacak berbeda untuk setiap akun mahasiswa.</li>
-                  <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong> dengan proteksi anti-screenshot & watermark identitas.</li>
+                  <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong> dengan proteksi anti-screenshot & watermark forensik dinamis.</li>
                 </ul>
               </div>
 
@@ -1885,9 +1914,12 @@
           return `<span class="q-step-dot ${cls}">${idx + 1}</span>`;
         }).join('');
 
-        const watermarks = Array.from({ length: 14 })
-          .map(() => `<span class="quiz-watermark-text">${savedName} · ${rawAccountId}</span>`)
-          .join('');
+        function buildDynamicWatermarks() {
+          const nowStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+          return Array.from({ length: 18 })
+            .map(() => `<span class="quiz-watermark-text">${savedName} · ${rawAccountId} · ${nowStr}</span>`)
+            .join('');
+        }
 
         const optionsHtml = currentQuestion.shuffledOptions.map((opt, oIdx) => {
           const isSelected = currentPick === opt.key;
@@ -1912,9 +1944,9 @@
               </div>
             </div>
 
-            <div class="quiz-watermark-layer">${watermarks}</div>
-
             <div class="quiz-q-card">
+              <div class="quiz-watermark-layer" id="dynamicWatermarkLayer">${buildDynamicWatermarks()}</div>
+
               <div class="quiz-q-header">
                 <span class="quiz-q-num">Soal ${curIdx + 1} dari ${totalQ}</span>
                 ${isPreviouslySkipped ? `<span class="quiz-skipped-tag">Soal yang Dilewati Sebelumnya</span>` : `<span style="font-size:12px;color:#64748b;">Terjawab: <strong>${answeredCount}/${totalQ}</strong></span>`}
@@ -1984,13 +2016,17 @@
           }
         });
 
-        // TIMER HITUNG MUNDUR REAL-TIME
+        // TIMER HITUNG MUNDUR REAL-TIME + UPDATE WATERMARK DETIK
         const timerEl = document.getElementById('quizCountdownDisplay');
+        const wmLayerEl = document.getElementById('dynamicWatermarkLayer');
         function tickTimer() {
           const st = getQuizState(m.id);
           if (!st.endTime || st.submitted) {
             stopQuizTimer();
             return;
+          }
+          if (wmLayerEl) {
+            wmLayerEl.innerHTML = buildDynamicWatermarks();
           }
           const remainingMs = st.endTime - Date.now();
           if (remainingMs <= 0) {
