@@ -118,7 +118,58 @@
     .class-hero-meta b { display: block; font-size: 14.5px; font-weight: 700; color: #ffffff; }
 
     /* =====================================================================
-       HALAMAN 1: DAFTAR JUDUL PERTEMUAN (1, 2, 3, DST.)
+       MENU SORTIR KATEGORI (PERTEMUAN, KETERLAMBATAN, DISKUSI, QUIZ)
+       ===================================================================== */
+    .sort-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .sort-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-pill-btn {
+      padding: 9px 16px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sort-pill-btn:hover {
+      background: #eff6ff;
+      color: var(--navy);
+    }
+
+    .sort-pill-btn.active {
+      background: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.24);
+    }
+
+    .sort-pill-btn[data-filter="keterlambatan"].active {
+      background: #be123c;
+      border-color: #be123c;
+      box-shadow: 0 8px 18px rgba(190, 18, 60, 0.24);
+    }
+
+    /* =====================================================================
+       HALAMAN 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ
        ===================================================================== */
     .pertemuan-list {
       display: flex;
@@ -150,6 +201,15 @@
       box-shadow: 0 14px 28px -6px rgba(29, 78, 216, 0.14);
     }
 
+    .pertemuan-card-link.is-late-slot {
+      border-left: 4px solid #e11d48;
+    }
+
+    .pertemuan-card-link.is-late-slot:hover {
+      border-color: #e11d48;
+      box-shadow: 0 14px 28px -6px rgba(225, 29, 72, 0.14);
+    }
+
     .pertemuan-title-group {
       display: flex;
       align-items: center;
@@ -171,7 +231,25 @@
       transition: all 0.2s ease;
     }
 
-    .pertemuan-card-link:hover .pertemuan-badge {
+    .pertemuan-badge.badge-late {
+      background: #ffe4e6;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+
+    .pertemuan-badge.badge-diskusi {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #15803d;
+    }
+
+    .pertemuan-badge.badge-quiz {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      color: #6d28d9;
+    }
+
+    .pertemuan-card-link:hover .pertemuan-badge:not(.badge-late):not(.badge-diskusi):not(.badge-quiz) {
       background: var(--blue-primary);
       border-color: var(--blue-primary);
       color: #ffffff;
@@ -206,6 +284,11 @@
       color: #15803d;
     }
 
+    .pertemuan-status-mini.late-tag {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+
     .pertemuan-arrow-icon {
       width: 32px;
       height: 32px;
@@ -224,7 +307,7 @@
     }
 
     /* =====================================================================
-       HALAMAN 2: DETAIL PERTEMUAN TERPILIH (SAAT PERTEMUAN DIKLIK)
+       HALAMAN 2: DETAIL PERTEMUAN / SLOT TERPILIH
        ===================================================================== */
     .detail-view-section {
       animation: pageSwapIn 0.24s ease-out;
@@ -267,20 +350,7 @@
       color: var(--blue-primary);
     }
 
-    .class-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
-    .class-tab-btn {
-      padding: 10px 18px; border-radius: 11px; border: 1px solid #cbd5e1;
-      background: #ffffff; color: var(--text-muted); font-family: inherit;
-      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-    }
-    .class-tab-btn:hover { background: #eff6ff; color: var(--navy); }
-    .class-tab-btn.active {
-      background: var(--blue-primary); border-color: var(--blue-primary);
-      color: #ffffff; box-shadow: 0 8px 18px rgba(29, 78, 216, 0.26);
-    }
-
-    /* MAIN 2-COLUMN GRID */
+    /* MAIN 2-COLUMN GRID (LAPTOP/DESKTOP) */
     .class-grid { display: grid; grid-template-columns: 1fr 375px; gap: 22px; align-items: start; }
 
     /* STREAM FEED */
@@ -293,6 +363,7 @@
       transition: all 0.22s ease;
     }
     .feed-card.question-card { border-left-color: #0b1f3a; }
+    .feed-card.late-card { border-left-color: #e11d48; }
     .feed-card:hover { border-color: #93c5fd; }
 
     .feed-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
@@ -302,6 +373,9 @@
       padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: var(--blue-soft); color: var(--blue-primary); border: 1px solid var(--blue-border);
       flex-shrink: 0;
+    }
+    .feed-type-pill.late {
+      background: #ffe4e6; color: #be123c; border-color: #fecdd3;
     }
     .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 16px; }
 
@@ -345,7 +419,7 @@
     }
     .answer-item b { color: var(--navy); }
 
-    /* PANEL KANAN: TUGAS ANDA */
+    /* PANEL KANAN: TUGAS ANDA (DESKTOP STICKY SIDEBAR) */
     .submission-panel {
       background: #ffffff; border: 1px solid #dbe4f0; border-radius: 18px;
       padding: 22px; position: sticky; top: 92px;
@@ -488,6 +562,7 @@
     /* DARK MODE */
     html[data-theme="dark"] .pertemuan-card-link,
     html[data-theme="dark"] .btn-back-pertemuan,
+    html[data-theme="dark"] .sort-pill-btn:not(.active),
     html[data-theme="dark"] .feed-card,
     html[data-theme="dark"] .submission-panel,
     html[data-theme="dark"] .lms-modal-box,
@@ -530,10 +605,57 @@
       color: #60a5fa !important;
     }
 
+    /* =====================================================================
+       KHUSUS LAYAR HP / MOBILE (<= 980px): UPLOAD TUGAS FIXED DI BAWAH LAYAR
+       ===================================================================== */
     @media (max-width: 980px) {
-      .class-grid { grid-template-columns: 1fr; }
-      .submission-panel { position: static; }
+      .class-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* Beri ruang ekstra di bawah halaman detail agar konten tidak tertutup panel fixed */
+      .detail-view-section {
+        padding-bottom: 245px;
+      }
+
+      .submission-panel {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        z-index: 50;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        padding: 16px 20px 20px;
+        box-shadow: 0 -12px 32px rgba(11, 31, 58, 0.16);
+      }
+
+      .submission-panel .sub-task-caption {
+        margin-bottom: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .submission-panel .attached-items-list {
+        max-height: 92px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+      }
+
+      .submission-panel .empty-attach-box {
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+
+      /* Menu dropdown '+ Tambah atau buat' membuka ke atas di layar HP */
+      .submission-panel .add-create-menu {
+        top: auto;
+        bottom: calc(100% + 8px);
+      }
     }
+
     @media (max-width: 768px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -630,12 +752,12 @@
       </header>
 
       <main class="content-area">
-        <!-- HERO BANNER MATA KULIAH / PERTEMUAN AKTIF -->
+        <!-- HERO BANNER MATA KULIAH / SLOT AKTIF -->
         <section class="class-hero real-content">
           <div>
             <span class="class-hero-badge" id="heroClassBadge">TRPL 2024 · SEMESTER AKTIF</span>
             <h1 id="heroCourseTitle">Pemrograman Dasar</h1>
-            <p id="heroCourseDesc">Pilih salah satu pertemuan di bawah untuk membuka materi, diskusi, dan pengumpulan tugas.</p>
+            <p id="heroCourseDesc">Pilih kategori atau klik salah satu daftar di bawah untuk membuka materi dan pengumpulan tugas.</p>
           </div>
           <div class="class-hero-meta">
             <span>Dosen Pengampu</span>
@@ -644,29 +766,35 @@
           </div>
         </section>
 
-        <!-- VIEW 1: DAFTAR JUDUL PERTEMUAN (1, 2, 3, DST.) -->
-        <section id="pertemuanListView" class="pertemuan-list real-content"></section>
+        <!-- VIEW 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ -->
+        <div id="pertemuanListWrapper" class="real-content">
+          <div class="sort-filter-bar">
+            <div class="sort-pills" id="sortPillsContainer">
+              <button type="button" class="sort-pill-btn active" data-filter="semua">Semua</button>
+              <button type="button" class="sort-pill-btn" data-filter="pertemuan">Pertemuan</button>
+              <button type="button" class="sort-pill-btn" data-filter="keterlambatan">Keterlambatan</button>
+              <button type="button" class="sort-pill-btn" data-filter="diskusi">Diskusi</button>
+              <button type="button" class="sort-pill-btn" data-filter="quiz">Quiz</button>
+            </div>
+          </div>
 
-        <!-- VIEW 2: HALAMAN DETAIL PERTEMUAN TERPILIH (MUNCUL SAAT PERTEMUAN DIKLIK) -->
+          <section id="pertemuanListView" class="pertemuan-list"></section>
+        </div>
+
+        <!-- VIEW 2: HALAMAN KHUSUS ITEM TERPILIH (TANPA TAB FORUM/MATERI/PERTANYAAN) -->
         <section id="pertemuanDetailView" class="detail-view-section real-content" style="display:none;">
           <div class="detail-topbar-actions">
             <button type="button" class="btn-back-pertemuan" id="backToMeetingsBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-              <span>Kembali ke Daftar Pertemuan</span>
+              <span>Kembali ke Daftar</span>
             </button>
-
-            <div class="class-tabs">
-              <button type="button" class="class-tab-btn active" data-tab="semua">Forum & Materi Kelas</button>
-              <button type="button" class="class-tab-btn" data-tab="materi">Materi Dosen</button>
-              <button type="button" class="class-tab-btn" data-tab="pertanyaan">Pertanyaan & Diskusi</button>
-            </div>
           </div>
 
           <div class="class-grid">
-            <!-- KOLOM KIRI: TUGAS & PERTANYAAN PERTEMUAN -->
+            <!-- KOLOM KIRI: TUGAS / MATERI / DISKUSI / QUIZ ITEM -->
             <div class="feed-stack" id="detailFeedStack"></div>
 
-            <!-- KOLOM KANAN: PANEL PENGUMPULAN TUGAS PERTEMUAN -->
+            <!-- KOLOM KANAN (DESKTOP) / FIXED BAWAH (HP): PANEL PENGUMPULAN TUGAS -->
             <aside class="submission-panel" id="detailSubmissionPanel"></aside>
           </div>
         </section>
@@ -758,44 +886,63 @@
           meetings: [
             {
               id: 'p1',
-              number: 1,
+              category: 'pertemuan',
+              badgeLabel: 'Pertemuan 1',
               title: 'Konsep Dasar Matriks & Operasi Aljabar Linear',
               taskTitle: 'Tugas 1 — Operasi Dasar & Determinan Matriks',
               deadline: '15 Nov 2026, 23:59 WIB',
-              taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda di sebelah kanan.',
+              taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Pertemuan_01_Matriks.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Syarat Perkalian Dua Matriks',
-              questionBody: 'Mengapa ordo kolom matriks pertama harus sama dengan ordo baris matriks kedua dalam operasi perkalian matriks?'
+              ]
             },
             {
               id: 'p2',
-              number: 2,
+              category: 'pertemuan',
+              badgeLabel: 'Pertemuan 2',
               title: 'Aplikasi Matriks & Transformasi Linear',
               taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
               deadline: '30 Nov 2026, 23:59 WIB',
-              taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda di sebelah kanan.',
+              taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
                 { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Penerapan Eigenvalue pada Pengolahan Citra',
-              questionBody: 'Bagaimana konsep matriks transformasi digunakan untuk melakukan rotasi dan penskalaan objek pada grafika komputer?'
+              ]
             },
             {
-              id: 'p3',
-              number: 3,
-              title: 'Sistem Persamaan Linear & Eliminasi Gauss-Jordan',
-              taskTitle: 'Tugas 3 — Penyelesaian SPL dengan Eliminasi Gauss-Jordan',
-              deadline: '07 Des 2026, 23:59 WIB',
-              taskDesc: 'Selesaikan studi kasus optimasi jaringan menggunakan metode Gauss-Jordan dan lampirkan perhitungan spreadsheet Anda.',
+              id: 'late-1',
+              category: 'keterlambatan',
+              badgeLabel: 'Keterlambatan',
+              title: 'Susulan Pengumpulan Tugas 1 & 2 (Perpanjangan Waktu)',
+              taskTitle: 'Slot Keterlambatan — Pengumpulan Susulan Matriks',
+              deadline: '04 Des 2026, 23:59 WIB',
+              taskDesc: 'Slot khusus dibuka oleh dosen bagi mahasiswa yang terlambat mengumpulkan atau melewati batas waktu pada Tugas 1 dan Tugas 2. Silakan unggah berkas susulan Anda di sini.',
               attachments: [
-                { type: 'slides', name: 'Slide_Pertemuan_03_Gauss_Jordan.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' },
-                { type: 'sheets', name: 'Dataset_Latihan_SPL.xlsx', sub: 'Google Sheets · Data Latihan', url: 'https://docs.google.com/spreadsheets/u/0/' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Solusi Unik vs Tak Hingga',
-              questionBody: 'Bagaimana ciri baris terakhir pada matriks eselon tereduksi jika sistem persamaan linear tidak memiliki solusi?'
+                { type: 'docs', name: 'Format_Surat_Keterangan_Susulan.docx', sub: 'Google Docs · Lampiran Opsional', url: 'https://docs.google.com/document/u/0/' }
+              ]
+            },
+            {
+              id: 'diskusi-1',
+              category: 'diskusi',
+              badgeLabel: 'Diskusi',
+              title: 'Penerapan Eigenvalue pada Pengolahan Citra Digital',
+              taskTitle: 'Forum Diskusi Kelas — 100 Poin Keaktifan',
+              deadline: '05 Des 2026, 23:59 WIB',
+              taskDesc: 'Bagaimana konsep matriks transformasi dan eigenvalue digunakan untuk melakukan rotasi serta penskalaan objek pada grafika komputer? Tuliskan analisis singkat Anda di kolom diskusi di bawah.',
+              attachments: [],
+              hasDiscussionForm: true
+            },
+            {
+              id: 'quiz-1',
+              category: 'quiz',
+              badgeLabel: 'Quiz 1',
+              title: 'Evaluasi Tengah Modul: Determinan, Invers & SPL',
+              taskTitle: 'Quiz 1 — Aljabar Linear & Eliminasi Gauss-Jordan',
+              deadline: '07 Des 2026, 21:00 WIB',
+              taskDesc: 'Kerjakan soal evaluasi waktu terbatas (45 menit). Jika sudah selesai mengerjakan melalui tautan lembar soal di bawah, lampirkan bukti/lembar coretan pada panel Tugas Anda.',
+              attachments: [
+                { type: 'sheets', name: 'Lembar_Soal_Quiz_1_Matematika.xlsx', sub: 'Google Sheets · Lembar Evaluasi', url: 'https://docs.google.com/spreadsheets/u/0/' }
+              ]
             }
           ]
         },
@@ -806,43 +953,61 @@
           meetings: [
             {
               id: 'p1',
-              number: 1,
+              category: 'pertemuan',
+              badgeLabel: 'Pertemuan 1',
               title: 'Pengenalan Algoritma, Tipe Data & Struktur Kontrol',
               taskTitle: 'Praktikum 1 — Percabangan & Perulangan Java',
               deadline: '16 Nov 2026, 23:59 WIB',
               taskDesc: 'Buat program Java berbasis konsol untuk menghitung indeks prestasi mahasiswa menggunakan percabangan dan perulangan.',
               attachments: [
                 { type: 'drive', name: 'Modul_01_Dasar_Java.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Pemilihan Struktur Loop',
-              questionBody: 'Kapan sebaiknya menggunakan perulangan while dibandingkan for dalam pemrograman Java?'
+              ]
             },
             {
               id: 'p2',
-              number: 2,
+              category: 'pertemuan',
+              badgeLabel: 'Pertemuan 2',
               title: 'Modularisasi Fungsi & Struktur Data Array',
               taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
               deadline: '30 Nov 2026, 23:59 WIB',
-              taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda di sebelah kanan.',
+              taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
                 { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Efisiensi Pencarian Linear vs Biner',
-              questionBody: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner pada dataset besar, serta berikan contoh penerapannya pada aplikasi kampus!'
+              ]
             },
             {
-              id: 'p3',
-              number: 3,
-              title: 'Pengantar Pemrograman Berorientasi Objek (OOP)',
-              taskTitle: 'Tugas 3 — Implementasi Class, Object & Encapsulation',
-              deadline: '08 Des 2026, 23:59 WIB',
-              taskDesc: 'Rancang class Mahasiswa dan MataKuliah beserta getter/setter-nya, lalu kumpulkan source code serta dokumentasinya.',
+              id: 'late-1',
+              category: 'keterlambatan',
+              badgeLabel: 'Keterlambatan',
+              title: 'Susulan Praktikum 1 & 2 (Habis Waktu Pengumpulan)',
+              taskTitle: 'Slot Keterlambatan — Susulan Kode Program Java',
+              deadline: '04 Des 2026, 23:59 WIB',
+              taskDesc: 'Slot keterlambatan yang dibuka dosen bagi mahasiswa yang terlewat deadline Praktikum 1 atau 2. Unggah file .java / .zip beserta laporan PDF Anda.',
+              attachments: []
+            },
+            {
+              id: 'diskusi-1',
+              category: 'diskusi',
+              badgeLabel: 'Diskusi',
+              title: 'Efisiensi Pencarian Linear vs Biner pada Dataset Besar',
+              taskTitle: 'Diskusi Kelas — Analisis Kompleksitas Waktu',
+              deadline: '06 Des 2026, 23:59 WIB',
+              taskDesc: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner, serta berikan contoh penerapannya pada aplikasi kampus!',
+              attachments: [],
+              hasDiscussionForm: true
+            },
+            {
+              id: 'quiz-1',
+              category: 'quiz',
+              badgeLabel: 'Quiz 1',
+              title: 'Quiz Logika Pemrograman, Array & Method Java',
+              taskTitle: 'Quiz 1 — Pemrograman Dasar Java',
+              deadline: '08 Des 2026, 20:00 WIB',
+              taskDesc: 'Selesaikan studi kasus tracing kode Java pada lampiran berikut, kemudian kumpulkan jawaban Anda pada panel Tugas Anda.',
               attachments: [
-                { type: 'slides', name: 'Presentasi_Pertemuan_03_OOP.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Manfaat Encapsulation',
-              questionBody: 'Mengapa atribut di dalam sebuah class Java sebaiknya diberi access modifier private?'
+                { type: 'docs', name: 'Soal_Quiz_1_Java.docx', sub: 'Google Docs · Lembar Soal', url: 'https://docs.google.com/document/u/0/' }
+              ]
             }
           ]
         },
@@ -853,42 +1018,60 @@
           meetings: [
             {
               id: 'p1',
-              number: 1,
+              category: 'pertemuan',
+              badgeLabel: 'Pertemuan 1',
               title: 'Software Development Life Cycle (SDLC) & Agile',
               taskTitle: 'Tugas 1 — Perbandingan Model Waterfall dan Scrum',
               deadline: '18 Nov 2026, 23:59 WIB',
               taskDesc: 'Analisis studi kasus pengembangan sistem akademik dan tentukan metodologi SDLC yang paling sesuai beserta alasannya.',
               attachments: [
                 { type: 'slides', name: 'Materi_01_SDLC_Agile.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Peran Sprint Retrospective',
-              questionBody: 'Apa tujuan utama dilakukannya Sprint Retrospective pada akhir setiap siklus Scrum?'
+              ]
             },
             {
               id: 'p2',
-              number: 2,
+              category: 'pertemuan',
+              badgeLabel: 'Pertemuan 2',
               title: 'Analisis Kebutuhan & Pemodelan UML (Use Case)',
               taskTitle: 'Praktikum 2 — Penyusunan Dokumen SRS & Use Case',
               deadline: '30 Nov 2026, 23:59 WIB',
               taskDesc: 'Susun spesifikasi kebutuhan perangkat lunak (SRS) lengkap dengan diagram Use Case dan skenario aktor utama.',
               attachments: [
                 { type: 'docs', name: 'Template_Dokumen_SRS.docx', sub: 'Google Docs · Template Resmi', url: 'https://docs.google.com/document/u/0/' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Kebutuhan Fungsional vs Non-Fungsional',
-              questionBody: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!'
+              ]
             },
             {
-              id: 'p3',
-              number: 3,
-              title: 'Perancangan Basis Data & ERD',
-              taskTitle: 'Tugas 3 — Normalisasi Tabel & Entity Relationship Diagram',
-              deadline: '09 Des 2026, 23:59 WIB',
-              taskDesc: 'Buat rancangan ERD hingga bentuk normal ketiga (3NF) untuk studi kasus sistem perpustakaan kampus.',
+              id: 'late-1',
+              category: 'keterlambatan',
+              badgeLabel: 'Keterlambatan',
+              title: 'Susulan Dokumen SRS & Diagram Use Case',
+              taskTitle: 'Slot Keterlambatan — Pengumpulan Susulan SRS',
+              deadline: '05 Des 2026, 23:59 WIB',
+              taskDesc: 'Slot susulan bagi kelompok atau mahasiswa yang melewati batas waktu pengumpulan dokumen SRS.',
+              attachments: []
+            },
+            {
+              id: 'diskusi-1',
+              category: 'diskusi',
+              badgeLabel: 'Diskusi',
+              title: 'Kebutuhan Fungsional vs Non-Fungsional Sistem Akademik',
+              taskTitle: 'Diskusi Kelas — Spesifikasi Kebutuhan Sistem',
+              deadline: '07 Des 2026, 23:59 WIB',
+              taskDesc: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!',
+              attachments: [],
+              hasDiscussionForm: true
+            },
+            {
+              id: 'quiz-1',
+              category: 'quiz',
+              badgeLabel: 'Quiz 1',
+              title: 'Quiz Pemodelan UML & Normalisasi Database',
+              taskTitle: 'Quiz 1 — Rekayasa Perangkat Lunak',
+              deadline: '09 Des 2026, 21:00 WIB',
+              taskDesc: 'Kerjakan soal evaluasi pemodelan sistem pada dokumen terlampir dan unggah hasilnya.',
               attachments: [
-                { type: 'drive', name: 'Panduan_Normalisasi_Database.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
-              ],
-              questionTitle: 'Pertanyaan Diskusi: Pencegahan Redundansi Data',
-              questionBody: 'Masalah apa yang dapat muncul pada operasi INSERT, UPDATE, dan DELETE jika tabel belum dinormalisasi?'
+                { type: 'drive', name: 'Soal_Quiz_1_RPL.pdf', sub: 'Google Drive · Lembar Soal', url: 'https://drive.google.com' }
+              ]
             }
           ]
         }
@@ -935,6 +1118,7 @@
       });
 
       // DOM REFERENCES
+      const listWrapper = document.getElementById('pertemuanListWrapper');
       const listView = document.getElementById('pertemuanListView');
       const detailView = document.getElementById('pertemuanDetailView');
       const detailFeedStack = document.getElementById('detailFeedStack');
@@ -948,7 +1132,7 @@
       const localFileInput = document.getElementById('localFileInput');
 
       let currentMeetingId = initialMeetingId;
-      let activeTabFilter = 'semua';
+      let activeSortFilter = 'semua';
 
       function getSubStorageKey(meetingId) {
         return `lms_sub_${kelasId}_${meetingId}`;
@@ -993,31 +1177,55 @@
         window.history.pushState({ pertemuan: meetingId }, '', url.toString());
       }
 
-      // RENDER VIEW 1: HANYA DAFTAR JUDUL PERTEMUAN 1, 2, 3, DST.
+      function getBadgeStyleClass(category) {
+        if (category === 'keterlambatan') return 'badge-late';
+        if (category === 'diskusi') return 'badge-diskusi';
+        if (category === 'quiz') return 'badge-quiz';
+        return '';
+      }
+
+      // RENDER VIEW 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ
       function renderListPage() {
         currentMeetingId = null;
         document.title = `${activeCourse.name} | LMS POLTEK CWE`;
         breadcrumbContainer.innerHTML = `Kelas / <strong>${activeCourse.name}</strong>`;
         heroClassBadge.textContent = `TRPL 2024 · SEMESTER AKTIF`;
         heroCourseTitle.textContent = activeCourse.name;
-        heroCourseDesc.textContent = `Pilih salah satu pertemuan di bawah untuk membuka rincian tugas, materi dosen, dan pengumpulan tugas.`;
+        heroCourseDesc.textContent = `Pilih kategori sortir atau klik salah satu daftar di bawah untuk masuk ke halaman materi dan pengumpulan tugas.`;
         heroLecturerName.textContent = activeCourse.lecturer;
         heroStudentCount.textContent = activeCourse.students;
 
         detailView.style.display = 'none';
-        listView.style.display = 'flex';
+        listWrapper.style.display = 'block';
 
-        listView.innerHTML = activeCourse.meetings.map((m) => {
+        const filteredItems = activeCourse.meetings.filter((m) => {
+          return activeSortFilter === 'semua' || m.category === activeSortFilter;
+        });
+
+        if (filteredItems.length === 0) {
+          listView.innerHTML = `
+            <div style="background:#ffffff;border:1px solid #dbe4f0;border-radius:16px;padding:28px;text-align:center;color:#64748b;font-size:13.5px;">
+              Belum ada item pada kategori <strong>${activeSortFilter}</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        listView.innerHTML = filteredItems.map((m) => {
           const subState = getSubmissionState(m.id);
+          const isLate = m.category === 'keterlambatan';
+          let statusLabel = subState.submitted ? 'Sudah Diserahkan' : (isLate ? 'Slot Susulan Aktif' : 'Ditugaskan');
+          let statusClass = subState.submitted ? 'done' : (isLate ? 'late-tag' : '');
+
           return `
-            <button type="button" class="pertemuan-card-link" data-open-mid="${m.id}">
+            <button type="button" class="pertemuan-card-link ${isLate ? 'is-late-slot' : ''}" data-open-mid="${m.id}">
               <div class="pertemuan-title-group">
-                <span class="pertemuan-badge">Pertemuan ${m.number}</span>
+                <span class="pertemuan-badge ${getBadgeStyleClass(m.category)}">${m.badgeLabel}</span>
                 <h2 class="pertemuan-judul">${m.title}</h2>
               </div>
               <div class="pertemuan-right-meta">
-                <span class="pertemuan-status-mini ${subState.submitted ? 'done' : ''}">
-                  ${subState.submitted ? 'Sudah Diserahkan' : 'Ditugaskan'}
+                <span class="pertemuan-status-mini ${statusClass}">
+                  ${statusLabel}
                 </span>
                 <span class="pertemuan-arrow-icon">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1028,7 +1236,7 @@
         }).join('');
       }
 
-      // RENDER VIEW 2: HALAMAN KHUSUS PERTEMUAN YANG DIKLIK
+      // RENDER VIEW 2: HALAMAN KHUSUS ITEM YANG DIKLIK
       function renderDetailPage(meetingId) {
         const m = activeCourse.meetings.find((item) => item.id === meetingId);
         if (!m) {
@@ -1037,21 +1245,24 @@
         }
 
         currentMeetingId = m.id;
-        document.title = `Pertemuan ${m.number} - ${activeCourse.name} | LMS POLTEK CWE`;
-        breadcrumbContainer.innerHTML = `Kelas / <a href="f-kelas.html?kelasId=${kelasId}" id="breadcrumbBackLink">${activeCourse.name}</a> / <strong>Pertemuan ${m.number}</strong>`;
-        heroClassBadge.textContent = `${activeCourse.name.toUpperCase()} · PERTEMUAN ${m.number}`;
+        const isLate = m.category === 'keterlambatan';
+        document.title = `${m.badgeLabel} - ${activeCourse.name} | LMS POLTEK CWE`;
+        breadcrumbContainer.innerHTML = `Kelas / <a href="f-kelas.html?kelasId=${kelasId}" id="breadcrumbBackLink">${activeCourse.name}</a> / <strong>${m.badgeLabel}</strong>`;
+        heroClassBadge.textContent = `${activeCourse.name.toUpperCase()} · ${m.badgeLabel.toUpperCase()}`;
         heroCourseTitle.textContent = m.title;
-        heroCourseDesc.textContent = `Materi pembelajaran, diskusi kelas, dan pengumpulan tugas untuk Pertemuan ${m.number}.`;
+        heroCourseDesc.textContent = isLate
+          ? `Slot keterlambatan dibuka dosen untuk pengumpulan susulan setelah batas waktu utama berakhir.`
+          : `Rincian instruksi, lampiran dosen, dan pengumpulan untuk ${m.badgeLabel}.`;
         heroLecturerName.textContent = activeCourse.lecturer;
         heroStudentCount.textContent = activeCourse.students;
 
-        listView.style.display = 'none';
+        listWrapper.style.display = 'none';
         detailView.style.display = 'block';
 
         const subState = getSubmissionState(m.id);
         const answers = getAnswers(m.id);
 
-        const attachmentsHtml = m.attachments.map((att) => `
+        const attachmentsHtml = (m.attachments || []).map((att) => `
           <a href="${att.url}" target="_blank" rel="noopener" class="lec-file-chip">
             <img class="google-app-logo" src="${googleIcons[att.type]}" alt="${att.type}">
             <div class="lec-file-info">
@@ -1068,43 +1279,27 @@
           </div>
         `).join('');
 
-        const showMateri = activeTabFilter === 'semua' || activeTabFilter === 'materi';
-        const showPertanyaan = activeTabFilter === 'semua' || activeTabFilter === 'pertanyaan';
-
         detailFeedStack.innerHTML = `
-          ${showMateri ? `
-            <article class="feed-card">
-              <div class="feed-header">
-                <div class="feed-title-wrap">
-                  <h3>${m.taskTitle}</h3>
-                  <small>Diposting oleh ${activeCourse.lecturer} · Tenggat: ${m.deadline}</small>
-                </div>
-                <span class="feed-type-pill">Penugasan</span>
+          <article class="feed-card ${isLate ? 'late-card' : ''}">
+            <div class="feed-header">
+              <div class="feed-title-wrap">
+                <h3>${m.taskTitle}</h3>
+                <small>Diposting oleh ${activeCourse.lecturer} · Tenggat: ${m.deadline}</small>
               </div>
-              <div class="feed-body">${m.taskDesc}</div>
-              <div class="lecturer-attachments">${attachmentsHtml}</div>
-            </article>
-          ` : ''}
-
-          ${showPertanyaan ? `
-            <article class="feed-card question-card">
-              <div class="feed-header">
-                <div class="feed-title-wrap">
-                  <h3>${m.questionTitle}</h3>
-                  <small>Pertanyaan Kelas · 100 Poin Keaktifan</small>
-                </div>
-                <span class="feed-type-pill">Pertanyaan</span>
-              </div>
-              <div class="feed-body">${m.questionBody}</div>
-              <div class="question-box">
+              <span class="feed-type-pill ${isLate ? 'late' : ''}">${m.badgeLabel}</span>
+            </div>
+            <div class="feed-body">${m.taskDesc}</div>
+            ${attachmentsHtml ? `<div class="lecturer-attachments">${attachmentsHtml}</div>` : ''}
+            ${m.hasDiscussionForm ? `
+              <div class="question-box" style="margin-top:14px;">
                 <div class="answer-list">${answersHtml}</div>
                 <form class="question-input-row" id="activeQuestionForm">
-                  <input type="text" class="question-input" placeholder="Tulis jawaban Anda untuk pertanyaan dosen..." required>
+                  <input type="text" class="question-input" placeholder="Tulis tanggapan atau jawaban diskusi Anda..." required>
                   <button type="submit" class="btn-primary-sm">Kirim Jawaban</button>
                 </form>
               </div>
-            </article>
-          ` : ''}
+            ` : ''}
+          </article>
         `;
 
         const studentItemsHtml = subState.items.length === 0
@@ -1126,7 +1321,7 @@
           <div class="sub-panel-header">
             <h2>Tugas Anda</h2>
             <span class="sub-status-pill ${subState.submitted ? 'submitted' : ''}">
-              ${subState.submitted ? 'Diserahkan' : 'Ditugaskan'}
+              ${subState.submitted ? 'Diserahkan' : (isLate ? 'Susulan' : 'Ditugaskan')}
             </span>
           </div>
           <p class="sub-task-caption">${m.taskTitle}</p>
@@ -1234,7 +1429,7 @@
               const state = getSubmissionState(m.id);
               state.items.push({
                 type: 'docs',
-                name: `${savedName} - Laporan Pertemuan ${m.number}`,
+                name: `${savedName} - Laporan ${m.badgeLabel}`,
                 subtitle: 'Google Dokumen',
                 url: 'https://docs.google.com/document/create'
               });
@@ -1244,7 +1439,7 @@
               const state = getSubmissionState(m.id);
               state.items.push({
                 type: 'sheets',
-                name: `${savedName} - Spreadsheet Pertemuan ${m.number}`,
+                name: `${savedName} - Spreadsheet ${m.badgeLabel}`,
                 subtitle: 'Google Spreadsheet',
                 url: 'https://docs.google.com/spreadsheets/create'
               });
@@ -1254,7 +1449,7 @@
               const state = getSubmissionState(m.id);
               state.items.push({
                 type: 'slides',
-                name: `${savedName} - Presentasi Pertemuan ${m.number}`,
+                name: `${savedName} - Presentasi ${m.badgeLabel}`,
                 subtitle: 'Google Slide',
                 url: 'https://docs.google.com/presentation/create'
               });
@@ -1271,28 +1466,34 @@
         });
       }
 
-      // KLIK SALAH SATU PERTEMUAN -> MASUK KE HALAMAN PERTEMUAN TERSEBUT
+      // EVENT MENU SORTIR (SEMUA, PERTEMUAN, KETERLAMBATAN, DISKUSI, QUIZ)
+      document.querySelectorAll('.sort-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.sort-pill-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeSortFilter = btn.dataset.filter;
+          renderListPage();
+        });
+      });
+
+      // KLIK SALAH SATU ITEM -> MASUK KE HALAMAN ITEM TERSEBUT
       listView.addEventListener('click', (e) => {
         const cardBtn = e.target.closest('[data-open-mid]');
         if (!cardBtn) return;
         const mid = cardBtn.dataset.openMid;
-        activeTabFilter = 'semua';
-        document.querySelectorAll('.class-tab-btn').forEach((b) => {
-          b.classList.toggle('active', b.dataset.tab === 'semua');
-        });
         updateUrlParam(mid);
         renderDetailPage(mid);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      // TOMBOL KEMBALI KE DAFTAR PERTEMUAN
+      // TOMBOL KEMBALI KE DAFTAR
       document.getElementById('backToMeetingsBtn').addEventListener('click', () => {
         updateUrlParam(null);
         renderListPage();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      // MENDUKUNG TOMBOL BACK/FORWARD BROWSER
+      // TOMBOL BACK/FORWARD BROWSER
       window.addEventListener('popstate', () => {
         const p = new URLSearchParams(window.location.search).get('pertemuan');
         if (p) {
@@ -1305,17 +1506,6 @@
       document.addEventListener('click', () => {
         const menu = document.getElementById('addCreateMenu');
         if (menu) menu.classList.remove('open');
-      });
-
-      // TAB FILTER DI DALAM HALAMAN PERTEMUAN
-      const tabBtns = document.querySelectorAll('.class-tab-btn');
-      tabBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          tabBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          activeTabFilter = btn.dataset.tab;
-          if (currentMeetingId) renderDetailPage(currentMeetingId);
-        });
       });
 
       // MODAL LINK & GOOGLE DRIVE
