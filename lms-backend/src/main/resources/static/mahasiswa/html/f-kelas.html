@@ -200,9 +200,8 @@
     }
     .btn-back-pertemuan:hover { background: var(--blue-soft); border-color: var(--blue-primary); color: var(--blue-primary); }
 
-    /* MAIN 2-COLUMN GRID (LAPTOP/DESKTOP) */
     .class-grid { display: grid; grid-template-columns: 1fr 375px; gap: 22px; align-items: start; }
-    .class-grid.single-col-quiz { grid-template-columns: 1fr; max-width: 920px; }
+    .class-grid.single-col-quiz { grid-template-columns: 1fr; max-width: 860px; }
 
     /* STREAM FEED */
     .feed-stack { display: flex; flex-direction: column; gap: 18px; }
@@ -224,7 +223,7 @@
     .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 16px; }
 
     /* =====================================================================
-       QUIZ INTERAKTIF: PILIHAN GANDA, ACAK PER AKUN, COUNTDOWN, ANTI-SCREENSHOT
+       QUIZ 1 PER 1 + TOMBOL SKIP + ACAK PER AKUN + ANTI-SCREENSHOT HP/DESKTOP
        ===================================================================== */
     .quiz-shield-container {
       position: relative;
@@ -232,18 +231,20 @@
       -webkit-user-select: none;
       -moz-user-select: none;
       -ms-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     .quiz-sticky-bar {
       position: sticky;
-      top: 14px;
+      top: 12px;
       z-index: 35;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 14px 20px;
-      margin-bottom: 18px;
+      gap: 12px;
+      padding: 13px 18px;
+      margin-bottom: 16px;
       border-radius: 14px;
       background: linear-gradient(135deg, #0b1f3a 0%, #1e1b4b 100%);
       color: #ffffff;
@@ -258,10 +259,10 @@
     }
 
     .quiz-timer-badge {
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 18px;
       font-weight: 800;
@@ -281,90 +282,129 @@
       50% { transform: scale(1.04); }
     }
 
-    .quiz-security-note {
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.82);
+    .quiz-progress-pills {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
+    .q-step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .q-step-dot.current {
+      background: #ffffff;
+      color: #0b1f3a;
+      border-color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .q-step-dot.answered {
+      background: #16a34a;
+      border-color: #4ade80;
+      color: #ffffff;
+    }
+
+    .q-step-dot.skipped {
+      background: #d97706;
+      border-color: #fcd34d;
+      color: #ffffff;
+    }
+
+    /* WATERMARK DINAMIS ANTI-SCREENSHOT HP */
     .quiz-watermark-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 5;
+      z-index: 6;
       overflow: hidden;
       display: flex;
       flex-wrap: wrap;
       align-content: space-around;
       justify-content: space-around;
-      opacity: 0.06;
+      opacity: 0.085;
     }
 
     .quiz-watermark-text {
-      transform: rotate(-22deg);
+      transform: rotate(-20deg);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #0b1f3a;
-      padding: 28px 18px;
+      padding: 24px 14px;
       white-space: nowrap;
     }
 
-    .quiz-questions-stack {
+    .quiz-q-card {
       position: relative;
       z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .quiz-q-card {
       background: #ffffff;
       border: 1px solid #dbe4f0;
       border-radius: 16px;
-      padding: 20px 22px;
-      box-shadow: 0 8px 22px -6px rgba(11, 31, 58, 0.06);
+      padding: 22px 24px;
+      box-shadow: 0 10px 26px -6px rgba(11, 31, 58, 0.08);
+      animation: pageSwapIn 0.2s ease-out;
     }
 
     .quiz-q-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .quiz-q-num {
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: 8px;
       background: #f5f3ff;
       color: #6d28d9;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
     }
 
+    .quiz-skipped-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
     .quiz-q-text {
-      font-size: 14.5px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--navy);
-      margin-bottom: 14px;
-      line-height: 1.5;
+      margin-bottom: 16px;
+      line-height: 1.55;
     }
 
     .quiz-options-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
 
     .quiz-option-label {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 11px 14px;
-      border-radius: 11px;
+      padding: 12px 15px;
+      border-radius: 12px;
       border: 1.5px solid #e2e8f0;
       background: #f8fafc;
       cursor: pointer;
@@ -378,8 +418,8 @@
 
     .quiz-option-label input[type="radio"] {
       accent-color: #6d28d9;
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
     }
 
@@ -401,23 +441,79 @@
     }
 
     .quiz-opt-letter {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       display: grid;
       place-items: center;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--navy);
       flex-shrink: 0;
     }
 
     .quiz-opt-text {
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--text-dark);
+    }
+
+    .quiz-nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .btn-skip-soal {
+      padding: 11px 18px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-skip-soal:hover:not(:disabled) {
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .btn-skip-soal:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-next-soal {
+      padding: 12px 22px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-next-soal:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
     }
 
     .quiz-score-banner {
@@ -440,13 +536,12 @@
       color: #6d28d9;
     }
 
-    /* OVERLAY BLUR SAAT SCREENSHOT / PINDAH JENDELA */
+    /* OVERLAY BLUR SAAT SCREENSHOT / SENTUH 3 JARI / PINDAH APLIKASI DI HP */
     .screenshot-privacy-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(11, 31, 58, 0.96);
-      backdrop-filter: blur(18px);
-      z-index: 9999;
+      background: #050b16;
+      z-index: 99999;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -462,15 +557,15 @@
 
     .screenshot-privacy-overlay h2 {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       margin-bottom: 8px;
     }
 
     .screenshot-privacy-overlay p {
-      font-size: 14px;
+      font-size: 13.5px;
       color: #cbd5e1;
-      max-width: 440px;
+      max-width: 420px;
       margin-bottom: 18px;
     }
 
@@ -609,6 +704,7 @@
     html[data-theme="dark"] .answer-item,
     html[data-theme="dark"] .drive-item-btn,
     html[data-theme="dark"] .btn-add-create,
+    html[data-theme="dark"] .btn-skip-soal,
     html[data-theme="dark"] .pertemuan-arrow-icon {
       background-color: #1e293b !important;
       border-color: #334155 !important;
@@ -646,17 +742,19 @@
       .class-hero-meta { text-align: left; }
       .pertemuan-card-link { padding: 16px; }
       .pertemuan-status-mini { display: none; }
+      .quiz-nav-actions { flex-direction: column-reverse; align-items: stretch; }
+      .btn-skip-soal, .btn-next-soal { width: 100%; text-align: center; }
     }
   </style>
   <script src="../../shared/js/page-transition.js"></script>
 </head>
 
 <body class="is-loading">
-  <!-- LAYAR PROTEKSI ANTI-SCREENSHOT -->
+  <!-- LAYAR PROTEKSI ANTI-SCREENSHOT HP & DESKTOP -->
   <div class="screenshot-privacy-overlay" id="privacyShieldOverlay">
     <h2>Tampilan Soal Disembunyikan</h2>
-    <p>Sistem mendeteksi percobaan tangkapan layar (Print Screen) atau perpindahan jendela saat Quiz berlangsung. Dilarang menyalin atau mengambil gambar soal.</p>
-    <button type="button" class="btn-primary-sm" id="resumeQuizBtn">Lanjutkan Mengerjakan Quiz</button>
+    <p>Sistem mendeteksi percobaan tangkapan layar (Screenshot), gestur 3 jari, atau perpindahan aplikasi saat Quiz berlangsung. Dilarang mengambil gambar soal.</p>
+    <button type="button" class="btn-primary-sm" id="resumeQuizBtn">Kembali Mengerjakan Soal</button>
   </div>
 
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -968,7 +1066,7 @@
               deadline: '10 Des 2026, 21:00 WIB',
               deadlineISO: '2026-12-10T21:00:00+07:00',
               durationMinutes: 15,
-              taskDesc: 'Kerjakan soal pilihan ganda berikut sebelum waktu hitung mundur habis. Urutan soal dan pilihan jawaban diacak otomatis untuk setiap akun mahasiswa, serta layar dilindungi dari tangkapan layar.',
+              taskDesc: 'Soal ditampilkan 1 per 1 dengan urutan acak unik per akun dan perangkat. Anda dapat menekan tombol Skip jika ingin melewati soal terlebih dahulu.',
               questions: [
                 {
                   qid: 'mtk_q1',
@@ -1092,7 +1190,7 @@
               deadline: '10 Des 2026, 20:00 WIB',
               deadlineISO: '2026-12-10T20:00:00+07:00',
               durationMinutes: 15,
-              taskDesc: 'Pilih jawaban paling tepat untuk setiap soal di bawah ini sebelum waktu hitung mundur berakhir.',
+              taskDesc: 'Kerjakan soal pilihan ganda satu per satu sebelum waktu hitung mundur habis. Gunakan tombol Skip jika ingin melewati soal.',
               questions: [
                 {
                   qid: 'pd_q1',
@@ -1215,7 +1313,7 @@
               deadline: '11 Des 2026, 21:00 WIB',
               deadlineISO: '2026-12-11T21:00:00+07:00',
               durationMinutes: 15,
-              taskDesc: 'Jawab seluruh pertanyaan pilihan ganda berikut sebelum waktu habis.',
+              taskDesc: 'Jawab pertanyaan pilihan ganda satu per satu sebelum waktu habis.',
               questions: [
                 {
                   qid: 'rpl_q1',
@@ -1265,7 +1363,7 @@
         if (el.dataset.kelasNav === kelasId) el.classList.add('active');
       });
 
-      // SIDEBAR & USER IDENTITY (UNTUK SEED PENGACAKAN UNIK PER AKUN)
+      // SIDEBAR & IDENTITAS UNIK PER AKUN + DEVICE FINGERPRINT
       const sidebar = document.getElementById('sidebar');
       const sidebarOverlay = document.getElementById('sidebarOverlay');
       const menuToggleBtn = document.getElementById('menuToggleBtn');
@@ -1275,7 +1373,15 @@
       let userObj = null;
       if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
       const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
-      const savedAccountSeed = (userObj && (userObj.email || userObj.nim || userObj.id)) || savedName;
+
+      let deviceNonce = localStorage.getItem('lms_device_quiz_nonce');
+      if (!deviceNonce) {
+        deviceNonce = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem('lms_device_quiz_nonce', deviceNonce);
+      }
+
+      const rawAccountId = (userObj && (userObj.email || userObj.nim || userObj.id)) || savedName;
+      const uniqueStudentSeed = `${rawAccountId}::${deviceNonce}::${navigator.userAgent.slice(0, 32)}`;
 
       menuToggleBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); });
       sidebarOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
@@ -1322,7 +1428,7 @@
       };
 
       // =====================================================================
-      // ALGORITMA PENGACAKAN DETERMINISTIK BERDASARKAN AKUN MAHASISWA
+      // ALGORITMA PENGACAKAN DETERMINISTIK UNIK SETIAP AKUN / ORANG
       // =====================================================================
       function hashStringSeed(str) {
         let h = 2166136261 >>> 0;
@@ -1342,9 +1448,9 @@
         };
       }
 
-      function shuffleWithAccountSeed(array, salt) {
+      function shuffleUniquePerStudent(array, salt) {
         const copy = [...array];
-        const rand = mulberry32(hashStringSeed(`${savedAccountSeed}::${salt}`));
+        const rand = mulberry32(hashStringSeed(`${uniqueStudentSeed}::${salt}`));
         for (let i = copy.length - 1; i > 0; i--) {
           const j = Math.floor(rand() * (i + 1));
           [copy[i], copy[j]] = [copy[j], copy[i]];
@@ -1353,7 +1459,7 @@
       }
 
       // =====================================================================
-      // PROTEKSI ANTI-SCREENSHOT SAAT QUIZ AKTIF
+      // PROTEKSI ANTI-SCREENSHOT HP (TOUCH 3 JARI / BLUR / VISIBILITY) & DESKTOP
       // =====================================================================
       function triggerPrivacyShield() {
         if (!isQuizProtectionActive) return;
@@ -1369,6 +1475,24 @@
         privacyShieldOverlay.classList.remove('active');
       });
 
+      // Deteksi gestur 3 jari screenshot di HP (Xiaomi/Oppo/Vivo/Realme/Samsung)
+      document.addEventListener('touchstart', (e) => {
+        if (!isQuizProtectionActive) return;
+        if (e.touches && e.touches.length >= 3) {
+          e.preventDefault();
+          triggerPrivacyShield();
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!isQuizProtectionActive) return;
+        if (e.touches && e.touches.length >= 3) {
+          e.preventDefault();
+          triggerPrivacyShield();
+        }
+      }, { passive: false });
+
+      // Deteksi tombol PrintScreen & shortcut screenshot laptop/HP
       document.addEventListener('keyup', (e) => {
         if (!isQuizProtectionActive) return;
         if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
@@ -1378,7 +1502,7 @@
 
       document.addEventListener('keydown', (e) => {
         if (!isQuizProtectionActive) return;
-        const key = e.key.toLowerCase();
+        const key = (e.key || '').toLowerCase();
         if (
           e.key === 'PrintScreen' ||
           (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key)) ||
@@ -1392,21 +1516,19 @@
       });
 
       document.addEventListener('contextmenu', (e) => {
-        if (isQuizProtectionActive) {
-          e.preventDefault();
-        }
+        if (isQuizProtectionActive) e.preventDefault();
       });
 
       window.addEventListener('blur', () => {
-        if (isQuizProtectionActive) {
-          triggerPrivacyShield();
-        }
+        if (isQuizProtectionActive) triggerPrivacyShield();
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (isQuizProtectionActive) triggerPrivacyShield();
       });
 
       document.addEventListener('visibilitychange', () => {
-        if (isQuizProtectionActive && document.hidden) {
-          triggerPrivacyShield();
-        }
+        if (isQuizProtectionActive && document.hidden) triggerPrivacyShield();
       });
 
       function enableQuizSecurity(enable) {
@@ -1450,10 +1572,10 @@
       }
 
       function getQuizStorageKey(meetingId) {
-        return `lms_quiz_${kelasId}_${meetingId}_${hashStringSeed(savedAccountSeed)}`;
+        return `lms_quiz_v2_${kelasId}_${meetingId}_${hashStringSeed(uniqueStudentSeed)}`;
       }
       function getQuizState(meetingId) {
-        return JSON.parse(localStorage.getItem(getQuizStorageKey(meetingId)) || '{"started":false,"submitted":false,"answers":{},"endTime":null,"score":0}');
+        return JSON.parse(localStorage.getItem(getQuizStorageKey(meetingId)) || '{"started":false,"submitted":false,"currentIndex":0,"answers":{},"skipped":[],"endTime":null,"score":0}');
       }
       function saveQuizState(meetingId, state) {
         localStorage.setItem(getQuizStorageKey(meetingId), JSON.stringify(state));
@@ -1596,7 +1718,7 @@
       }
 
       // =====================================================================
-      // VIEW 2A: RENDER KHUSUS HALAMAN QUIZ PILIHAN GANDA
+      // VIEW 2A: RENDER QUIZ 1 PER 1 + TOMBOL SKIP + ACAK UNIK PER AKUN
       // =====================================================================
       function renderQuizDetail(m, expired) {
         detailClassGrid.classList.add('single-col-quiz');
@@ -1607,11 +1729,24 @@
         const durationSec = (m.durationMinutes || 15) * 60;
         const letters = ['A', 'B', 'C', 'D'];
 
-        // Acak urutan soal & urutan opsi jawaban unik per akun mahasiswa
-        const randomizedQuestions = shuffleWithAccountSeed(m.questions || [], `${m.id}_questions`).map((q) => ({
+        // Acak urutan nomor soal & urutan pilihan jawaban unik untuk setiap akun/orang
+        const randomizedQuestions = shuffleUniquePerStudent(m.questions || [], `${m.id}_order`).map((q) => ({
           ...q,
-          shuffledOptions: shuffleWithAccountSeed(q.options, `${m.id}_${q.qid}`)
+          shuffledOptions: shuffleUniquePerStudent(q.options, `${m.id}_opt_${q.qid}`)
         }));
+
+        const totalQ = randomizedQuestions.length;
+
+        function findNextUnansweredIndex(fromIdx, stateObj) {
+          for (let step = 1; step <= totalQ; step++) {
+            const candidateIdx = (fromIdx + step) % totalQ;
+            const qItem = randomizedQuestions[candidateIdx];
+            if (!stateObj.answers[qItem.qid]) {
+              return candidateIdx;
+            }
+          }
+          return -1;
+        }
 
         function submitQuizNow() {
           stopQuizTimer();
@@ -1623,9 +1758,7 @@
           randomizedQuestions.forEach((q) => {
             if (latest.answers[q.qid] === q.correctKey) correctCount++;
           });
-          const finalScore = randomizedQuestions.length > 0
-            ? Math.round((correctCount / randomizedQuestions.length) * 100)
-            : 0;
+          const finalScore = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
 
           latest.submitted = true;
           latest.score = finalScore;
@@ -1633,7 +1766,7 @@
           renderDetailPage(m.id);
         }
 
-        // JIKA QUIZ BELUM DIMULAI & BELUM EXPIRED
+        // 1. HALAMAN AWAL SEBELUM MULAI QUIZ
         if (!qState.started && !qState.submitted) {
           enableQuizSecurity(false);
           detailFeedStack.innerHTML = `
@@ -1648,12 +1781,12 @@
               <div class="feed-body">${m.taskDesc}</div>
 
               <div style="padding:16px 18px;border-radius:12px;background:#f5f3ff;border:1px solid #ddd6fe;margin-bottom:18px;font-size:13px;color:#4c1d95;">
-                <strong>Aturan Pengerjaan Quiz:</strong>
+                <strong>Ketentuan Pengerjaan Quiz:</strong>
                 <ul style="margin:6px 0 0 18px;line-height:1.7;">
-                  <li>Jumlah soal: <strong>${randomizedQuestions.length} Soal Pilihan Ganda</strong></li>
-                  <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong> (hitung mundur otomatis)</li>
-                  <li>Urutan soal dan pilihan jawaban diacak berbeda untuk setiap akun mahasiswa.</li>
-                  <li>Tangkapan layar (Print Screen) dan perpindahan tab/jendela diblokir selama ujian berlangsung.</li>
+                  <li>Jumlah soal: <strong>${totalQ} Soal Pilihan Ganda</strong> (ditampilkan <strong>1 soal per layar</strong>).</li>
+                  <li>Wajib menjawab soal aktif untuk lanjut ke soal berikutnya, atau gunakan tombol <strong>Skip Soal</strong> jika ingin melewati soal sulit.</li>
+                  <li>Urutan nomor soal dan opsi jawaban diacak berbeda untuk setiap akun mahasiswa.</li>
+                  <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong> dengan proteksi anti-screenshot & watermark identitas.</li>
                 </ul>
               </div>
 
@@ -1669,6 +1802,9 @@
             startBtn.addEventListener('click', () => {
               const st = getQuizState(m.id);
               st.started = true;
+              st.currentIndex = 0;
+              st.answers = {};
+              st.skipped = [];
               st.endTime = Date.now() + durationSec * 1000;
               saveQuizState(m.id, st);
               renderDetailPage(m.id);
@@ -1677,135 +1813,203 @@
           return;
         }
 
-        // JIKA QUIZ SEDANG BERLANGSUNG ATAU SUDAH DIKUMPULKAN
-        enableQuizSecurity(!qState.submitted);
-
-        const watermarks = Array.from({ length: 12 })
-          .map(() => `<span class="quiz-watermark-text">${savedName} · LMS POLTEK CWE</span>`)
-          .join('');
-
-        const scoreBannerHtml = qState.submitted ? `
-          <div class="quiz-score-banner">
-            <div>
-              <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#6d28d9;">Hasil Evaluasi Quiz</span>
-              <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:#0b1f3a;margin-top:2px;">Jawaban Anda Telah Terekam</h3>
-              <p style="font-size:12.5px;color:#475569;">Terima kasih, ${savedName}. Berikut ringkasan hasil pengerjaan Anda.</p>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:11.5px;font-weight:600;color:#64748b;">Nilai Akhir</div>
-              <div class="quiz-score-num">${qState.score} / 100</div>
-            </div>
-          </div>
-        ` : '';
-
-        const questionsHtml = randomizedQuestions.map((q, idx) => {
-          const userPick = qState.answers[q.qid] || '';
-          const optionsHtml = q.shuffledOptions.map((opt, oIdx) => {
-            const isSelected = userPick === opt.key;
-            let stateClass = isSelected ? 'selected' : '';
-            if (qState.submitted) {
+        // 2. HALAMAN HASIL SETELAH QUIZ SELESAI DIKUMPULKAN
+        if (qState.submitted) {
+          enableQuizSecurity(false);
+          const reviewHtml = randomizedQuestions.map((q, idx) => {
+            const userPick = qState.answers[q.qid] || '';
+            const optionsHtml = q.shuffledOptions.map((opt, oIdx) => {
+              const isSelected = userPick === opt.key;
+              let stateClass = '';
               if (opt.key === q.correctKey) stateClass = 'correct-ans';
               else if (isSelected && opt.key !== q.correctKey) stateClass = 'wrong-ans';
-            }
+
+              return `
+                <div class="quiz-option-label ${stateClass}" style="cursor:default;">
+                  <span class="quiz-opt-letter">${letters[oIdx]}</span>
+                  <span class="quiz-opt-text">${opt.text}</span>
+                </div>
+              `;
+            }).join('');
 
             return `
-              <label class="quiz-option-label ${stateClass}">
-                <input type="radio" name="q_${q.qid}" value="${opt.key}" ${isSelected ? 'checked' : ''} ${qState.submitted ? 'disabled' : ''}>
-                <span class="quiz-opt-letter">${letters[oIdx]}</span>
-                <span class="quiz-opt-text">${opt.text}</span>
-              </label>
+              <div class="quiz-q-card" style="margin-bottom:14px;">
+                <div class="quiz-q-header">
+                  <span class="quiz-q-num">Soal ${idx + 1} dari ${totalQ}</span>
+                  <span style="font-size:12px;font-weight:700;color:${userPick === q.correctKey ? '#15803d' : '#b91c1c'};">
+                    ${userPick === q.correctKey ? 'Jawaban Benar' : (userPick ? 'Jawaban Kurang Tepat' : 'Tidak Dijawab')}
+                  </span>
+                </div>
+                <div class="quiz-q-text">${q.question}</div>
+                <div class="quiz-options-list">${optionsHtml}</div>
+              </div>
             `;
           }).join('');
 
-          return `
-            <div class="quiz-q-card">
-              <div class="quiz-q-header">
-                <span class="quiz-q-num">Soal ${idx + 1} dari ${randomizedQuestions.length}</span>
+          detailFeedStack.innerHTML = `
+            <div class="quiz-score-banner">
+              <div>
+                <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#6d28d9;">Hasil Evaluasi Quiz</span>
+                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:#0b1f3a;margin-top:2px;">Seluruh Jawaban Telah Dikumpulkan</h3>
+                <p style="font-size:12.5px;color:#475569;">Peserta: <strong>${savedName}</strong> (${rawAccountId})</p>
               </div>
-              <div class="quiz-q-text">${q.question}</div>
-              <div class="quiz-options-list">${optionsHtml}</div>
+              <div style="text-align:right;">
+                <div style="font-size:11.5px;font-weight:600;color:#64748b;">Nilai Akhir</div>
+                <div class="quiz-score-num">${qState.score} / 100</div>
+              </div>
             </div>
+            ${reviewHtml}
+          `;
+          return;
+        }
+
+        // 3. MODE PENGERJAAN AKTIF: TAMPILKAN 1 SOAL PER LAYAR
+        enableQuizSecurity(true);
+
+        let curIdx = typeof qState.currentIndex === 'number' ? qState.currentIndex : 0;
+        if (curIdx < 0 || curIdx >= totalQ) curIdx = 0;
+
+        const currentQuestion = randomizedQuestions[curIdx];
+        const currentPick = qState.answers[currentQuestion.qid] || '';
+        const answeredCount = Object.keys(qState.answers).length;
+        const remainingUnansweredCount = totalQ - answeredCount;
+        const isLastRemainingQuestion = remainingUnansweredCount === 0 || (remainingUnansweredCount === 1 && !currentPick);
+        const canSkip = remainingUnansweredCount > 1;
+        const isPreviouslySkipped = (qState.skipped || []).includes(currentQuestion.qid);
+
+        const stepDotsHtml = randomizedQuestions.map((q, idx) => {
+          let cls = '';
+          if (idx === curIdx) cls = 'current';
+          else if (qState.answers[q.qid]) cls = 'answered';
+          else if ((qState.skipped || []).includes(q.qid)) cls = 'skipped';
+          return `<span class="q-step-dot ${cls}">${idx + 1}</span>`;
+        }).join('');
+
+        const watermarks = Array.from({ length: 14 })
+          .map(() => `<span class="quiz-watermark-text">${savedName} · ${rawAccountId}</span>`)
+          .join('');
+
+        const optionsHtml = currentQuestion.shuffledOptions.map((opt, oIdx) => {
+          const isSelected = currentPick === opt.key;
+          return `
+            <label class="quiz-option-label ${isSelected ? 'selected' : ''}">
+              <input type="radio" name="active_quiz_opt" value="${opt.key}" ${isSelected ? 'checked' : ''}>
+              <span class="quiz-opt-letter">${letters[oIdx]}</span>
+              <span class="quiz-opt-text">${opt.text}</span>
+            </label>
           `;
         }).join('');
 
         detailFeedStack.innerHTML = `
-          ${scoreBannerHtml}
           <div class="quiz-shield-container" id="quizShieldArea">
-            ${!qState.submitted ? `
-              <div class="quiz-sticky-bar">
-                <div class="quiz-timer-box">
-                  <span style="font-size:12.5px;font-weight:600;color:rgba(255,255,255,0.85);">Sisa Waktu:</span>
-                  <span class="quiz-timer-badge" id="quizCountdownDisplay">--:--</span>
-                </div>
-                <div class="quiz-security-note">
-                  <span>Mode Pengawasan Aktif · Urutan Soal Unik (${savedName})</span>
-                </div>
+            <div class="quiz-sticky-bar">
+              <div class="quiz-timer-box">
+                <span style="font-size:12.5px;font-weight:600;color:rgba(255,255,255,0.85);">Sisa Waktu:</span>
+                <span class="quiz-timer-badge" id="quizCountdownDisplay">--:--</span>
               </div>
-            ` : ''}
+              <div class="quiz-progress-pills" title="Indikator nomor soal">
+                ${stepDotsHtml}
+              </div>
+            </div>
 
             <div class="quiz-watermark-layer">${watermarks}</div>
 
-            <div class="quiz-questions-stack">
-              ${questionsHtml}
-            </div>
+            <div class="quiz-q-card">
+              <div class="quiz-q-header">
+                <span class="quiz-q-num">Soal ${curIdx + 1} dari ${totalQ}</span>
+                ${isPreviouslySkipped ? `<span class="quiz-skipped-tag">Soal yang Dilewati Sebelumnya</span>` : `<span style="font-size:12px;color:#64748b;">Terjawab: <strong>${answeredCount}/${totalQ}</strong></span>`}
+              </div>
 
-            ${!qState.submitted ? `
-              <div style="margin-top:20px;">
-                <button type="button" class="btn-submit-work" id="finishQuizBtn" style="background:linear-gradient(135deg,#6d28d9 0%,#0b1f3a 100%);">
-                  Kumpulkan Jawaban Quiz
+              <div class="quiz-q-text">${currentQuestion.question}</div>
+
+              <div class="quiz-options-list">${optionsHtml}</div>
+
+              <div class="quiz-nav-actions">
+                <button type="button" class="btn-skip-soal" id="skipQuestionBtn" ${!canSkip ? 'disabled title="Tidak ada soal lain untuk dilewati"' : ''}>
+                  Lewati / Skip Soal Ini
+                </button>
+
+                <button type="button" class="btn-next-soal" id="nextOrFinishBtn" ${!currentPick ? 'disabled' : ''}>
+                  ${isLastRemainingQuestion ? 'Selesai & Kumpulkan Quiz' : 'Simpan & Lanjut Soal Berikutnya'}
                 </button>
               </div>
-            ` : ''}
+            </div>
           </div>
         `;
 
-        // SIMPAN PILIHAN JAWABAN SAAT RADIO DIKLIK
-        if (!qState.submitted) {
-          randomizedQuestions.forEach((q) => {
-            detailFeedStack.querySelectorAll(`input[name="q_${q.qid}"]`).forEach((radio) => {
-              radio.addEventListener('change', () => {
-                const st = getQuizState(m.id);
-                st.answers[q.qid] = radio.value;
-                saveQuizState(m.id, st);
-
-                const parentCard = radio.closest('.quiz-options-list');
-                parentCard.querySelectorAll('.quiz-option-label').forEach((lbl) => lbl.classList.remove('selected'));
-                radio.closest('.quiz-option-label').classList.add('selected');
-              });
-            });
-          });
-
-          document.getElementById('finishQuizBtn').addEventListener('click', () => {
-            submitQuizNow();
-          });
-
-          // JALANKAN COUNTDOWN TIMER
-          const timerEl = document.getElementById('quizCountdownDisplay');
-          function tickTimer() {
+        // EVENT PILIH JAWABAN PADA SOAL AKTIF
+        const nextOrFinishBtn = document.getElementById('nextOrFinishBtn');
+        detailFeedStack.querySelectorAll('input[name="active_quiz_opt"]').forEach((radio) => {
+          radio.addEventListener('change', () => {
             const st = getQuizState(m.id);
-            if (!st.endTime || st.submitted) {
-              stopQuizTimer();
-              return;
-            }
-            const remainingMs = st.endTime - Date.now();
-            if (remainingMs <= 0) {
-              if (timerEl) timerEl.textContent = '00:00';
-              submitQuizNow();
-              return;
-            }
-            const totalSec = Math.ceil(remainingMs / 1000);
-            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-            const secs = String(totalSec % 60).padStart(2, '0');
-            if (timerEl) {
-              timerEl.textContent = `${mins}:${secs}`;
-              if (totalSec <= 120) timerEl.classList.add('warning');
-            }
-          }
+            st.answers[currentQuestion.qid] = radio.value;
+            st.skipped = (st.skipped || []).filter((id) => id !== currentQuestion.qid);
+            saveQuizState(m.id, st);
 
-          tickTimer();
-          stopQuizTimer();
-          quizCountdownInterval = setInterval(tickTimer, 1000);
+            detailFeedStack.querySelectorAll('.quiz-option-label').forEach((lbl) => lbl.classList.remove('selected'));
+            radio.closest('.quiz-option-label').classList.add('selected');
+            nextOrFinishBtn.disabled = false;
+          });
+        });
+
+        // EVENT TOMBOL SKIP SOAL
+        const skipBtn = document.getElementById('skipQuestionBtn');
+        if (skipBtn && canSkip) {
+          skipBtn.addEventListener('click', () => {
+            const st = getQuizState(m.id);
+            if (!st.answers[currentQuestion.qid] && !(st.skipped || []).includes(currentQuestion.qid)) {
+              st.skipped = [...(st.skipped || []), currentQuestion.qid];
+            }
+            const nextIdx = findNextUnansweredIndex(curIdx, st);
+            if (nextIdx !== -1) {
+              st.currentIndex = nextIdx;
+              saveQuizState(m.id, st);
+              renderDetailPage(m.id);
+            }
+          });
         }
+
+        // EVENT TOMBOL LANJUT / SELESAI
+        nextOrFinishBtn.addEventListener('click', () => {
+          const st = getQuizState(m.id);
+          if (!st.answers[currentQuestion.qid]) return;
+
+          const nextIdx = findNextUnansweredIndex(curIdx, st);
+          if (nextIdx === -1) {
+            submitQuizNow();
+          } else {
+            st.currentIndex = nextIdx;
+            saveQuizState(m.id, st);
+            renderDetailPage(m.id);
+          }
+        });
+
+        // TIMER HITUNG MUNDUR REAL-TIME
+        const timerEl = document.getElementById('quizCountdownDisplay');
+        function tickTimer() {
+          const st = getQuizState(m.id);
+          if (!st.endTime || st.submitted) {
+            stopQuizTimer();
+            return;
+          }
+          const remainingMs = st.endTime - Date.now();
+          if (remainingMs <= 0) {
+            if (timerEl) timerEl.textContent = '00:00';
+            submitQuizNow();
+            return;
+          }
+          const totalSec = Math.ceil(remainingMs / 1000);
+          const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+          const secs = String(totalSec % 60).padStart(2, '0');
+          if (timerEl) {
+            timerEl.textContent = `${mins}:${secs}`;
+            if (totalSec <= 120) timerEl.classList.add('warning');
+          }
+        }
+
+        tickTimer();
+        stopQuizTimer();
+        quizCountdownInterval = setInterval(tickTimer, 1000);
       }
 
       // =====================================================================
@@ -1836,13 +2040,11 @@
         listWrapper.style.display = 'none';
         detailView.style.display = 'block';
 
-        // JIKA KATEGORI QUIZ -> TAMPILKAN SOAL PILIHAN GANDA LANGSUNG
         if (isQuiz) {
           renderQuizDetail(m, expired);
           return;
         }
 
-        // JIKA PERTEMUAN / KETERLAMBATAN / DISKUSI -> TAMPILKAN PANEL TUGAS
         enableQuizSecurity(false);
         detailClassGrid.classList.remove('single-col-quiz');
         detailView.classList.add('has-fixed-panel');
