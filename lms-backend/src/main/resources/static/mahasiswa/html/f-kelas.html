@@ -129,40 +129,176 @@
       color: #ffffff; box-shadow: 0 8px 18px rgba(29, 78, 216, 0.26);
     }
 
-    /* MAIN 2-COLUMN GRID */
-    .class-grid { display: grid; grid-template-columns: 1fr 375px; gap: 22px; align-items: start; }
+    /* =====================================================================
+       ACCORDION DAFTAR PERTEMUAN (1, 2, 3, DST.)
+       ===================================================================== */
+    .pertemuan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-    /* STREAM FEED — BERSIH TANPA ICON DEKORATIF ANEH */
-    .feed-stack { display: flex; flex-direction: column; gap: 18px; }
+    .pertemuan-item {
+      background: #ffffff;
+      border: 1px solid #dbe4f0;
+      border-radius: 16px;
+      box-shadow: 0 8px 22px -5px rgba(11, 31, 58, 0.06), 0 3px 8px -2px rgba(15, 23, 42, 0.03);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pertemuan-item:hover {
+      border-color: #93c5fd;
+    }
+
+    .pertemuan-item.active {
+      border-color: var(--blue-primary);
+      box-shadow: 0 14px 30px -6px rgba(29, 78, 216, 0.14);
+    }
+
+    .pertemuan-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: background 0.18s ease;
+    }
+
+    .pertemuan-header:hover {
+      background: #f8fafc;
+    }
+
+    .pertemuan-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .pertemuan-badge {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pertemuan-item.active .pertemuan-badge {
+      background: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #ffffff;
+    }
+
+    .pertemuan-judul {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+
+    .pertemuan-right-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .pertemuan-status-mini {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .pertemuan-status-mini.done {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .pertemuan-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s ease, background 0.2s ease;
+    }
+
+    .pertemuan-item.active .pertemuan-chevron {
+      transform: rotate(180deg);
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    /* KONTEN PERTEMUAN (TERSEMBUNYI SEBELUM DIKLIK) */
+    .pertemuan-body {
+      display: none;
+      padding: 22px 24px 24px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .pertemuan-item.active .pertemuan-body {
+      display: block;
+      animation: fadeSlideDown 0.22s ease-out;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* MAIN 2-COLUMN GRID DI DALAM PERTEMUAN */
+    .class-grid { display: grid; grid-template-columns: 1fr 365px; gap: 20px; align-items: start; }
+
+    /* STREAM FEED */
+    .feed-stack { display: flex; flex-direction: column; gap: 16px; }
     .feed-card {
       background: #ffffff; border: 1px solid #dbe4f0;
       border-left: 4px solid var(--blue-primary);
-      border-radius: 16px; padding: 22px 24px;
-      box-shadow: 0 10px 25px -5px rgba(11, 31, 58, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+      border-radius: 14px; padding: 20px 22px;
+      box-shadow: 0 6px 16px -4px rgba(11, 31, 58, 0.05);
       transition: all 0.22s ease;
     }
     .feed-card.question-card { border-left-color: #0b1f3a; }
     .feed-card:hover { border-color: #93c5fd; }
 
-    .feed-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
-    .feed-title-wrap h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+    .feed-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+    .feed-title-wrap h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.35; }
     .feed-title-wrap small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 3px; }
     .feed-type-pill {
       padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: var(--blue-soft); color: var(--blue-primary); border: 1px solid var(--blue-border);
       flex-shrink: 0;
     }
-    .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 16px; }
+    .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 14px; }
 
-    /* LAMPIRAN GOOGLE WORKSPACE DARI DOSEN (LOGO GOOGLE RESMI) */
-    .lecturer-attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    /* LAMPIRAN GOOGLE WORKSPACE DARI DOSEN */
+    .lecturer-attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .lec-file-chip {
-      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
-      border-radius: 12px; border: 1px solid #dbe4f0; background: #f8fafc;
+      display: flex; align-items: center; gap: 11px; padding: 10px 13px;
+      border-radius: 11px; border: 1px solid #dbe4f0; background: #f8fafc;
       text-decoration: none; color: var(--navy); transition: all 0.2s ease;
     }
     .lec-file-chip:hover { border-color: var(--blue-primary); background: var(--blue-soft); transform: translateY(-1px); }
-    .google-app-logo { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+    .google-app-logo { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
     .lec-file-info { min-width: 0; }
     .lec-file-info b {
       display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3;
@@ -172,7 +308,7 @@
 
     /* JAWABAN PERTANYAAN */
     .question-box {
-      padding-top: 14px; border-top: 1px solid #e2e8f0;
+      padding-top: 12px; border-top: 1px solid #e2e8f0;
       display: flex; flex-direction: column; gap: 10px;
     }
     .question-input-row { display: flex; gap: 10px; }
@@ -194,32 +330,30 @@
     }
     .answer-item b { color: var(--navy); }
 
-    /* =====================================================================
-       PANEL KANAN: TUGAS ANDA & UPLOAD / LINK / DRIVE / GOOGLE APPS
-       ===================================================================== */
+    /* PANEL KANAN: TUGAS ANDA */
     .submission-panel {
-      background: #ffffff; border: 1px solid #dbe4f0; border-radius: 18px;
-      padding: 22px; position: sticky; top: 92px;
-      box-shadow: 0 12px 28px -6px rgba(11, 31, 58, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+      background: #ffffff; border: 1px solid #dbe4f0; border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 20px -5px rgba(11, 31, 58, 0.07);
     }
     .sub-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .sub-panel-header h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); }
+    .sub-panel-header h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800; color: var(--navy); }
     .sub-status-pill {
-      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;
     }
     .sub-status-pill.submitted { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
-    .sub-task-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; }
+    .sub-task-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; }
 
     /* DAFTAR LAMPIRAN MAHASISWA */
-    .attached-items-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .attached-items-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
     .attached-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 12px; border: 1px solid #dbe4f0;
+      padding: 9px 12px; border-radius: 11px; border: 1px solid #dbe4f0;
       background: #f8fafc; transition: all 0.2s ease;
     }
     .attached-item:hover { border-color: #93c5fd; background: #eff6ff; }
-    .attached-item-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .attached-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .att-badge-text {
       padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 800;
       background: #dbeafe; color: #1d4ed8; flex-shrink: 0; letter-spacing: 0.4px;
@@ -235,30 +369,30 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .att-remove-btn {
-      width: 28px; height: 28px; border-radius: 8px; border: none;
+      width: 26px; height: 26px; border-radius: 8px; border: none;
       background: transparent; color: #94a3b8; cursor: pointer;
       display: grid; place-items: center; flex-shrink: 0; font-size: 13px;
     }
     .att-remove-btn:hover { background: #fee2e2; color: #dc2626; }
 
     .empty-attach-box {
-      padding: 18px 14px; border-radius: 12px; border: 1.5px dashed #cbd5e1;
-      text-align: center; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
+      padding: 16px 12px; border-radius: 11px; border: 1.5px dashed #cbd5e1;
+      text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 14px;
     }
 
     /* DROPDOWN + TAMBAH ATAU BUAT */
     .add-create-wrapper { position: relative; margin-bottom: 10px; }
     .btn-add-create {
-      width: 100%; padding: 11px 16px; border-radius: 11px;
+      width: 100%; padding: 10px 14px; border-radius: 10px;
       border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--blue-primary);
-      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      font-family: inherit; font-size: 13px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; gap: 6px;
       cursor: pointer; transition: all 0.2s ease;
     }
     .btn-add-create:hover { background: var(--blue-soft); border-color: var(--blue-primary); }
 
     .add-create-menu {
-      position: absolute; left: 0; right: 0; top: calc(100% + 8px);
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px);
       background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
       padding: 8px; z-index: 60;
       box-shadow: 0 20px 40px -8px rgba(11, 31, 58, 0.22);
@@ -286,13 +420,13 @@
     .menu-divider { height: 1px; background: #e2e8f0; margin: 6px 4px; }
 
     .btn-submit-work {
-      width: 100%; padding: 12px 16px; border-radius: 11px; border: none;
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: none;
       background: linear-gradient(135deg, #1d4ed8 0%, #0b1f3a 100%);
-      color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 700;
-      cursor: pointer; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28);
+      color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
       transition: all 0.2s ease;
     }
-    .btn-submit-work:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.36); }
+    .btn-submit-work:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.34); }
     .btn-submit-work.unsubmit { background: #f1f5f9; color: var(--navy); border: 1px solid #cbd5e1; box-shadow: none; }
 
     /* MODAL INPUT LINK / GOOGLE DRIVE PICKER */
@@ -337,6 +471,7 @@
     }
 
     /* DARK MODE */
+    html[data-theme="dark"] .pertemuan-item,
     html[data-theme="dark"] .feed-card,
     html[data-theme="dark"] .submission-panel,
     html[data-theme="dark"] .lms-modal-box,
@@ -344,6 +479,14 @@
       background-color: #111c33 !important;
       border-color: #1e293b !important;
     }
+    html[data-theme="dark"] .pertemuan-body {
+      background-color: #0b1324 !important;
+      border-top-color: #1e293b !important;
+    }
+    html[data-theme="dark"] .pertemuan-header:hover {
+      background-color: #16233f !important;
+    }
+    html[data-theme="dark"] .pertemuan-judul,
     html[data-theme="dark"] .feed-title-wrap h3,
     html[data-theme="dark"] .sub-panel-header h2,
     html[data-theme="dark"] .lec-file-info b,
@@ -362,9 +505,11 @@
     html[data-theme="dark"] .attached-item,
     html[data-theme="dark"] .answer-item,
     html[data-theme="dark"] .drive-item-btn,
-    html[data-theme="dark"] .btn-add-create {
+    html[data-theme="dark"] .btn-add-create,
+    html[data-theme="dark"] .pertemuan-chevron {
       background-color: #1e293b !important;
       border-color: #334155 !important;
+      color: #e2e8f0 !important;
     }
     html[data-theme="dark"] .menu-option:hover {
       background-color: #1e293b !important;
@@ -373,7 +518,6 @@
 
     @media (max-width: 980px) {
       .class-grid { grid-template-columns: 1fr; }
-      .submission-panel { position: static; }
     }
     @media (max-width: 768px) {
       .sidebar { transform: translateX(-100%); }
@@ -385,6 +529,9 @@
       .content-area { padding: 18px 16px 36px; }
       .class-hero { flex-direction: column; align-items: flex-start; padding: 22px; }
       .class-hero-meta { text-align: left; }
+      .pertemuan-header { padding: 15px 16px; }
+      .pertemuan-body { padding: 16px; }
+      .pertemuan-status-mini { display: none; }
     }
   </style>
   <script src="../../shared/js/page-transition.js"></script>
@@ -474,7 +621,7 @@
           <div>
             <span class="class-hero-badge" id="heroClassBadge">TRPL 2024 · SEMESTER AKTIF</span>
             <h1 id="heroCourseTitle">Pemrograman Dasar</h1>
-            <p id="heroCourseDesc">Materi mingguan, forum pertanyaan dosen, dan pengumpulan tugas praktikum.</p>
+            <p id="heroCourseDesc">Klik pada judul pertemuan untuk melihat rincian tugas, materi dosen, dan pengumpulan tugas.</p>
           </div>
           <div class="class-hero-meta">
             <span>Dosen Pengampu</span>
@@ -485,150 +632,19 @@
 
         <!-- TAB FILTER -->
         <div class="class-tabs real-content">
-          <button type="button" class="class-tab-btn active" data-tab="semua">Forum & Materi Kelas</button>
-          <button type="button" class="class-tab-btn" data-tab="materi">Materi Dosen</button>
+          <button type="button" class="class-tab-btn active" data-tab="semua">Semua Pertemuan</button>
+          <button type="button" class="class-tab-btn" data-tab="materi">Materi & Penugasan</button>
           <button type="button" class="class-tab-btn" data-tab="pertanyaan">Pertanyaan & Diskusi</button>
         </div>
 
-        <!-- GRID 2 KOLOM -->
-        <div class="class-grid real-content">
-          <!-- KOLOM KIRI: MATERI & PERTANYAAN (DESAIN BERSIH TANPA ICON DEKORATIF ANEH) -->
-          <div class="feed-stack" id="classFeedContainer">
-            <!-- ITEM 1: TUGAS PRAKTIKUM -->
-            <article class="feed-card" data-feed-type="materi">
-              <div class="feed-header">
-                <div class="feed-title-wrap">
-                  <h3 id="feedTaskTitle">Pengambilan Nilai Praktikum — Modularisasi & Struktur Data</h3>
-                  <small id="feedTaskMeta">Diposting oleh Laksmi Anindyati · Tenggat: 30 Nov 2026, 23:59 WIB</small>
-                </div>
-                <span class="feed-type-pill">Penugasan</span>
-              </div>
-              <div class="feed-body" id="feedTaskDesc">
-                Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel <strong>Tugas Anda</strong> di sebelah kanan. Anda dapat mengunggah file langsung, menempelkan tautan, mengimpor dari Google Drive, atau membuat dokumen Google Docs, Sheets, maupun Slides baru.
-              </div>
-              <div class="lecturer-attachments">
-                <a href="https://drive.google.com" target="_blank" rel="noopener" class="lec-file-chip">
-                  <img class="google-app-logo" src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_48dp.png" alt="Google Drive">
-                  <div class="lec-file-info">
-                    <b>Modul_Praktikum_Pertemuan_6.pdf</b>
-                    <small>Google Drive · Materi Dosen</small>
-                  </div>
-                </a>
-                <a href="https://docs.google.com/document/u/0/" target="_blank" rel="noopener" class="lec-file-chip">
-                  <img class="google-app-logo" src="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" alt="Google Docs">
-                  <div class="lec-file-info">
-                    <b>Template_Laporan_Praktikum.docx</b>
-                    <small>Google Docs · Format Laporan</small>
-                  </div>
-                </a>
-              </div>
-            </article>
-
-            <!-- ITEM 2: PERTANYAAN DOSEN -->
-            <article class="feed-card question-card" data-feed-type="pertanyaan">
-              <div class="feed-header">
-                <div class="feed-title-wrap">
-                  <h3 id="feedQuestionTitle">Pertanyaan Diskusi: Efisiensi Pencarian Linear vs Biner</h3>
-                  <small>Pertanyaan Kelas · 100 Poin Keaktifan</small>
-                </div>
-                <span class="feed-type-pill">Pertanyaan</span>
-              </div>
-              <div class="feed-body" id="feedQuestionBody">
-                Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner pada dataset besar, serta berikan contoh penerapannya pada aplikasi kampus!
-              </div>
-              <div class="question-box">
-                <div class="answer-list" id="questionAnswersList"></div>
-                <form class="question-input-row" id="questionAnswerForm">
-                  <input type="text" class="question-input" id="questionAnswerInput" placeholder="Tulis jawaban Anda untuk pertanyaan dosen..." required>
-                  <button type="submit" class="btn-primary-sm">Kirim Jawaban</button>
-                </form>
-              </div>
-            </article>
-
-            <!-- ITEM 3: MATERI SLIDE & SPREADSHEET PERKULIAHAN -->
-            <article class="feed-card" data-feed-type="materi">
-              <div class="feed-header">
-                <div class="feed-title-wrap">
-                  <h3>Slide Materi Pertemuan 5 — Konsep Modularisasi</h3>
-                  <small>Materi Referensi · Diperbarui minggu ini</small>
-                </div>
-                <span class="feed-type-pill">Materi</span>
-              </div>
-              <div class="lecturer-attachments">
-                <a href="https://docs.google.com/presentation/u/0/" target="_blank" rel="noopener" class="lec-file-chip">
-                  <img class="google-app-logo" src="https://ssl.gstatic.com/docs/presentations/images/favicon5.ico" alt="Google Slides">
-                  <div class="lec-file-info">
-                    <b>Presentasi_Pertemuan_05.pptx</b>
-                    <small>Google Slides · Slide Kuliah</small>
-                  </div>
-                </a>
-                <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank" rel="noopener" class="lec-file-chip">
-                  <img class="google-app-logo" src="https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico" alt="Google Sheets">
-                  <div class="lec-file-info">
-                    <b>Dataset_Uji_Coba_Kelas.xlsx</b>
-                    <small>Google Sheets · Data Latihan</small>
-                  </div>
-                </a>
-              </div>
-            </article>
-          </div>
-
-          <!-- KOLOM KANAN: PANEL PENGUMPULAN TUGAS -->
-          <aside class="submission-panel">
-            <div class="sub-panel-header">
-              <h2>Tugas Anda</h2>
-              <span class="sub-status-pill" id="submissionStatusBadge">Ditugaskan</span>
-            </div>
-            <p class="sub-task-caption" id="submissionTaskName">Pengambilan Nilai Praktikum</p>
-
-            <input type="file" id="localFileInput" multiple style="display:none;">
-
-            <div id="attachedItemsContainer"></div>
-
-            <div class="add-create-wrapper" id="addCreateWrapper">
-              <button type="button" class="btn-add-create" id="toggleAddMenuBtn">
-                <span>+ Tambah atau buat</span>
-              </button>
-
-              <div class="add-create-menu" id="addCreateMenu">
-                <div class="menu-group-title">Lampirkan dari</div>
-                <button type="button" class="menu-option" data-action="drive">
-                  <img src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_48dp.png" alt="Google Drive">
-                  <span>Google Drive</span>
-                </button>
-                <button type="button" class="menu-option" data-action="link">
-                  <span class="menu-tag">URL</span>
-                  <span>Link / Tautan</span>
-                </button>
-                <button type="button" class="menu-option" data-action="file">
-                  <span class="menu-tag">FILE</span>
-                  <span>Upload File dari Perangkat</span>
-                </button>
-
-                <div class="menu-divider"></div>
-                <div class="menu-group-title">Buat baru (Google Workspace)</div>
-
-                <button type="button" class="menu-option" data-action="create-docs">
-                  <img src="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" alt="Google Docs">
-                  <span>Google Dokumen</span>
-                </button>
-                <button type="button" class="menu-option" data-action="create-sheets">
-                  <img src="https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico" alt="Google Sheets">
-                  <span>Google Spreadsheet</span>
-                </button>
-                <button type="button" class="menu-option" data-action="create-slides">
-                  <img src="https://ssl.gstatic.com/docs/presentations/images/favicon5.ico" alt="Google Slides">
-                  <span>Google Slide</span>
-                </button>
-              </div>
-            </div>
-
-            <button type="button" class="btn-submit-work" id="submitWorkBtn">Serahkan Tugas</button>
-          </aside>
-        </div>
+        <!-- DAFTAR PERTEMUAN ACCORDION (JUDUL SAJA, KLIK UNTUK DETAIL & UPLOAD TUGAS) -->
+        <div class="pertemuan-list real-content" id="pertemuanListContainer"></div>
       </main>
     </div>
   </div>
+
+  <!-- INPUT FILE TERSEMBUNYI UNTUK UPLOAD PERANGKAT -->
+  <input type="file" id="localFileInput" multiple style="display:none;">
 
   <!-- MODAL LINK & GOOGLE DRIVE -->
   <div class="lms-modal-backdrop" id="attachmentModal">
@@ -708,25 +724,142 @@
           name: 'Matematika Terapan',
           lecturer: 'Laksmi Anindyati',
           students: '40 Mahasiswa Terdaftar',
-          taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
-          questionTitle: 'Pertanyaan Diskusi: Penerapan Eigenvalue pada Pengolahan Citra',
-          questionBody: 'Bagaimana konsep matriks transformasi digunakan untuk melakukan rotasi dan penskalaan objek pada grafika komputer?'
+          meetings: [
+            {
+              id: 'p1',
+              number: 1,
+              title: 'Konsep Dasar Matriks & Operasi Aljabar Linear',
+              taskTitle: 'Tugas 1 — Operasi Dasar & Determinan Matriks',
+              deadline: '15 Nov 2026, 23:59 WIB',
+              taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda di sebelah kanan.',
+              attachments: [
+                { type: 'drive', name: 'Modul_Pertemuan_01_Matriks.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Syarat Perkalian Dua Matriks',
+              questionBody: 'Mengapa ordo kolom matriks pertama harus sama dengan ordo baris matriks kedua dalam operasi perkalian matriks?'
+            },
+            {
+              id: 'p2',
+              number: 2,
+              title: 'Aplikasi Matriks & Transformasi Linear',
+              taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
+              deadline: '30 Nov 2026, 23:59 WIB',
+              taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda di sebelah kanan.',
+              attachments: [
+                { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
+                { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Penerapan Eigenvalue pada Pengolahan Citra',
+              questionBody: 'Bagaimana konsep matriks transformasi digunakan untuk melakukan rotasi dan penskalaan objek pada grafika komputer?'
+            },
+            {
+              id: 'p3',
+              number: 3,
+              title: 'Sistem Persamaan Linear & Eliminasi Gauss-Jordan',
+              taskTitle: 'Tugas 3 — Penyelesaian SPL dengan Eliminasi Gauss-Jordan',
+              deadline: '07 Des 2026, 23:59 WIB',
+              taskDesc: 'Selesaikan studi kasus optimasi jaringan menggunakan metode Gauss-Jordan dan lampirkan perhitungan spreadsheet Anda.',
+              attachments: [
+                { type: 'slides', name: 'Slide_Pertemuan_03_Gauss_Jordan.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' },
+                { type: 'sheets', name: 'Dataset_Latihan_SPL.xlsx', sub: 'Google Sheets · Data Latihan', url: 'https://docs.google.com/spreadsheets/u/0/' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Solusi Unik vs Tak Hingga',
+              questionBody: 'Bagaimana ciri baris terakhir pada matriks eselon tereduksi jika sistem persamaan linear tidak memiliki solusi?'
+            }
+          ]
         },
         '2': {
           name: 'Pemrograman Dasar',
           lecturer: 'Laksmi Anindyati',
           students: '38 Mahasiswa Terdaftar',
-          taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
-          questionTitle: 'Pertanyaan Diskusi: Efisiensi Pencarian Linear vs Biner',
-          questionBody: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner pada dataset besar, serta berikan contoh penerapannya pada aplikasi kampus!'
+          meetings: [
+            {
+              id: 'p1',
+              number: 1,
+              title: 'Pengenalan Algoritma, Tipe Data & Struktur Kontrol',
+              taskTitle: 'Praktikum 1 — Percabangan & Perulangan Java',
+              deadline: '16 Nov 2026, 23:59 WIB',
+              taskDesc: 'Buat program Java berbasis konsol untuk menghitung indeks prestasi mahasiswa menggunakan percabangan dan perulangan.',
+              attachments: [
+                { type: 'drive', name: 'Modul_01_Dasar_Java.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Pemilihan Struktur Loop',
+              questionBody: 'Kapan sebaiknya menggunakan perulangan while dibandingkan for dalam pemrograman Java?'
+            },
+            {
+              id: 'p2',
+              number: 2,
+              title: 'Modularisasi Fungsi & Struktur Data Array',
+              taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
+              deadline: '30 Nov 2026, 23:59 WIB',
+              taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda di sebelah kanan.',
+              attachments: [
+                { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
+                { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Efisiensi Pencarian Linear vs Biner',
+              questionBody: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner pada dataset besar, serta berikan contoh penerapannya pada aplikasi kampus!'
+            },
+            {
+              id: 'p3',
+              number: 3,
+              title: 'Pengantar Pemrograman Berorientasi Objek (OOP)',
+              taskTitle: 'Tugas 3 — Implementasi Class, Object & Encapsulation',
+              deadline: '08 Des 2026, 23:59 WIB',
+              taskDesc: 'Rancang class Mahasiswa dan MataKuliah beserta getter/setter-nya, lalu kumpulkan source code serta dokumentasinya.',
+              attachments: [
+                { type: 'slides', name: 'Presentasi_Pertemuan_03_OOP.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Manfaat Encapsulation',
+              questionBody: 'Mengapa atribut di dalam sebuah class Java sebaiknya diberi access modifier private?'
+            }
+          ]
         },
         '3': {
           name: 'Rekayasa Perangkat Lunak',
           lecturer: 'Dwi Prasetyo',
           students: '36 Mahasiswa Terdaftar',
-          taskTitle: 'Praktikum 2 — Penyusunan Dokumen SRS & Use Case',
-          questionTitle: 'Pertanyaan Diskusi: Kebutuhan Fungsional vs Non-Fungsional',
-          questionBody: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!'
+          meetings: [
+            {
+              id: 'p1',
+              number: 1,
+              title: 'Software Development Life Cycle (SDLC) & Agile',
+              taskTitle: 'Tugas 1 — Perbandingan Model Waterfall dan Scrum',
+              deadline: '18 Nov 2026, 23:59 WIB',
+              taskDesc: 'Analisis studi kasus pengembangan sistem akademik dan tentukan metodologi SDLC yang paling sesuai beserta alasannya.',
+              attachments: [
+                { type: 'slides', name: 'Materi_01_SDLC_Agile.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Peran Sprint Retrospective',
+              questionBody: 'Apa tujuan utama dilakukannya Sprint Retrospective pada akhir setiap siklus Scrum?'
+            },
+            {
+              id: 'p2',
+              number: 2,
+              title: 'Analisis Kebutuhan & Pemodelan UML (Use Case)',
+              taskTitle: 'Praktikum 2 — Penyusunan Dokumen SRS & Use Case',
+              deadline: '30 Nov 2026, 23:59 WIB',
+              taskDesc: 'Susun spesifikasi kebutuhan perangkat lunak (SRS) lengkap dengan diagram Use Case dan skenario aktor utama.',
+              attachments: [
+                { type: 'docs', name: 'Template_Dokumen_SRS.docx', sub: 'Google Docs · Template Resmi', url: 'https://docs.google.com/document/u/0/' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Kebutuhan Fungsional vs Non-Fungsional',
+              questionBody: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!'
+            },
+            {
+              id: 'p3',
+              number: 3,
+              title: 'Perancangan Basis Data & ERD',
+              taskTitle: 'Tugas 3 — Normalisasi Tabel & Entity Relationship Diagram',
+              deadline: '09 Des 2026, 23:59 WIB',
+              taskDesc: 'Buat rancangan ERD hingga bentuk normal ketiga (3NF) untuk studi kasus sistem perpustakaan kampus.',
+              attachments: [
+                { type: 'drive', name: 'Panduan_Normalisasi_Database.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
+              ],
+              questionTitle: 'Pertanyaan Diskusi: Pencegahan Redundansi Data',
+              questionBody: 'Masalah apa yang dapat muncul pada operasi INSERT, UPDATE, dan DELETE jika tabel belum dinormalisasi?'
+            }
+          ]
         }
       };
 
@@ -739,15 +872,12 @@
       document.getElementById('heroCourseTitle').textContent = activeCourse.name;
       document.getElementById('heroLecturerName').textContent = activeCourse.lecturer;
       document.getElementById('heroStudentCount').textContent = activeCourse.students;
-      document.getElementById('feedTaskTitle').textContent = activeCourse.taskTitle;
-      document.getElementById('submissionTaskName').textContent = activeCourse.taskTitle;
-      document.getElementById('feedQuestionTitle').textContent = activeCourse.questionTitle;
-      document.getElementById('feedQuestionBody').textContent = activeCourse.questionBody;
 
       document.querySelectorAll('[data-kelas-nav]').forEach((el) => {
         if (el.dataset.kelasNav === kelasId) el.classList.add('active');
       });
 
+      // SIDEBAR & USER STATE
       const sidebar = document.getElementById('sidebar');
       const sidebarOverlay = document.getElementById('sidebarOverlay');
       const menuToggleBtn = document.getElementById('menuToggleBtn');
@@ -778,57 +908,33 @@
         setTimeout(() => { window.location.href = '../../index.html'; }, 230);
       });
 
-      const tabBtns = document.querySelectorAll('.class-tab-btn');
-      const feedCards = document.querySelectorAll('.feed-card');
-      tabBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          tabBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          const filter = btn.dataset.tab;
-          feedCards.forEach((card) => {
-            card.style.display = (filter === 'semua' || card.dataset.feedType === filter) ? 'block' : 'none';
-          });
-        });
-      });
-
-      const answerStorageKey = `lms_answers_kelas_${kelasId}`;
-      const answersList = document.getElementById('questionAnswersList');
-      let savedAnswers = JSON.parse(localStorage.getItem(answerStorageKey) || '[]');
-
-      function renderAnswers() {
-        answersList.innerHTML = savedAnswers.map((ans) => `
-          <div class="answer-item">
-            <b>${ans.author}</b> · <small style="color:#64748b;">${ans.time}</small>
-            <div style="margin-top:3px;">${ans.text}</div>
-          </div>
-        `).join('');
-      }
-      renderAnswers();
-
-      document.getElementById('questionAnswerForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('questionAnswerInput');
-        const text = input.value.trim();
-        if (!text) return;
-        savedAnswers.push({ author: savedName, time: 'Baru saja', text });
-        localStorage.setItem(answerStorageKey, JSON.stringify(savedAnswers));
-        input.value = '';
-        renderAnswers();
-      });
-
-      const subStorageKey = `lms_submission_kelas_${kelasId}`;
-      let submissionState = JSON.parse(localStorage.getItem(subStorageKey) || '{"submitted":false,"items":[]}');
-
-      const attachedContainer = document.getElementById('attachedItemsContainer');
-      const statusBadge = document.getElementById('submissionStatusBadge');
-      const submitWorkBtn = document.getElementById('submitWorkBtn');
-      const toggleAddMenuBtn = document.getElementById('toggleAddMenuBtn');
-      const addCreateMenu = document.getElementById('addCreateMenu');
+      // STATE & HELPER PER PERTEMUAN
+      const listContainer = document.getElementById('pertemuanListContainer');
       const localFileInput = document.getElementById('localFileInput');
+      let openMeetingId = null; // Default semua pertemuan tertutup (judulnya saja)
+      let activeTabFilter = 'semua';
+      let activeTargetMeetingId = null;
 
-      function saveSubmission() {
-        localStorage.setItem(subStorageKey, JSON.stringify(submissionState));
-        renderSubmission();
+      function getSubStorageKey(meetingId) {
+        return `lms_sub_${kelasId}_${meetingId}`;
+      }
+      function getSubmissionState(meetingId) {
+        return JSON.parse(localStorage.getItem(getSubStorageKey(meetingId)) || '{"submitted":false,"items":[]}');
+      }
+      function saveSubmissionState(meetingId, state) {
+        localStorage.setItem(getSubStorageKey(meetingId), JSON.stringify(state));
+        renderMeetings();
+      }
+
+      function getAnsStorageKey(meetingId) {
+        return `lms_ans_${kelasId}_${meetingId}`;
+      }
+      function getAnswers(meetingId) {
+        return JSON.parse(localStorage.getItem(getAnsStorageKey(meetingId)) || '[]');
+      }
+      function saveAnswers(meetingId, list) {
+        localStorage.setItem(getAnsStorageKey(meetingId), JSON.stringify(list));
+        renderMeetings();
       }
 
       function renderAttachmentLeading(item) {
@@ -838,55 +944,287 @@
         return `<span class="att-badge-text">${item.badge || 'FILE'}</span>`;
       }
 
-      function renderSubmission() {
-        if (submissionState.items.length === 0) {
-          attachedContainer.innerHTML = `<div class="empty-attach-box">Belum ada file atau tautan yang dilampirkan.</div>`;
-        } else {
-          attachedContainer.innerHTML = `<div class="attached-items-list">` + submissionState.items.map((item, idx) => `
-            <div class="attached-item">
-              <a href="${item.url || '#'}" ${item.url ? 'target="_blank" rel="noopener"' : ''} class="attached-item-left" style="text-decoration:none;flex:1;">
-                ${renderAttachmentLeading(item)}
-                <div class="att-meta">
-                  <b>${item.name}</b>
-                  <small>${item.subtitle}</small>
+      function renderMeetings() {
+        listContainer.innerHTML = activeCourse.meetings.map((m) => {
+          const isOpen = openMeetingId === m.id;
+          const subState = getSubmissionState(m.id);
+          const answers = getAnswers(m.id);
+
+          const attachmentsHtml = m.attachments.map((att) => `
+            <a href="${att.url}" target="_blank" rel="noopener" class="lec-file-chip">
+              <img class="google-app-logo" src="${googleIcons[att.type]}" alt="${att.type}">
+              <div class="lec-file-info">
+                <b>${att.name}</b>
+                <small>${att.sub}</small>
+              </div>
+            </a>
+          `).join('');
+
+          const studentItemsHtml = subState.items.length === 0
+            ? `<div class="empty-attach-box">Belum ada file atau tautan yang dilampirkan.</div>`
+            : `<div class="attached-items-list">` + subState.items.map((item, idx) => `
+                <div class="attached-item">
+                  <a href="${item.url || '#'}" ${item.url ? 'target="_blank" rel="noopener"' : ''} class="attached-item-left" style="text-decoration:none;flex:1;">
+                    ${renderAttachmentLeading(item)}
+                    <div class="att-meta">
+                      <b>${item.name}</b>
+                      <small>${item.subtitle}</small>
+                    </div>
+                  </a>
+                  ${!subState.submitted ? `<button type="button" class="att-remove-btn" data-action="remove-item" data-mid="${m.id}" data-idx="${idx}" title="Hapus lampiran">✕</button>` : ''}
                 </div>
-              </a>
-              ${!submissionState.submitted ? `<button type="button" class="att-remove-btn" data-remove-idx="${idx}" title="Hapus lampiran">✕</button>` : ''}
+              `).join('') + `</div>`;
+
+          const answersHtml = answers.map((ans) => `
+            <div class="answer-item">
+              <b>${ans.author}</b> · <small style="color:#64748b;">${ans.time}</small>
+              <div style="margin-top:3px;">${ans.text}</div>
             </div>
-          `).join('') + `</div>`;
-        }
+          `).join('');
 
-        document.querySelectorAll('[data-remove-idx]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.dataset.removeIdx);
-            submissionState.items.splice(idx, 1);
-            saveSubmission();
-          });
-        });
+          const showMateri = activeTabFilter === 'semua' || activeTabFilter === 'materi';
+          const showPertanyaan = activeTabFilter === 'semua' || activeTabFilter === 'pertanyaan';
 
-        if (submissionState.submitted) {
-          statusBadge.textContent = 'Diserahkan';
-          statusBadge.classList.add('submitted');
-          submitWorkBtn.textContent = 'Batalkan Pengiriman';
-          submitWorkBtn.classList.add('unsubmit');
-          toggleAddMenuBtn.style.display = 'none';
-        } else {
-          statusBadge.textContent = 'Ditugaskan';
-          statusBadge.classList.remove('submitted');
-          submitWorkBtn.textContent = submissionState.items.length > 0 ? 'Serahkan Tugas' : 'Tandai Selesai';
-          submitWorkBtn.classList.remove('unsubmit');
-          toggleAddMenuBtn.style.display = 'flex';
-        }
+          return `
+            <div class="pertemuan-item ${isOpen ? 'active' : ''}" data-meeting-id="${m.id}">
+              <button type="button" class="pertemuan-header" data-action="toggle-meeting" data-mid="${m.id}">
+                <div class="pertemuan-title-group">
+                  <span class="pertemuan-badge">Pertemuan ${m.number}</span>
+                  <h2 class="pertemuan-judul">${m.title}</h2>
+                </div>
+                <div class="pertemuan-right-meta">
+                  <span class="pertemuan-status-mini ${subState.submitted ? 'done' : ''}">
+                    ${subState.submitted ? 'Sudah Diserahkan' : 'Ditugaskan'}
+                  </span>
+                  <span class="pertemuan-chevron">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </div>
+              </button>
+
+              <div class="pertemuan-body">
+                <div class="class-grid">
+                  <!-- KOLOM KIRI: TUGAS & DISKUSI PERTEMUAN INI -->
+                  <div class="feed-stack">
+                    ${showMateri ? `
+                      <article class="feed-card">
+                        <div class="feed-header">
+                          <div class="feed-title-wrap">
+                            <h3>${m.taskTitle}</h3>
+                            <small>Diposting oleh ${activeCourse.lecturer} · Tenggat: ${m.deadline}</small>
+                          </div>
+                          <span class="feed-type-pill">Penugasan</span>
+                        </div>
+                        <div class="feed-body">${m.taskDesc}</div>
+                        <div class="lecturer-attachments">${attachmentsHtml}</div>
+                      </article>
+                    ` : ''}
+
+                    ${showPertanyaan ? `
+                      <article class="feed-card question-card">
+                        <div class="feed-header">
+                          <div class="feed-title-wrap">
+                            <h3>${m.questionTitle}</h3>
+                            <small>Pertanyaan Kelas · 100 Poin Keaktifan</small>
+                          </div>
+                          <span class="feed-type-pill">Pertanyaan</span>
+                        </div>
+                        <div class="feed-body">${m.questionBody}</div>
+                        <div class="question-box">
+                          <div class="answer-list">${answersHtml}</div>
+                          <form class="question-input-row" data-action="submit-answer" data-mid="${m.id}">
+                            <input type="text" class="question-input" placeholder="Tulis jawaban Anda untuk pertanyaan dosen..." required>
+                            <button type="submit" class="btn-primary-sm">Kirim Jawaban</button>
+                          </form>
+                        </div>
+                      </article>
+                    ` : ''}
+                  </div>
+
+                  <!-- KOLOM KANAN: UPLOAD & PENGUMPULAN TUGAS PERTEMUAN INI -->
+                  <aside class="submission-panel">
+                    <div class="sub-panel-header">
+                      <h2>Tugas Anda</h2>
+                      <span class="sub-status-pill ${subState.submitted ? 'submitted' : ''}">
+                        ${subState.submitted ? 'Diserahkan' : 'Ditugaskan'}
+                      </span>
+                    </div>
+                    <p class="sub-task-caption">${m.taskTitle}</p>
+
+                    ${studentItemsHtml}
+
+                    ${!subState.submitted ? `
+                      <div class="add-create-wrapper">
+                        <button type="button" class="btn-add-create" data-action="toggle-add-menu" data-mid="${m.id}">
+                          <span>+ Tambah atau buat</span>
+                        </button>
+
+                        <div class="add-create-menu" id="menu-${m.id}">
+                          <div class="menu-group-title">Lampirkan dari</div>
+                          <button type="button" class="menu-option" data-action="menu-opt" data-type="drive" data-mid="${m.id}">
+                            <img src="${googleIcons.drive}" alt="Google Drive">
+                            <span>Google Drive</span>
+                          </button>
+                          <button type="button" class="menu-option" data-action="menu-opt" data-type="link" data-mid="${m.id}">
+                            <span class="menu-tag">URL</span>
+                            <span>Link / Tautan</span>
+                          </button>
+                          <button type="button" class="menu-option" data-action="menu-opt" data-type="file" data-mid="${m.id}">
+                            <span class="menu-tag">FILE</span>
+                            <span>Upload File dari Perangkat</span>
+                          </button>
+
+                          <div class="menu-divider"></div>
+                          <div class="menu-group-title">Buat baru (Google Workspace)</div>
+
+                          <button type="button" class="menu-option" data-action="menu-opt" data-type="create-docs" data-mid="${m.id}">
+                            <img src="${googleIcons.docs}" alt="Google Docs">
+                            <span>Google Dokumen</span>
+                          </button>
+                          <button type="button" class="menu-option" data-action="menu-opt" data-type="create-sheets" data-mid="${m.id}">
+                            <img src="${googleIcons.sheets}" alt="Google Sheets">
+                            <span>Google Spreadsheet</span>
+                          </button>
+                          <button type="button" class="menu-option" data-action="menu-opt" data-type="create-slides" data-mid="${m.id}">
+                            <img src="${googleIcons.slides}" alt="Google Slides">
+                            <span>Google Slide</span>
+                          </button>
+                        </div>
+                      </div>
+                    ` : ''}
+
+                    <button type="button" class="btn-submit-work ${subState.submitted ? 'unsubmit' : ''}" data-action="toggle-submit" data-mid="${m.id}">
+                      ${subState.submitted ? 'Batalkan Pengiriman' : (subState.items.length > 0 ? 'Serahkan Tugas' : 'Tandai Selesai')}
+                    </button>
+                  </aside>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
-      renderSubmission();
+      renderMeetings();
 
-      toggleAddMenuBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        addCreateMenu.classList.toggle('open');
+      // EVENT DELEGATION UNTUK ACCORDION, TUGAS & DROPDOWN
+      listContainer.addEventListener('click', (e) => {
+        const toggleHeader = e.target.closest('[data-action="toggle-meeting"]');
+        if (toggleHeader) {
+          const mid = toggleHeader.dataset.mid;
+          openMeetingId = (openMeetingId === mid) ? null : mid;
+          renderMeetings();
+          return;
+        }
+
+        const removeBtn = e.target.closest('[data-action="remove-item"]');
+        if (removeBtn) {
+          const mid = removeBtn.dataset.mid;
+          const idx = Number(removeBtn.dataset.idx);
+          const state = getSubmissionState(mid);
+          state.items.splice(idx, 1);
+          saveSubmissionState(mid, state);
+          return;
+        }
+
+        const toggleMenuBtn = e.target.closest('[data-action="toggle-add-menu"]');
+        if (toggleMenuBtn) {
+          e.stopPropagation();
+          const mid = toggleMenuBtn.dataset.mid;
+          const menuEl = document.getElementById(`menu-${mid}`);
+          const wasOpen = menuEl.classList.contains('open');
+          document.querySelectorAll('.add-create-menu').forEach((m) => m.classList.remove('open'));
+          if (!wasOpen) menuEl.classList.add('open');
+          return;
+        }
+
+        const menuOpt = e.target.closest('[data-action="menu-opt"]');
+        if (menuOpt) {
+          const mid = menuOpt.dataset.mid;
+          const type = menuOpt.dataset.type;
+          const meeting = activeCourse.meetings.find((item) => item.id === mid);
+          activeTargetMeetingId = mid;
+          document.querySelectorAll('.add-create-menu').forEach((m) => m.classList.remove('open'));
+
+          if (type === 'file') {
+            localFileInput.click();
+          } else if (type === 'link') {
+            openModal('link');
+          } else if (type === 'drive') {
+            openModal('drive');
+          } else if (type === 'create-docs') {
+            const state = getSubmissionState(mid);
+            state.items.push({
+              type: 'docs',
+              name: `${savedName} - Laporan Pertemuan ${meeting ? meeting.number : ''}`,
+              subtitle: 'Google Dokumen',
+              url: 'https://docs.google.com/document/create'
+            });
+            saveSubmissionState(mid, state);
+            window.open('https://docs.google.com/document/create', '_blank', 'noopener');
+          } else if (type === 'create-sheets') {
+            const state = getSubmissionState(mid);
+            state.items.push({
+              type: 'sheets',
+              name: `${savedName} - Spreadsheet Pertemuan ${meeting ? meeting.number : ''}`,
+              subtitle: 'Google Spreadsheet',
+              url: 'https://docs.google.com/spreadsheets/create'
+            });
+            saveSubmissionState(mid, state);
+            window.open('https://docs.google.com/spreadsheets/create', '_blank', 'noopener');
+          } else if (type === 'create-slides') {
+            const state = getSubmissionState(mid);
+            state.items.push({
+              type: 'slides',
+              name: `${savedName} - Presentasi Pertemuan ${meeting ? meeting.number : ''}`,
+              subtitle: 'Google Slide',
+              url: 'https://docs.google.com/presentation/create'
+            });
+            saveSubmissionState(mid, state);
+            window.open('https://docs.google.com/presentation/create', '_blank', 'noopener');
+          }
+          return;
+        }
+
+        const submitBtn = e.target.closest('[data-action="toggle-submit"]');
+        if (submitBtn) {
+          const mid = submitBtn.dataset.mid;
+          const state = getSubmissionState(mid);
+          state.submitted = !state.submitted;
+          saveSubmissionState(mid, state);
+          return;
+        }
       });
-      document.addEventListener('click', () => addCreateMenu.classList.remove('open'));
 
+      // SUBMIT JAWABAN PERTANYAAN DISKUSI
+      listContainer.addEventListener('submit', (e) => {
+        const form = e.target.closest('[data-action="submit-answer"]');
+        if (!form) return;
+        e.preventDefault();
+        const mid = form.dataset.mid;
+        const input = form.querySelector('.question-input');
+        const text = input.value.trim();
+        if (!text) return;
+        const list = getAnswers(mid);
+        list.push({ author: savedName, time: 'Baru saja', text });
+        saveAnswers(mid, list);
+      });
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.add-create-menu').forEach((m) => m.classList.remove('open'));
+      });
+
+      // TAB FILTER
+      const tabBtns = document.querySelectorAll('.class-tab-btn');
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTabFilter = btn.dataset.tab;
+          renderMeetings();
+        });
+      });
+
+      // MODAL LINK & GOOGLE DRIVE
       const modal = document.getElementById('attachmentModal');
       const modalTitle = document.getElementById('modalTitle');
       const modalDesc = document.getElementById('modalDesc');
@@ -920,23 +1258,27 @@
 
       document.querySelectorAll('.drive-item-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          submissionState.items.push({
+          if (!activeTargetMeetingId) return;
+          const state = getSubmissionState(activeTargetMeetingId);
+          state.items.push({
             type: btn.dataset.driveType,
             name: btn.dataset.driveName,
             subtitle: 'Google Drive',
             url: btn.dataset.driveUrl
           });
           modal.classList.remove('open');
-          saveSubmission();
+          saveSubmissionState(activeTargetMeetingId, state);
         });
       });
 
       document.getElementById('confirmModalBtn').addEventListener('click', () => {
+        if (!activeTargetMeetingId) return;
+        const state = getSubmissionState(activeTargetMeetingId);
         if (currentModalMode === 'link') {
           const title = document.getElementById('linkTitleInput').value.trim() || 'Tautan Tugas Mahasiswa';
           const url = document.getElementById('linkUrlInput').value.trim();
           if (!url) return;
-          submissionState.items.push({
+          state.items.push({
             type: 'link',
             badge: 'LINK',
             name: title,
@@ -946,7 +1288,7 @@
         } else {
           const driveUrl = document.getElementById('customDriveUrl').value.trim();
           if (!driveUrl) return;
-          submissionState.items.push({
+          state.items.push({
             type: 'drive',
             name: 'Lampiran Google Drive',
             subtitle: driveUrl,
@@ -954,57 +1296,17 @@
           });
         }
         modal.classList.remove('open');
-        saveSubmission();
-      });
-
-      document.querySelectorAll('.menu-option').forEach((opt) => {
-        opt.addEventListener('click', () => {
-          const action = opt.dataset.action;
-          addCreateMenu.classList.remove('open');
-
-          if (action === 'file') {
-            localFileInput.click();
-          } else if (action === 'link') {
-            openModal('link');
-          } else if (action === 'drive') {
-            openModal('drive');
-          } else if (action === 'create-docs') {
-            submissionState.items.push({
-              type: 'docs',
-              name: `${savedName} - Laporan ${activeCourse.name}`,
-              subtitle: 'Google Dokumen',
-              url: 'https://docs.google.com/document/create'
-            });
-            saveSubmission();
-            window.open('https://docs.google.com/document/create', '_blank', 'noopener');
-          } else if (action === 'create-sheets') {
-            submissionState.items.push({
-              type: 'sheets',
-              name: `${savedName} - Spreadsheet ${activeCourse.name}`,
-              subtitle: 'Google Spreadsheet',
-              url: 'https://docs.google.com/spreadsheets/create'
-            });
-            saveSubmission();
-            window.open('https://docs.google.com/spreadsheets/create', '_blank', 'noopener');
-          } else if (action === 'create-slides') {
-            submissionState.items.push({
-              type: 'slides',
-              name: `${savedName} - Presentasi ${activeCourse.name}`,
-              subtitle: 'Google Slide',
-              url: 'https://docs.google.com/presentation/create'
-            });
-            saveSubmission();
-            window.open('https://docs.google.com/presentation/create', '_blank', 'noopener');
-          }
-        });
+        saveSubmissionState(activeTargetMeetingId, state);
       });
 
       localFileInput.addEventListener('change', (e) => {
+        if (!activeTargetMeetingId) return;
+        const state = getSubmissionState(activeTargetMeetingId);
         const files = Array.from(e.target.files || []);
         files.forEach((f) => {
           const sizeKB = Math.max(1, Math.round(f.size / 1024));
           const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
-          submissionState.items.push({
+          state.items.push({
             type: 'file',
             badge: ext,
             name: f.name,
@@ -1013,12 +1315,7 @@
           });
         });
         localFileInput.value = '';
-        saveSubmission();
-      });
-
-      submitWorkBtn.addEventListener('click', () => {
-        submissionState.submitted = !submissionState.submitted;
-        saveSubmission();
+        saveSubmissionState(activeTargetMeetingId, state);
       });
 
       setTimeout(() => document.body.classList.remove('is-loading'), 420);
