@@ -29,6 +29,15 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { background-color: var(--bg-page); color: var(--text-dark); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; overflow-x: hidden; }
 
+    /* BLOKIR PRINT HALAMAN SAAT QUIZ AKTIF */
+    @media print {
+      body.quiz-protected-mode * { display: none !important; }
+      body.quiz-protected-mode::after {
+        content: "Mencetak atau menyimpan halaman Quiz tidak diizinkan.";
+        display: block; padding: 40px; font-size: 18px; font-weight: 700; color: #000;
+      }
+    }
+
     /* SKELETON */
     .skel-box {
       display: inline-block;
@@ -69,26 +78,14 @@
     .logout-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #475569; font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
     .logout-btn:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
 
-    /* TOPBAR */
+    /* MAIN WRAPPER & MOBILE MENU BUTTON */
     .main-wrapper { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
-    .topbar {
-      height: var(--topbar-h); background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      border-bottom: 1px solid #cbd5e1; padding: 0 32px; display: flex; align-items: center;
-      justify-content: space-between; position: sticky; top: 0; z-index: 45;
-      box-shadow: 0 8px 26px -4px rgba(11, 31, 58, 0.09);
+    .mobile-floating-menu {
+      display: none; position: fixed; top: 14px; left: 14px; z-index: 48;
+      width: 40px; height: 40px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: var(--navy); place-items: center; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(11, 31, 58, 0.12);
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .menu-toggle { display: none; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 9px; background: #ffffff; color: var(--navy); place-items: center; cursor: pointer; }
-    .breadcrumb { font-size: 13px; color: var(--text-muted); }
-    .breadcrumb a { color: var(--blue-primary); text-decoration: none; font-weight: 600; }
-    .breadcrumb a:hover { text-decoration: underline; }
-    .breadcrumb strong { color: var(--navy); font-weight: 600; }
-    .topbar-right { display: flex; align-items: center; gap: 14px; }
-    .semester-pill { padding: 5px 12px; border-radius: 999px; background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--blue-primary); font-size: 11.5px; font-weight: 600; }
-    .user-chip { display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 5px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; }
-    .user-avatar-wrap { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--blue-primary) 0%, var(--navy) 100%); color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
-    .user-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .user-chip span { font-size: 12.5px; font-weight: 600; color: var(--navy); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* CONTENT AREA */
     .content-area { padding: 28px 32px 48px; max-width: 1360px; width: 100%; margin: 0 auto; }
@@ -121,557 +118,459 @@
        1 TOMBOL DROPDOWN SORTIR & FILTER
        ===================================================================== */
     .sort-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
     }
-
-    .sort-dropdown-wrap {
-      position: relative;
-      display: inline-block;
-    }
-
+    .sort-dropdown-wrap { position: relative; display: inline-block; }
     .btn-sort-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: var(--navy);
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-      transition: all 0.2s ease;
+      display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px;
+      border-radius: 12px; border: 1px solid #cbd5e1; background: #ffffff;
+      color: var(--navy); font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); transition: all 0.2s ease;
     }
-
-    .btn-sort-trigger:hover {
-      border-color: var(--blue-primary);
-      background: var(--blue-soft);
-      color: var(--blue-primary);
-    }
-
-    .sort-active-badge {
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue-primary);
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
+    .btn-sort-trigger:hover { border-color: var(--blue-primary); background: var(--blue-soft); color: var(--blue-primary); }
+    .sort-active-badge { padding: 2px 9px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-primary); font-size: 11.5px; font-weight: 700; }
     .sort-dropdown-menu {
-      position: absolute;
-      left: 0;
-      top: calc(100% + 8px);
-      width: 270px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 8px;
-      z-index: 60;
-      box-shadow: 0 20px 40px -8px rgba(11, 31, 58, 0.22);
-      display: none;
-    }
-
-    .sort-dropdown-menu.open {
-      display: block;
-      animation: menuDrop 0.18s ease-out;
-    }
-
-    .sort-group-label {
-      padding: 6px 10px 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #94a3b8;
-    }
-
-    .sort-option-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: none;
-      background: transparent;
-      color: var(--text-dark);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .sort-option-btn:hover {
-      background: var(--blue-soft);
-      color: var(--blue-primary);
-    }
-
-    .sort-option-btn.selected {
-      background: var(--blue-soft);
-      color: var(--blue-primary);
-      font-weight: 700;
-    }
-
-    .sort-check {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--blue-primary);
-    }
-
-    .sort-divider {
-      height: 1px;
-      background: #e2e8f0;
-      margin: 6px 4px;
-    }
-
-    .list-count-caption {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    /* =====================================================================
-       HALAMAN 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ
-       ===================================================================== */
-    .pertemuan-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .pertemuan-card-link {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 20px 24px;
-      background: #ffffff;
-      border: 1px solid #dbe4f0;
-      border-radius: 16px;
-      box-shadow: 0 8px 22px -5px rgba(11, 31, 58, 0.06), 0 3px 8px -2px rgba(15, 23, 42, 0.03);
-      cursor: pointer;
-      text-align: left;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    .pertemuan-card-link:hover {
-      border-color: var(--blue-primary);
-      background: #f8fafc;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 28px -6px rgba(29, 78, 216, 0.14);
-    }
-
-    .pertemuan-card-link.is-late-slot {
-      border-left: 4px solid #e11d48;
-    }
-
-    .pertemuan-card-link.is-late-slot:hover {
-      border-color: #e11d48;
-      box-shadow: 0 14px 28px -6px rgba(225, 29, 72, 0.14);
-    }
-
-    .pertemuan-title-group {
-      display: flex;
-      align-items: flex-start;
-      gap: 15px;
-      min-width: 0;
-    }
-
-    .pertemuan-badge {
-      padding: 6px 13px;
-      border-radius: 9px;
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-border);
-      color: var(--blue-primary);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-      margin-top: 2px;
-      transition: all 0.2s ease;
-    }
-
-    .pertemuan-badge.badge-late {
-      background: #ffe4e6;
-      border-color: #fecdd3;
-      color: #be123c;
-    }
-
-    .pertemuan-badge.badge-diskusi {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-      color: #15803d;
-    }
-
-    .pertemuan-badge.badge-quiz {
-      background: #f5f3ff;
-      border-color: #ddd6fe;
-      color: #6d28d9;
-    }
-
-    .pertemuan-card-link:hover .pertemuan-badge:not(.badge-late):not(.badge-diskusi):not(.badge-quiz) {
-      background: var(--blue-primary);
-      border-color: var(--blue-primary);
-      color: #ffffff;
-    }
-
-    .pertemuan-info-col {
-      min-width: 0;
-    }
-
-    .pertemuan-judul {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16.5px;
-      font-weight: 700;
-      color: var(--navy);
-      line-height: 1.35;
-      margin-bottom: 5px;
-    }
-
-    .pertemuan-dates-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .date-dot {
-      color: #cbd5e1;
-    }
-
-    .deadline-text-expired {
-      color: #be123c;
-      font-weight: 600;
-    }
-
-    .pertemuan-right-meta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .pertemuan-status-mini {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: var(--text-muted);
-    }
-
-    .pertemuan-status-mini.done {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .pertemuan-status-mini.late-tag {
-      background: #ffe4e6;
-      color: #be123c;
-    }
-
-    .pertemuan-status-mini.expired-tag {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .pertemuan-arrow-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: #f1f5f9;
-      color: var(--navy);
-      display: grid;
-      place-items: center;
-      transition: all 0.2s ease;
-    }
-
-    .pertemuan-card-link:hover .pertemuan-arrow-icon {
-      background: var(--blue-soft);
-      color: var(--blue-primary);
-      transform: translateX(3px);
-    }
-
-    /* =====================================================================
-       HALAMAN 2: DETAIL PERTEMUAN / SLOT TERPILIH
-       ===================================================================== */
-    .detail-view-section {
-      animation: pageSwapIn 0.24s ease-out;
-    }
-
-    @keyframes pageSwapIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .btn-back-pertemuan {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 11px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: var(--navy);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-      transition: all 0.2s ease;
-    }
-
-    .btn-back-pertemuan:hover {
-      background: var(--blue-soft);
-      border-color: var(--blue-primary);
-      color: var(--blue-primary);
-    }
-
-    /* MAIN 2-COLUMN GRID (LAPTOP/DESKTOP) */
-    .class-grid { display: grid; grid-template-columns: 1fr 375px; gap: 22px; align-items: start; }
-
-    /* STREAM FEED */
-    .feed-stack { display: flex; flex-direction: column; gap: 18px; }
-    .feed-card {
-      background: #ffffff; border: 1px solid #dbe4f0;
-      border-left: 4px solid var(--blue-primary);
-      border-radius: 16px; padding: 22px 24px;
-      box-shadow: 0 10px 25px -5px rgba(11, 31, 58, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
-      transition: all 0.22s ease;
-    }
-    .feed-card.question-card { border-left-color: #0b1f3a; }
-    .feed-card.late-card { border-left-color: #e11d48; }
-    .feed-card:hover { border-color: #93c5fd; }
-
-    .feed-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
-    .feed-title-wrap h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--navy); line-height: 1.35; }
-    .feed-title-wrap small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 3px; }
-    .feed-type-pill {
-      padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: var(--blue-soft); color: var(--blue-primary); border: 1px solid var(--blue-border);
-      flex-shrink: 0;
-    }
-    .feed-type-pill.late {
-      background: #ffe4e6; color: #be123c; border-color: #fecdd3;
-    }
-    .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 16px; }
-
-    /* LAMPIRAN GOOGLE WORKSPACE DARI DOSEN */
-    .lecturer-attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-    .lec-file-chip {
-      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
-      border-radius: 12px; border: 1px solid #dbe4f0; background: #f8fafc;
-      text-decoration: none; color: var(--navy); transition: all 0.2s ease;
-    }
-    .lec-file-chip:hover { border-color: var(--blue-primary); background: var(--blue-soft); transform: translateY(-1px); }
-    .google-app-logo { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
-    .lec-file-info { min-width: 0; }
-    .lec-file-info b {
-      display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .lec-file-info small { font-size: 11px; color: var(--text-muted); }
-
-    /* JAWABAN PERTANYAAN */
-    .question-box {
-      padding-top: 14px; border-top: 1px solid #e2e8f0;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .question-input-row { display: flex; gap: 10px; }
-    .question-input {
-      flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
-      font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s;
-    }
-    .question-input:focus { border-color: var(--blue-primary); }
-    .btn-primary-sm {
-      padding: 10px 16px; border-radius: 10px; border: none;
-      background: var(--blue-primary); color: #ffffff; font-family: inherit;
-      font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s;
-    }
-    .btn-primary-sm:hover { background: var(--blue-hover); }
-    .btn-primary-sm:disabled {
-      background: #cbd5e1; color: #64748b; cursor: not-allowed;
-    }
-    .answer-list { display: flex; flex-direction: column; gap: 8px; }
-    .answer-item {
-      padding: 10px 14px; border-radius: 10px; background: #f8fafc;
-      border: 1px solid #e2e8f0; font-size: 12.5px;
-    }
-    .answer-item b { color: var(--navy); }
-
-    /* PANEL KANAN: TUGAS ANDA (DESKTOP STICKY SIDEBAR) */
-    .submission-panel {
-      background: #ffffff; border: 1px solid #dbe4f0; border-radius: 18px;
-      padding: 22px; position: sticky; top: 92px;
-      box-shadow: 0 12px 28px -6px rgba(11, 31, 58, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
-    }
-    .sub-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .sub-panel-header h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); }
-    .sub-status-pill {
-      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;
-    }
-    .sub-status-pill.submitted { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
-    .sub-status-pill.expired { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-
-    .sub-task-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
-    .sub-deadline-box {
-      font-size: 11.5px; font-weight: 600; color: #475569;
-      margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
-    }
-    .sub-deadline-box.expired {
-      color: #b91c1c;
-    }
-
-    /* DAFTAR LAMPIRAN MAHASISWA */
-    .attached-items-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
-    .attached-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 12px; border: 1px solid #dbe4f0;
-      background: #f8fafc; transition: all 0.2s ease;
-    }
-    .attached-item:hover { border-color: #93c5fd; background: #eff6ff; }
-    .attached-item-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .att-badge-text {
-      padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 800;
-      background: #dbeafe; color: #1d4ed8; flex-shrink: 0; letter-spacing: 0.4px;
-    }
-
-    .att-meta { min-width: 0; }
-    .att-meta b {
-      display: block; font-size: 12.5px; font-weight: 600; color: var(--navy);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .att-meta small {
-      display: block; font-size: 11px; color: var(--text-muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .att-remove-btn {
-      width: 28px; height: 28px; border-radius: 8px; border: none;
-      background: transparent; color: #94a3b8; cursor: pointer;
-      display: grid; place-items: center; flex-shrink: 0; font-size: 13px;
-    }
-    .att-remove-btn:hover { background: #fee2e2; color: #dc2626; }
-
-    .empty-attach-box {
-      padding: 16px 14px; border-radius: 12px; border: 1.5px dashed #cbd5e1;
-      text-align: center; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
-    }
-
-    /* DROPDOWN + TAMBAH ATAU BUAT */
-    .add-create-wrapper { position: relative; margin-bottom: 10px; }
-    .btn-add-create {
-      width: 100%; padding: 11px 16px; border-radius: 11px;
-      border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--blue-primary);
-      font-family: inherit; font-size: 13.5px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      cursor: pointer; transition: all 0.2s ease;
-    }
-    .btn-add-create:hover { background: var(--blue-soft); border-color: var(--blue-primary); }
-
-    .add-create-menu {
-      position: absolute; left: 0; right: 0; top: calc(100% + 8px);
+      position: absolute; left: 0; top: calc(100% + 8px); width: 270px;
       background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
-      padding: 8px; z-index: 60;
-      box-shadow: 0 20px 40px -8px rgba(11, 31, 58, 0.22);
-      display: none;
+      padding: 8px; z-index: 60; box-shadow: 0 20px 40px -8px rgba(11, 31, 58, 0.22); display: none;
     }
-    .add-create-menu.open { display: block; animation: menuDrop 0.18s ease-out; }
-    @keyframes menuDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .menu-group-title {
-      padding: 6px 10px 4px; font-size: 10.5px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8;
-    }
-    .menu-option {
-      width: 100%; display: flex; align-items: center; gap: 11px;
+    .sort-dropdown-menu.open { display: block; animation: menuDrop 0.18s ease-out; }
+    .sort-group-label { padding: 6px 10px 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; }
+    .sort-option-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
       padding: 9px 11px; border-radius: 9px; border: none; background: transparent;
       color: var(--text-dark); font-family: inherit; font-size: 13px; font-weight: 500;
       text-align: left; cursor: pointer; transition: background 0.15s;
     }
+    .sort-option-btn:hover { background: var(--blue-soft); color: var(--blue-primary); }
+    .sort-option-btn.selected { background: var(--blue-soft); color: var(--blue-primary); font-weight: 700; }
+    .sort-check { font-size: 13px; font-weight: 800; color: var(--blue-primary); }
+    .sort-divider { height: 1px; background: #e2e8f0; margin: 6px 4px; }
+    .list-count-caption { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+
+    /* =====================================================================
+       HALAMAN 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ
+       ===================================================================== */
+    .pertemuan-list { display: flex; flex-direction: column; gap: 14px; }
+    .pertemuan-card-link {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 20px 24px; background: #ffffff; border: 1px solid #dbe4f0;
+      border-radius: 16px; box-shadow: 0 8px 22px -5px rgba(11, 31, 58, 0.06), 0 3px 8px -2px rgba(15, 23, 42, 0.03);
+      cursor: pointer; text-align: left; font-family: inherit; transition: all 0.2s ease;
+    }
+    .pertemuan-card-link:hover { border-color: var(--blue-primary); background: #f8fafc; transform: translateY(-2px); box-shadow: 0 14px 28px -6px rgba(29, 78, 216, 0.14); }
+    .pertemuan-card-link.is-late-slot { border-left: 4px solid #e11d48; }
+    .pertemuan-card-link.is-late-slot:hover { border-color: #e11d48; box-shadow: 0 14px 28px -6px rgba(225, 29, 72, 0.14); }
+    .pertemuan-title-group { display: flex; align-items: flex-start; gap: 15px; min-width: 0; }
+    .pertemuan-badge {
+      padding: 6px 13px; border-radius: 9px; background: var(--blue-soft); border: 1px solid var(--blue-border);
+      color: var(--blue-primary); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px;
+      font-weight: 800; white-space: nowrap; flex-shrink: 0; margin-top: 2px; transition: all 0.2s ease;
+    }
+    .pertemuan-badge.badge-late { background: #ffe4e6; border-color: #fecdd3; color: #be123c; }
+    .pertemuan-badge.badge-diskusi { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .pertemuan-badge.badge-quiz { background: #f5f3ff; border-color: #ddd6fe; color: #6d28d9; }
+    .pertemuan-card-link:hover .pertemuan-badge:not(.badge-late):not(.badge-diskusi):not(.badge-quiz) { background: var(--blue-primary); border-color: var(--blue-primary); color: #ffffff; }
+    .pertemuan-info-col { min-width: 0; }
+    .pertemuan-judul { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--navy); line-height: 1.35; margin-bottom: 5px; }
+    .pertemuan-dates-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); }
+    .date-dot { color: #cbd5e1; }
+    .deadline-text-expired { color: #be123c; font-weight: 600; }
+    .pertemuan-right-meta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .pertemuan-status-mini { font-size: 11.5px; font-weight: 600; padding: 4px 11px; border-radius: 999px; background: #f1f5f9; color: var(--text-muted); }
+    .pertemuan-status-mini.done { background: #dcfce7; color: #15803d; }
+    .pertemuan-status-mini.late-tag { background: #ffe4e6; color: #be123c; }
+    .pertemuan-status-mini.expired-tag { background: #fee2e2; color: #b91c1c; }
+    .pertemuan-arrow-icon { width: 32px; height: 32px; border-radius: 9px; background: #f1f5f9; color: var(--navy); display: grid; place-items: center; transition: all 0.2s ease; }
+    .pertemuan-card-link:hover .pertemuan-arrow-icon { background: var(--blue-soft); color: var(--blue-primary); transform: translateX(3px); }
+
+    /* =====================================================================
+       HALAMAN 2: DETAIL PERTEMUAN / SLOT / QUIZ TERPILIH
+       ===================================================================== */
+    .detail-view-section { animation: pageSwapIn 0.24s ease-out; }
+    @keyframes pageSwapIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .detail-topbar-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .btn-back-pertemuan {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+      border-radius: 11px; border: 1px solid #cbd5e1; background: #ffffff;
+      color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); transition: all 0.2s ease;
+    }
+    .btn-back-pertemuan:hover { background: var(--blue-soft); border-color: var(--blue-primary); color: var(--blue-primary); }
+
+    /* MAIN 2-COLUMN GRID (LAPTOP/DESKTOP) */
+    .class-grid { display: grid; grid-template-columns: 1fr 375px; gap: 22px; align-items: start; }
+    .class-grid.single-col-quiz { grid-template-columns: 1fr; max-width: 920px; }
+
+    /* STREAM FEED */
+    .feed-stack { display: flex; flex-direction: column; gap: 18px; }
+    .feed-card {
+      background: #ffffff; border: 1px solid #dbe4f0; border-left: 4px solid var(--blue-primary);
+      border-radius: 16px; padding: 22px 24px;
+      box-shadow: 0 10px 25px -5px rgba(11, 31, 58, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+      transition: all 0.22s ease;
+    }
+    .feed-card.late-card { border-left-color: #e11d48; }
+    .feed-card.quiz-card { border-left-color: #6d28d9; }
+
+    .feed-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+    .feed-title-wrap h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+    .feed-title-wrap small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .feed-type-pill { padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--blue-soft); color: var(--blue-primary); border: 1px solid var(--blue-border); flex-shrink: 0; }
+    .feed-type-pill.late { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+    .feed-type-pill.quiz { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .feed-body { font-size: 13.5px; color: #334155; margin-bottom: 16px; }
+
+    /* =====================================================================
+       QUIZ INTERAKTIF: PILIHAN GANDA, ACAK PER AKUN, COUNTDOWN, ANTI-SCREENSHOT
+       ===================================================================== */
+    .quiz-shield-container {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    .quiz-sticky-bar {
+      position: sticky;
+      top: 14px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0b1f3a 0%, #1e1b4b 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 26px -6px rgba(11, 31, 58, 0.28);
+      flex-wrap: wrap;
+    }
+
+    .quiz-timer-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-timer-badge {
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz-timer-badge.warning {
+      background: #dc2626;
+      border-color: #fca5a5;
+      animation: timerPulse 1s infinite;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .quiz-security-note {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.82);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quiz-watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: space-around;
+      justify-content: space-around;
+      opacity: 0.06;
+    }
+
+    .quiz-watermark-text {
+      transform: rotate(-22deg);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0b1f3a;
+      padding: 28px 18px;
+      white-space: nowrap;
+    }
+
+    .quiz-questions-stack {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-q-card {
+      background: #ffffff;
+      border: 1px solid #dbe4f0;
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 22px -6px rgba(11, 31, 58, 0.06);
+    }
+
+    .quiz-q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q-num {
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: #f5f3ff;
+      color: #6d28d9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .quiz-q-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .quiz-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quiz-option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .quiz-option-label:hover {
+      border-color: #8b5cf6;
+      background: #f5f3ff;
+    }
+
+    .quiz-option-label input[type="radio"] {
+      accent-color: #6d28d9;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .quiz-option-label.selected {
+      border-color: #6d28d9;
+      background: #f5f3ff;
+    }
+
+    .quiz-option-label.correct-ans {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .quiz-option-label.wrong-ans {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .quiz-opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .quiz-opt-text {
+      font-size: 13.5px;
+      color: var(--text-dark);
+    }
+
+    .quiz-score-banner {
+      background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+      border: 1.5px solid #c4b5fd;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-score-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #6d28d9;
+    }
+
+    /* OVERLAY BLUR SAAT SCREENSHOT / PINDAH JENDELA */
+    .screenshot-privacy-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 58, 0.96);
+      backdrop-filter: blur(18px);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #ffffff;
+    }
+
+    .screenshot-privacy-overlay.active {
+      display: flex;
+    }
+
+    .screenshot-privacy-overlay h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .screenshot-privacy-overlay p {
+      font-size: 14px;
+      color: #cbd5e1;
+      max-width: 440px;
+      margin-bottom: 18px;
+    }
+
+    /* LAMPIRAN GOOGLE WORKSPACE DARI DOSEN */
+    .lecturer-attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .lec-file-chip { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; border: 1px solid #dbe4f0; background: #f8fafc; text-decoration: none; color: var(--navy); transition: all 0.2s ease; }
+    .lec-file-chip:hover { border-color: var(--blue-primary); background: var(--blue-soft); transform: translateY(-1px); }
+    .google-app-logo { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+    .lec-file-info { min-width: 0; }
+    .lec-file-info b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lec-file-info small { font-size: 11px; color: var(--text-muted); }
+
+    /* JAWABAN PERTANYAAN DISKUSI */
+    .question-box { padding-top: 14px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px; }
+    .question-input-row { display: flex; gap: 10px; }
+    .question-input { flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s; }
+    .question-input:focus { border-color: var(--blue-primary); }
+    .btn-primary-sm { padding: 10px 16px; border-radius: 10px; border: none; background: var(--blue-primary); color: #ffffff; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-primary-sm:hover { background: var(--blue-hover); }
+    .btn-primary-sm:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .answer-list { display: flex; flex-direction: column; gap: 8px; }
+    .answer-item { padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12.5px; }
+    .answer-item b { color: var(--navy); }
+
+    /* PANEL KANAN: TUGAS ANDA */
+    .submission-panel {
+      background: #ffffff; border: 1px solid #dbe4f0; border-radius: 18px;
+      padding: 22px; position: sticky; top: 24px;
+      box-shadow: 0 12px 28px -6px rgba(11, 31, 58, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+    }
+    .sub-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .sub-panel-header h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); }
+    .sub-status-pill { padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .sub-status-pill.submitted { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .sub-status-pill.expired { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .sub-task-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .sub-deadline-box { font-size: 11.5px; font-weight: 600; color: #475569; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    .sub-deadline-box.expired { color: #b91c1c; }
+
+    /* DAFTAR LAMPIRAN MAHASISWA */
+    .attached-items-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .attached-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #dbe4f0; background: #f8fafc; transition: all 0.2s ease; }
+    .attached-item:hover { border-color: #93c5fd; background: #eff6ff; }
+    .attached-item-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .att-badge-text { padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 800; background: #dbeafe; color: #1d4ed8; flex-shrink: 0; letter-spacing: 0.4px; }
+    .att-meta { min-width: 0; }
+    .att-meta b { display: block; font-size: 12.5px; font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .att-meta small { display: block; font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .att-remove-btn { width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: #94a3b8; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; font-size: 13px; }
+    .att-remove-btn:hover { background: #fee2e2; color: #dc2626; }
+    .empty-attach-box { padding: 16px 14px; border-radius: 12px; border: 1.5px dashed #cbd5e1; text-align: center; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; }
+
+    /* DROPDOWN + TAMBAH ATAU BUAT */
+    .add-create-wrapper { position: relative; margin-bottom: 10px; }
+    .btn-add-create {
+      width: 100%; padding: 11px 16px; border-radius: 11px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; color: var(--blue-primary); font-family: inherit; font-size: 13.5px;
+      font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .btn-add-create:hover { background: var(--blue-soft); border-color: var(--blue-primary); }
+    .add-create-menu { position: absolute; left: 0; right: 0; top: calc(100% + 8px); background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 8px; z-index: 60; box-shadow: 0 20px 40px -8px rgba(11, 31, 58, 0.22); display: none; }
+    .add-create-menu.open { display: block; animation: menuDrop 0.18s ease-out; }
+    @keyframes menuDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .menu-group-title { padding: 6px 10px 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; }
+    .menu-option { width: 100%; display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 9px; border: none; background: transparent; color: var(--text-dark); font-family: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: background 0.15s; }
     .menu-option:hover { background: var(--blue-soft); color: var(--blue-primary); }
     .menu-option img { width: 19px; height: 19px; object-fit: contain; flex-shrink: 0; }
-    .menu-tag {
-      display: inline-block; width: 19px; text-align: center;
-      font-size: 11px; font-weight: 800; color: var(--blue-primary); flex-shrink: 0;
-    }
+    .menu-tag { display: inline-block; width: 19px; text-align: center; font-size: 11px; font-weight: 800; color: var(--blue-primary); flex-shrink: 0; }
     .menu-divider { height: 1px; background: #e2e8f0; margin: 6px 4px; }
 
     .btn-submit-work {
       width: 100%; padding: 12px 16px; border-radius: 11px; border: none;
       background: linear-gradient(135deg, #1d4ed8 0%, #0b1f3a 100%);
       color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 700;
-      cursor: pointer; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28);
-      transition: all 0.2s ease;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28); transition: all 0.2s ease;
     }
     .btn-submit-work:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.36); }
     .btn-submit-work.unsubmit { background: #f1f5f9; color: var(--navy); border: 1px solid #cbd5e1; box-shadow: none; }
-    .btn-submit-work:disabled,
-    .btn-submit-work.expired-disabled {
-      background: #e2e8f0 !important;
-      color: #64748b !important;
-      border: 1px solid #cbd5e1 !important;
-      box-shadow: none !important;
-      cursor: not-allowed !important;
-      transform: none !important;
-    }
+    .btn-submit-work:disabled, .btn-submit-work.expired-disabled { background: #e2e8f0 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; cursor: not-allowed !important; transform: none !important; }
 
-    /* MODAL INPUT LINK / GOOGLE DRIVE PICKER */
-    .lms-modal-backdrop {
-      position: fixed; inset: 0; background: rgba(11, 31, 58, 0.55);
-      backdrop-filter: blur(3px); z-index: 100;
-      display: none; place-items: center; padding: 16px;
-    }
+    /* MODAL */
+    .lms-modal-backdrop { position: fixed; inset: 0; background: rgba(11, 31, 58, 0.55); backdrop-filter: blur(3px); z-index: 100; display: none; place-items: center; padding: 16px; }
     .lms-modal-backdrop.open { display: grid; }
-    .lms-modal-box {
-      width: 100%; max-width: 480px; background: #ffffff;
-      border-radius: 18px; border: 1px solid #cbd5e1; padding: 24px;
-      box-shadow: 0 24px 48px rgba(11, 31, 58, 0.28);
-    }
+    .lms-modal-box { width: 100%; max-width: 480px; background: #ffffff; border-radius: 18px; border: 1px solid #cbd5e1; padding: 24px; box-shadow: 0 24px 48px rgba(11, 31, 58, 0.28); }
     .modal-header-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
     .modal-header-row img { width: 24px; height: 24px; object-fit: contain; }
     .lms-modal-box h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); }
     .lms-modal-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
     .modal-field { margin-bottom: 14px; }
     .modal-field label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
-    .modal-field input {
-      width: 100%; padding: 10px 13px; border-radius: 10px;
-      border: 1px solid #cbd5e1; font-family: inherit; font-size: 13.5px;
-    }
+    .modal-field input { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 13.5px; }
     .drive-file-picker { display: flex; flex-direction: column; gap: 8px; max-height: 230px; overflow-y: auto; margin-bottom: 16px; }
-    .drive-item-btn {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 13px; border-radius: 11px; border: 1px solid #dbe4f0;
-      background: #f8fafc; cursor: pointer; text-align: left; font-family: inherit;
-    }
+    .drive-item-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 13px; border-radius: 11px; border: 1px solid #dbe4f0; background: #f8fafc; cursor: pointer; text-align: left; font-family: inherit; }
     .drive-item-btn:hover { border-color: var(--blue-primary); background: var(--blue-soft); }
     .drive-item-left { display: flex; align-items: center; gap: 11px; }
     .drive-item-left img { width: 22px; height: 22px; object-fit: contain; }
-    .drive-select-tag {
-      padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
-      background: #dbeafe; color: #1d4ed8;
-    }
+    .drive-select-tag { padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #dbeafe; color: #1d4ed8; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-    .btn-cancel-modal {
-      padding: 9px 16px; border-radius: 10px; border: 1px solid #cbd5e1;
-      background: #ffffff; color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
+    .btn-cancel-modal { padding: 9px 16px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 
     /* DARK MODE */
     html[data-theme="dark"] .pertemuan-card-link,
@@ -679,34 +578,32 @@
     html[data-theme="dark"] .btn-sort-trigger,
     html[data-theme="dark"] .sort-dropdown-menu,
     html[data-theme="dark"] .feed-card,
+    html[data-theme="dark"] .quiz-q-card,
     html[data-theme="dark"] .submission-panel,
     html[data-theme="dark"] .lms-modal-box,
-    html[data-theme="dark"] .add-create-menu {
+    html[data-theme="dark"] .add-create-menu,
+    html[data-theme="dark"] .mobile-floating-menu {
       background-color: #111c33 !important;
       border-color: #1e293b !important;
-    }
-    html[data-theme="dark"] .pertemuan-card-link:hover {
-      background-color: #16233f !important;
-      border-color: #3b82f6 !important;
     }
     html[data-theme="dark"] .pertemuan-judul,
     html[data-theme="dark"] .btn-back-pertemuan,
     html[data-theme="dark"] .btn-sort-trigger,
     html[data-theme="dark"] .sort-option-btn,
     html[data-theme="dark"] .feed-title-wrap h3,
+    html[data-theme="dark"] .quiz-q-text,
+    html[data-theme="dark"] .quiz-opt-text,
     html[data-theme="dark"] .sub-panel-header h2,
     html[data-theme="dark"] .lec-file-info b,
     html[data-theme="dark"] .att-meta b,
     html[data-theme="dark"] .lms-modal-box h3,
     html[data-theme="dark"] .modal-field label,
     html[data-theme="dark"] .menu-option,
-    html[data-theme="dark"] .drive-item-btn b {
+    html[data-theme="dark"] .drive-item-btn b,
+    html[data-theme="dark"] .mobile-floating-menu {
       color: #f8fafc !important;
     }
-    html[data-theme="dark"] .feed-body,
-    html[data-theme="dark"] .answer-item {
-      color: #cbd5e1 !important;
-    }
+    html[data-theme="dark"] .quiz-option-label,
     html[data-theme="dark"] .lec-file-chip,
     html[data-theme="dark"] .attached-item,
     html[data-theme="dark"] .answer-item,
@@ -717,73 +614,34 @@
       border-color: #334155 !important;
       color: #e2e8f0 !important;
     }
-    html[data-theme="dark"] .menu-option:hover,
-    html[data-theme="dark"] .sort-option-btn:hover {
-      background-color: #1e293b !important;
-      color: #60a5fa !important;
+    html[data-theme="dark"] .quiz-option-label.selected {
+      background-color: #2e1065 !important;
+      border-color: #8b5cf6 !important;
     }
 
-    /* =====================================================================
-       KHUSUS LAYAR HP / MOBILE (<= 980px): UPLOAD TUGAS FIXED DI BAWAH LAYAR
-       ===================================================================== */
+    /* KHUSUS LAYAR HP / MOBILE (<= 980px): UPLOAD TUGAS FIXED DI BAWAH LAYAR */
     @media (max-width: 980px) {
-      .class-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .detail-view-section {
-        padding-bottom: 260px;
-      }
+      .class-grid:not(.single-col-quiz) { grid-template-columns: 1fr; }
+      .detail-view-section.has-fixed-panel { padding-bottom: 260px; }
 
       .submission-panel {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        top: auto;
-        z-index: 50;
-        border-radius: 20px 20px 0 0;
-        border-bottom: none;
-        padding: 16px 20px 20px;
-        box-shadow: 0 -12px 32px rgba(11, 31, 58, 0.16);
+        position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+        z-index: 50; border-radius: 20px 20px 0 0; border-bottom: none;
+        padding: 16px 20px 20px; box-shadow: 0 -12px 32px rgba(11, 31, 58, 0.16);
       }
-
-      .submission-panel .sub-task-caption {
-        margin-bottom: 2px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .submission-panel .sub-deadline-box {
-        margin-bottom: 10px;
-      }
-
-      .submission-panel .attached-items-list {
-        max-height: 86px;
-        overflow-y: auto;
-        margin-bottom: 10px;
-      }
-
-      .submission-panel .empty-attach-box {
-        padding: 10px;
-        margin-bottom: 10px;
-      }
-
-      .submission-panel .add-create-menu {
-        top: auto;
-        bottom: calc(100% + 8px);
-      }
+      .submission-panel .sub-task-caption { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .submission-panel .sub-deadline-box { margin-bottom: 10px; }
+      .submission-panel .attached-items-list { max-height: 86px; overflow-y: auto; margin-bottom: 10px; }
+      .submission-panel .empty-attach-box { padding: 10px; margin-bottom: 10px; }
+      .submission-panel .add-create-menu { top: auto; bottom: calc(100% + 8px); }
     }
 
     @media (max-width: 768px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .main-wrapper { margin-left: 0; }
-      .menu-toggle { display: grid; }
-      .topbar { padding: 0 16px; height: 64px; }
-      .semester-pill { display: none; }
-      .content-area { padding: 18px 16px 36px; }
+      .mobile-floating-menu { display: grid; }
+      .content-area { padding: 66px 16px 36px; }
       .class-hero { flex-direction: column; align-items: flex-start; padding: 22px; }
       .class-hero-meta { text-align: left; }
       .pertemuan-card-link { padding: 16px; }
@@ -794,7 +652,17 @@
 </head>
 
 <body class="is-loading">
+  <!-- LAYAR PROTEKSI ANTI-SCREENSHOT -->
+  <div class="screenshot-privacy-overlay" id="privacyShieldOverlay">
+    <h2>Tampilan Soal Disembunyikan</h2>
+    <p>Sistem mendeteksi percobaan tangkapan layar (Print Screen) atau perpindahan jendela saat Quiz berlangsung. Dilarang menyalin atau mengambil gambar soal.</p>
+    <button type="button" class="btn-primary-sm" id="resumeQuizBtn">Lanjutkan Mengerjakan Quiz</button>
+  </div>
+
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <button type="button" class="mobile-floating-menu" id="menuToggleBtn" aria-label="Buka menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
 
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -854,35 +722,18 @@
     </aside>
 
     <div class="main-wrapper">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Buka menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
-          <div class="breadcrumb" id="breadcrumbContainer">Kelas / <strong id="breadcrumbCourseName">Pemrograman Dasar</strong></div>
-        </div>
-
-        <div class="topbar-right">
-          <span class="semester-pill">TA 2026/2027</span>
-          <div class="user-chip real-content">
-            <div class="user-avatar-wrap" id="userAvatarContainer"><span id="userInitial">M</span></div>
-            <span id="userDisplayName">Mahasiswa CWE</span>
-          </div>
-        </div>
-      </header>
-
       <main class="content-area">
         <!-- HERO BANNER MATA KULIAH / SLOT AKTIF -->
         <section class="class-hero real-content">
           <div>
             <span class="class-hero-badge" id="heroClassBadge">TRPL 2024 · SEMESTER AKTIF</span>
             <h1 id="heroCourseTitle">Pemrograman Dasar</h1>
-            <p id="heroCourseDesc"></p>
+            <p id="heroCourseDesc">Pilih sortir atau klik salah satu daftar di bawah untuk masuk ke halaman materi, diskusi, quiz, dan pengumpulan tugas.</p>
           </div>
           <div class="class-hero-meta">
-            <span></span>
-            <b id="heroLecturerName"></b>
-            <small id="heroStudentCount"></small>
+            <span>Dosen Pengampu</span>
+            <b id="heroLecturerName">Laksmi Anindyati</b>
+            <small id="heroStudentCount">38 Mahasiswa Terdaftar</small>
           </div>
         </section>
 
@@ -945,8 +796,15 @@
 
         <!-- VIEW 2: HALAMAN KHUSUS ITEM TERPILIH -->
         <section id="pertemuanDetailView" class="detail-view-section real-content" style="display:none;">
-          <div class="class-grid">
-            <!-- KOLOM KIRI: TUGAS / MATERI / DISKUSI / QUIZ ITEM -->
+          <div class="detail-topbar-actions">
+            <button type="button" class="btn-back-pertemuan" id="backToMeetingsBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Kembali ke Daftar</span>
+            </button>
+          </div>
+
+          <div class="class-grid" id="detailClassGrid">
+            <!-- KOLOM KIRI: TUGAS / MATERI / DISKUSI / SOAL QUIZ -->
             <div class="feed-stack" id="detailFeedStack"></div>
 
             <!-- KOLOM KANAN (DESKTOP) / FIXED BAWAH (HP): PANEL PENGUMPULAN TUGAS -->
@@ -1036,8 +894,8 @@
       const coursesData = {
         '1': {
           name: 'Matematika Terapan',
-          lecturer: '',
-          students: '',
+          lecturer: 'Laksmi Anindyati',
+          students: '40 Mahasiswa Terdaftar',
           meetings: [
             {
               id: 'p1',
@@ -1109,9 +967,53 @@
               uploadedTimestamp: 1764568800000,
               deadline: '10 Des 2026, 21:00 WIB',
               deadlineISO: '2026-12-10T21:00:00+07:00',
-              taskDesc: 'Kerjakan soal evaluasi waktu terbatas (45 menit). Jika sudah selesai mengerjakan melalui tautan lembar soal di bawah, lampirkan bukti/lembar coretan pada panel Tugas Anda.',
-              attachments: [
-                { type: 'sheets', name: 'Lembar_Soal_Quiz_1_Matematika.xlsx', sub: 'Google Sheets · Lembar Evaluasi', url: 'https://docs.google.com/spreadsheets/u/0/' }
+              durationMinutes: 15,
+              taskDesc: 'Kerjakan soal pilihan ganda berikut sebelum waktu hitung mundur habis. Urutan soal dan pilihan jawaban diacak otomatis untuk setiap akun mahasiswa, serta layar dilindungi dari tangkapan layar.',
+              questions: [
+                {
+                  qid: 'mtk_q1',
+                  question: 'Syarat utama agar dua buah matriks A dan B dapat dikalikan (A × B) adalah...',
+                  options: [
+                    { key: 'a', text: 'Jumlah kolom matriks A sama dengan jumlah baris matriks B' },
+                    { key: 'b', text: 'Ordo matriks A dan matriks B harus sama persis' },
+                    { key: 'c', text: 'Determinan kedua matriks tidak boleh bernilai nol' },
+                    { key: 'd', text: 'Kedua matriks harus merupakan matriks persegi' }
+                  ],
+                  correctKey: 'a'
+                },
+                {
+                  qid: 'mtk_q2',
+                  question: 'Jika determinan suatu matriks persegi A bernilai 0 (det(A) = 0), maka matriks A disebut sebagai...',
+                  options: [
+                    { key: 'a', text: 'Matriks identitas' },
+                    { key: 'b', text: 'Matriks singular dan tidak memiliki invers' },
+                    { key: 'c', text: 'Matriks ortogonal' },
+                    { key: 'd', text: 'Matriks diagonal utama' }
+                  ],
+                  correctKey: 'b'
+                },
+                {
+                  qid: 'mtk_q3',
+                  question: 'Tujuan utama metode eliminasi Gauss-Jordan pada Sistem Persamaan Linear (SPL) adalah mengubah matriks augmented menjadi...',
+                  options: [
+                    { key: 'a', text: 'Matriks segitiga bawah murni' },
+                    { key: 'b', text: 'Matriks transpos simetris' },
+                    { key: 'c', text: 'Matriks eselon baris tereduksi' },
+                    { key: 'd', text: 'Matriks skalar kelipatan dua' }
+                  ],
+                  correctKey: 'c'
+                },
+                {
+                  qid: 'mtk_q4',
+                  question: 'Ciri sistem persamaan linear tidak memiliki solusi pada bentuk matriks eselon tereduksi adalah munculnya baris berbentuk...',
+                  options: [
+                    { key: 'a', text: '[ 1  0  0 | 0 ]' },
+                    { key: 'b', text: '[ 0  1  0 | 5 ]' },
+                    { key: 'c', text: '[ 0  0  0 | 0 ]' },
+                    { key: 'd', text: '[ 0  0  0 | k ] dengan k ≠ 0' }
+                  ],
+                  correctKey: 'd'
+                }
               ]
             }
           ]
@@ -1141,7 +1043,7 @@
               category: 'pertemuan',
               badgeLabel: 'Pertemuan 2',
               title: 'Modularisasi Fungsi & Struktur Data Array',
-              taskTitle: '',
+              taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
               uploadedDate: '23 Nov 2026',
               uploadedTimestamp: 1763856000000,
               deadline: '30 Nov 2026, 23:59 WIB',
@@ -1189,17 +1091,61 @@
               uploadedTimestamp: 1764568800000,
               deadline: '10 Des 2026, 20:00 WIB',
               deadlineISO: '2026-12-10T20:00:00+07:00',
-              taskDesc: 'Selesaikan studi kasus tracing kode Java pada lampiran berikut, kemudian kumpulkan jawaban Anda pada panel Tugas Anda.',
-              attachments: [
-                { type: 'docs', name: 'Soal_Quiz_1_Java.docx', sub: 'Google Docs · Lembar Soal', url: 'https://docs.google.com/document/u/0/' }
+              durationMinutes: 15,
+              taskDesc: 'Pilih jawaban paling tepat untuk setiap soal di bawah ini sebelum waktu hitung mundur berakhir.',
+              questions: [
+                {
+                  qid: 'pd_q1',
+                  question: 'Tipe data primitif di Java yang digunakan untuk menyimpan nilai logika true atau false adalah...',
+                  options: [
+                    { key: 'a', text: 'boolean' },
+                    { key: 'b', text: 'char' },
+                    { key: 'c', text: 'double' },
+                    { key: 'd', text: 'String' }
+                  ],
+                  correctKey: 'a'
+                },
+                {
+                  qid: 'pd_q2',
+                  question: 'Indeks elemen pertama pada sebuah array di bahasa pemrograman Java dimulai dari angka...',
+                  options: [
+                    { key: 'a', text: '1' },
+                    { key: 'b', text: '0' },
+                    { key: 'c', text: '-1' },
+                    { key: 'd', text: 'null' }
+                  ],
+                  correctKey: 'b'
+                },
+                {
+                  qid: 'pd_q3',
+                  question: 'Keyword pada method Java yang menandakan bahwa method tersebut tidak mengembalikan nilai balik adalah...',
+                  options: [
+                    { key: 'a', text: 'static' },
+                    { key: 'b', text: 'return' },
+                    { key: 'c', text: 'void' },
+                    { key: 'd', text: 'final' }
+                  ],
+                  correctKey: 'c'
+                },
+                {
+                  qid: 'pd_q4',
+                  question: 'Syarat mutlak sebelum menjalankan algoritma Binary Search pada sebuah array adalah...',
+                  options: [
+                    { key: 'a', text: 'Panjang array harus bilangan genap' },
+                    { key: 'b', text: 'Array hanya berisi bilangan positif' },
+                    { key: 'c', text: 'Array harus bertipe String' },
+                    { key: 'd', text: 'Elemen array harus sudah dalam keadaan terurut' }
+                  ],
+                  correctKey: 'd'
+                }
               ]
             }
           ]
         },
         '3': {
           name: 'Rekayasa Perangkat Lunak',
-          lecturer: '',
-          students: '',
+          lecturer: 'Dwi Prasetyo',
+          students: '36 Mahasiswa Terdaftar',
           meetings: [
             {
               id: 'p1',
@@ -1268,9 +1214,42 @@
               uploadedTimestamp: 1764568800000,
               deadline: '11 Des 2026, 21:00 WIB',
               deadlineISO: '2026-12-11T21:00:00+07:00',
-              taskDesc: 'Kerjakan soal evaluasi pemodelan sistem pada dokumen terlampir dan unggah hasilnya.',
-              attachments: [
-                { type: 'drive', name: 'Soal_Quiz_1_RPL.pdf', sub: 'Google Drive · Lembar Soal', url: 'https://drive.google.com' }
+              durationMinutes: 15,
+              taskDesc: 'Jawab seluruh pertanyaan pilihan ganda berikut sebelum waktu habis.',
+              questions: [
+                {
+                  qid: 'rpl_q1',
+                  question: 'Diagram UML yang menggambarkan interaksi antara aktor dengan fitur-fitur utama sistem disebut...',
+                  options: [
+                    { key: 'a', text: 'Use Case Diagram' },
+                    { key: 'b', text: 'Deployment Diagram' },
+                    { key: 'c', text: 'Component Diagram' },
+                    { key: 'd', text: 'Package Diagram' }
+                  ],
+                  correctKey: 'a'
+                },
+                {
+                  qid: 'rpl_q2',
+                  question: 'Pernyataan "Sistem harus mampu merespons permintaan login dalam waktu kurang dari 2 detik" termasuk kebutuhan...',
+                  options: [
+                    { key: 'a', text: 'Kebutuhan Fungsional' },
+                    { key: 'b', text: 'Kebutuhan Non-Fungsional (Performance)' },
+                    { key: 'c', text: 'Kebutuhan Antarmuka Perangkat Keras' },
+                    { key: 'd', text: 'Aturan Bisnis Keuangan' }
+                  ],
+                  correctKey: 'b'
+                },
+                {
+                  qid: 'rpl_q3',
+                  question: 'Pertemuan evaluasi di akhir setiap siklus Sprint pada kerangka kerja Scrum disebut...',
+                  options: [
+                    { key: 'a', text: 'Daily Standup' },
+                    { key: 'b', text: 'Backlog Grooming' },
+                    { key: 'c', text: 'Sprint Retrospective' },
+                    { key: 'd', text: 'Waterfall Sign-off' }
+                  ],
+                  correctKey: 'c'
+                }
               ]
             }
           ]
@@ -1286,7 +1265,7 @@
         if (el.dataset.kelasNav === kelasId) el.classList.add('active');
       });
 
-      // SIDEBAR & USER STATE
+      // SIDEBAR & USER IDENTITY (UNTUK SEED PENGACAKAN UNIK PER AKUN)
       const sidebar = document.getElementById('sidebar');
       const sidebarOverlay = document.getElementById('sidebarOverlay');
       const menuToggleBtn = document.getElementById('menuToggleBtn');
@@ -1296,18 +1275,7 @@
       let userObj = null;
       if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
       const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
-      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
-
-      document.getElementById('userDisplayName').textContent = savedName;
-      const avatarContainer = document.getElementById('userAvatarContainer');
-      if (avatarUrl) {
-        const img = document.createElement('img');
-        img.src = avatarUrl; img.alt = savedName; img.className = 'user-avatar-img'; img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { avatarContainer.innerHTML = `<span id="userInitial">${savedName.charAt(0).toUpperCase()}</span>`; };
-        avatarContainer.innerHTML = ''; avatarContainer.appendChild(img);
-      } else {
-        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
-      }
+      const savedAccountSeed = (userObj && (userObj.email || userObj.nim || userObj.id)) || savedName;
 
       menuToggleBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); });
       sidebarOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
@@ -1321,15 +1289,16 @@
       const listWrapper = document.getElementById('pertemuanListWrapper');
       const listView = document.getElementById('pertemuanListView');
       const detailView = document.getElementById('pertemuanDetailView');
+      const detailClassGrid = document.getElementById('detailClassGrid');
       const detailFeedStack = document.getElementById('detailFeedStack');
       const detailSubmissionPanel = document.getElementById('detailSubmissionPanel');
-      const breadcrumbContainer = document.getElementById('breadcrumbContainer');
       const heroClassBadge = document.getElementById('heroClassBadge');
       const heroCourseTitle = document.getElementById('heroCourseTitle');
       const heroCourseDesc = document.getElementById('heroCourseDesc');
       const heroLecturerName = document.getElementById('heroLecturerName');
       const heroStudentCount = document.getElementById('heroStudentCount');
       const localFileInput = document.getElementById('localFileInput');
+      const privacyShieldOverlay = document.getElementById('privacyShieldOverlay');
 
       // SORT & FILTER STATE
       const sortTriggerBtn = document.getElementById('sortTriggerBtn');
@@ -1338,8 +1307,10 @@
       const listCountCaption = document.getElementById('listCountCaption');
 
       let currentMeetingId = initialMeetingId;
-      let activeSortOrder = 'oldest'; // 'oldest' | 'newest'
-      let activeCategoryFilter = 'semua'; // 'semua' | 'pertemuan' | 'keterlambatan' | 'diskusi' | 'quiz' | 'belum'
+      let activeSortOrder = 'oldest';
+      let activeCategoryFilter = 'semua';
+      let quizCountdownInterval = null;
+      let isQuizProtectionActive = false;
 
       const filterLabelMap = {
         semua: 'Semua',
@@ -1350,6 +1321,114 @@
         belum: 'Belum Dikerjakan'
       };
 
+      // =====================================================================
+      // ALGORITMA PENGACAKAN DETERMINISTIK BERDASARKAN AKUN MAHASISWA
+      // =====================================================================
+      function hashStringSeed(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(a) {
+        return function() {
+          let t = a += 0x6D2B79F5;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffleWithAccountSeed(array, salt) {
+        const copy = [...array];
+        const rand = mulberry32(hashStringSeed(`${savedAccountSeed}::${salt}`));
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // =====================================================================
+      // PROTEKSI ANTI-SCREENSHOT SAAT QUIZ AKTIF
+      // =====================================================================
+      function triggerPrivacyShield() {
+        if (!isQuizProtectionActive) return;
+        privacyShieldOverlay.classList.add('active');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('Konten Quiz dilindungi.');
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById('resumeQuizBtn').addEventListener('click', () => {
+        privacyShieldOverlay.classList.remove('active');
+      });
+
+      document.addEventListener('keyup', (e) => {
+        if (!isQuizProtectionActive) return;
+        if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
+          triggerPrivacyShield();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!isQuizProtectionActive) return;
+        const key = e.key.toLowerCase();
+        if (
+          e.key === 'PrintScreen' ||
+          (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key)) ||
+          (e.ctrlKey && e.shiftKey && ['s', 'i', 'j', 'c'].includes(key)) ||
+          (e.ctrlKey && ['p', 's', 'u', 'c'].includes(key)) ||
+          e.key === 'F12'
+        ) {
+          e.preventDefault();
+          triggerPrivacyShield();
+        }
+      });
+
+      document.addEventListener('contextmenu', (e) => {
+        if (isQuizProtectionActive) {
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        if (isQuizProtectionActive) {
+          triggerPrivacyShield();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (isQuizProtectionActive && document.hidden) {
+          triggerPrivacyShield();
+        }
+      });
+
+      function enableQuizSecurity(enable) {
+        isQuizProtectionActive = enable;
+        if (enable) {
+          document.body.classList.add('quiz-protected-mode');
+        } else {
+          document.body.classList.remove('quiz-protected-mode');
+          privacyShieldOverlay.classList.remove('active');
+        }
+      }
+
+      function stopQuizTimer() {
+        if (quizCountdownInterval) {
+          clearInterval(quizCountdownInterval);
+          quizCountdownInterval = null;
+        }
+      }
+
+      // =====================================================================
+      // HELPER PENYIMPANAN & STATUS
+      // =====================================================================
       function isDeadlinePassed(meeting) {
         if (!meeting.deadlineISO) return false;
         return Date.now() > new Date(meeting.deadlineISO).getTime();
@@ -1368,6 +1447,16 @@
         } else {
           renderListPage();
         }
+      }
+
+      function getQuizStorageKey(meetingId) {
+        return `lms_quiz_${kelasId}_${meetingId}_${hashStringSeed(savedAccountSeed)}`;
+      }
+      function getQuizState(meetingId) {
+        return JSON.parse(localStorage.getItem(getQuizStorageKey(meetingId)) || '{"started":false,"submitted":false,"answers":{},"endTime":null,"score":0}');
+      }
+      function saveQuizState(meetingId, state) {
+        localStorage.setItem(getQuizStorageKey(meetingId), JSON.stringify(state));
       }
 
       function getAnsStorageKey(meetingId) {
@@ -1411,14 +1500,18 @@
         sortActiveLabel.textContent = `${catText} · ${orderText}`;
       }
 
-      // RENDER VIEW 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ
+      // =====================================================================
+      // VIEW 1: DAFTAR PERTEMUAN, KETERLAMBATAN, DISKUSI & QUIZ
+      // =====================================================================
       function renderListPage() {
+        stopQuizTimer();
+        enableQuizSecurity(false);
         currentMeetingId = null;
+
         document.title = `${activeCourse.name} | LMS POLTEK CWE`;
-        breadcrumbContainer.innerHTML = `Kelas / <strong>${activeCourse.name}</strong>`;
         heroClassBadge.textContent = `TRPL 2024 · SEMESTER AKTIF`;
         heroCourseTitle.textContent = activeCourse.name;
-        heroCourseDesc.textContent = ``;
+        heroCourseDesc.textContent = `Pilih sortir atau klik salah satu daftar di bawah untuk masuk ke halaman materi, diskusi, quiz, dan pengumpulan tugas.`;
         heroLecturerName.textContent = activeCourse.lecturer;
         heroStudentCount.textContent = activeCourse.students;
 
@@ -1427,9 +1520,12 @@
         updateSortIndicator();
 
         let items = activeCourse.meetings.filter((m) => {
-          const subState = getSubmissionState(m.id);
+          const isDone = m.category === 'quiz'
+            ? getQuizState(m.id).submitted
+            : getSubmissionState(m.id).submitted;
+
           if (activeCategoryFilter === 'semua') return true;
-          if (activeCategoryFilter === 'belum') return !subState.submitted;
+          if (activeCategoryFilter === 'belum') return !isDone;
           return m.category === activeCategoryFilter;
         });
 
@@ -1451,14 +1547,17 @@
         }
 
         listView.innerHTML = items.map((m) => {
-          const subState = getSubmissionState(m.id);
+          const isQuiz = m.category === 'quiz';
           const isLate = m.category === 'keterlambatan';
           const expired = isDeadlinePassed(m);
+          const quizState = isQuiz ? getQuizState(m.id) : null;
+          const subState = !isQuiz ? getSubmissionState(m.id) : null;
+          const isCompleted = isQuiz ? quizState.submitted : subState.submitted;
 
-          let statusLabel = 'Ditugaskan';
+          let statusLabel = isQuiz ? 'Siap Dikerjakan' : 'Ditugaskan';
           let statusClass = '';
-          if (subState.submitted) {
-            statusLabel = 'Sudah Diserahkan';
+          if (isCompleted) {
+            statusLabel = isQuiz ? `Selesai · Nilai ${quizState.score}` : 'Sudah Diserahkan';
             statusClass = 'done';
           } else if (expired) {
             statusLabel = 'Waktu Habis';
@@ -1477,7 +1576,7 @@
                   <div class="pertemuan-dates-row">
                     <span>Diupload: <strong>${m.uploadedDate}</strong></span>
                     <span class="date-dot">•</span>
-                    <span class="${expired && !subState.submitted ? 'deadline-text-expired' : ''}">
+                    <span class="${expired && !isCompleted ? 'deadline-text-expired' : ''}">
                       Berakhir: <strong>${m.deadline}</strong>
                     </span>
                   </div>
@@ -1496,7 +1595,222 @@
         }).join('');
       }
 
-      // RENDER VIEW 2: HALAMAN KHUSUS ITEM YANG DIKLIK
+      // =====================================================================
+      // VIEW 2A: RENDER KHUSUS HALAMAN QUIZ PILIHAN GANDA
+      // =====================================================================
+      function renderQuizDetail(m, expired) {
+        detailClassGrid.classList.add('single-col-quiz');
+        detailView.classList.remove('has-fixed-panel');
+        detailSubmissionPanel.style.display = 'none';
+
+        const qState = getQuizState(m.id);
+        const durationSec = (m.durationMinutes || 15) * 60;
+        const letters = ['A', 'B', 'C', 'D'];
+
+        // Acak urutan soal & urutan opsi jawaban unik per akun mahasiswa
+        const randomizedQuestions = shuffleWithAccountSeed(m.questions || [], `${m.id}_questions`).map((q) => ({
+          ...q,
+          shuffledOptions: shuffleWithAccountSeed(q.options, `${m.id}_${q.qid}`)
+        }));
+
+        function submitQuizNow() {
+          stopQuizTimer();
+          enableQuizSecurity(false);
+          const latest = getQuizState(m.id);
+          if (latest.submitted) return;
+
+          let correctCount = 0;
+          randomizedQuestions.forEach((q) => {
+            if (latest.answers[q.qid] === q.correctKey) correctCount++;
+          });
+          const finalScore = randomizedQuestions.length > 0
+            ? Math.round((correctCount / randomizedQuestions.length) * 100)
+            : 0;
+
+          latest.submitted = true;
+          latest.score = finalScore;
+          saveQuizState(m.id, latest);
+          renderDetailPage(m.id);
+        }
+
+        // JIKA QUIZ BELUM DIMULAI & BELUM EXPIRED
+        if (!qState.started && !qState.submitted) {
+          enableQuizSecurity(false);
+          detailFeedStack.innerHTML = `
+            <article class="feed-card quiz-card">
+              <div class="feed-header">
+                <div class="feed-title-wrap">
+                  <h3>${m.taskTitle}</h3>
+                  <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${m.deadline}</small>
+                </div>
+                <span class="feed-type-pill quiz">${m.badgeLabel}</span>
+              </div>
+              <div class="feed-body">${m.taskDesc}</div>
+
+              <div style="padding:16px 18px;border-radius:12px;background:#f5f3ff;border:1px solid #ddd6fe;margin-bottom:18px;font-size:13px;color:#4c1d95;">
+                <strong>Aturan Pengerjaan Quiz:</strong>
+                <ul style="margin:6px 0 0 18px;line-height:1.7;">
+                  <li>Jumlah soal: <strong>${randomizedQuestions.length} Soal Pilihan Ganda</strong></li>
+                  <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong> (hitung mundur otomatis)</li>
+                  <li>Urutan soal dan pilihan jawaban diacak berbeda untuk setiap akun mahasiswa.</li>
+                  <li>Tangkapan layar (Print Screen) dan perpindahan tab/jendela diblokir selama ujian berlangsung.</li>
+                </ul>
+              </div>
+
+              ${expired
+                ? `<button type="button" class="btn-submit-work expired-disabled" disabled>Batas Waktu Quiz Berakhir</button>`
+                : `<button type="button" class="btn-submit-work" id="startQuizBtn" style="background:linear-gradient(135deg,#6d28d9 0%,#312e81 100%);">Mulai Quiz Sekarang (${m.durationMinutes || 15} Menit)</button>`
+              }
+            </article>
+          `;
+
+          const startBtn = document.getElementById('startQuizBtn');
+          if (startBtn) {
+            startBtn.addEventListener('click', () => {
+              const st = getQuizState(m.id);
+              st.started = true;
+              st.endTime = Date.now() + durationSec * 1000;
+              saveQuizState(m.id, st);
+              renderDetailPage(m.id);
+            });
+          }
+          return;
+        }
+
+        // JIKA QUIZ SEDANG BERLANGSUNG ATAU SUDAH DIKUMPULKAN
+        enableQuizSecurity(!qState.submitted);
+
+        const watermarks = Array.from({ length: 12 })
+          .map(() => `<span class="quiz-watermark-text">${savedName} · LMS POLTEK CWE</span>`)
+          .join('');
+
+        const scoreBannerHtml = qState.submitted ? `
+          <div class="quiz-score-banner">
+            <div>
+              <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#6d28d9;">Hasil Evaluasi Quiz</span>
+              <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:#0b1f3a;margin-top:2px;">Jawaban Anda Telah Terekam</h3>
+              <p style="font-size:12.5px;color:#475569;">Terima kasih, ${savedName}. Berikut ringkasan hasil pengerjaan Anda.</p>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px;font-weight:600;color:#64748b;">Nilai Akhir</div>
+              <div class="quiz-score-num">${qState.score} / 100</div>
+            </div>
+          </div>
+        ` : '';
+
+        const questionsHtml = randomizedQuestions.map((q, idx) => {
+          const userPick = qState.answers[q.qid] || '';
+          const optionsHtml = q.shuffledOptions.map((opt, oIdx) => {
+            const isSelected = userPick === opt.key;
+            let stateClass = isSelected ? 'selected' : '';
+            if (qState.submitted) {
+              if (opt.key === q.correctKey) stateClass = 'correct-ans';
+              else if (isSelected && opt.key !== q.correctKey) stateClass = 'wrong-ans';
+            }
+
+            return `
+              <label class="quiz-option-label ${stateClass}">
+                <input type="radio" name="q_${q.qid}" value="${opt.key}" ${isSelected ? 'checked' : ''} ${qState.submitted ? 'disabled' : ''}>
+                <span class="quiz-opt-letter">${letters[oIdx]}</span>
+                <span class="quiz-opt-text">${opt.text}</span>
+              </label>
+            `;
+          }).join('');
+
+          return `
+            <div class="quiz-q-card">
+              <div class="quiz-q-header">
+                <span class="quiz-q-num">Soal ${idx + 1} dari ${randomizedQuestions.length}</span>
+              </div>
+              <div class="quiz-q-text">${q.question}</div>
+              <div class="quiz-options-list">${optionsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        detailFeedStack.innerHTML = `
+          ${scoreBannerHtml}
+          <div class="quiz-shield-container" id="quizShieldArea">
+            ${!qState.submitted ? `
+              <div class="quiz-sticky-bar">
+                <div class="quiz-timer-box">
+                  <span style="font-size:12.5px;font-weight:600;color:rgba(255,255,255,0.85);">Sisa Waktu:</span>
+                  <span class="quiz-timer-badge" id="quizCountdownDisplay">--:--</span>
+                </div>
+                <div class="quiz-security-note">
+                  <span>Mode Pengawasan Aktif · Urutan Soal Unik (${savedName})</span>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="quiz-watermark-layer">${watermarks}</div>
+
+            <div class="quiz-questions-stack">
+              ${questionsHtml}
+            </div>
+
+            ${!qState.submitted ? `
+              <div style="margin-top:20px;">
+                <button type="button" class="btn-submit-work" id="finishQuizBtn" style="background:linear-gradient(135deg,#6d28d9 0%,#0b1f3a 100%);">
+                  Kumpulkan Jawaban Quiz
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // SIMPAN PILIHAN JAWABAN SAAT RADIO DIKLIK
+        if (!qState.submitted) {
+          randomizedQuestions.forEach((q) => {
+            detailFeedStack.querySelectorAll(`input[name="q_${q.qid}"]`).forEach((radio) => {
+              radio.addEventListener('change', () => {
+                const st = getQuizState(m.id);
+                st.answers[q.qid] = radio.value;
+                saveQuizState(m.id, st);
+
+                const parentCard = radio.closest('.quiz-options-list');
+                parentCard.querySelectorAll('.quiz-option-label').forEach((lbl) => lbl.classList.remove('selected'));
+                radio.closest('.quiz-option-label').classList.add('selected');
+              });
+            });
+          });
+
+          document.getElementById('finishQuizBtn').addEventListener('click', () => {
+            submitQuizNow();
+          });
+
+          // JALANKAN COUNTDOWN TIMER
+          const timerEl = document.getElementById('quizCountdownDisplay');
+          function tickTimer() {
+            const st = getQuizState(m.id);
+            if (!st.endTime || st.submitted) {
+              stopQuizTimer();
+              return;
+            }
+            const remainingMs = st.endTime - Date.now();
+            if (remainingMs <= 0) {
+              if (timerEl) timerEl.textContent = '00:00';
+              submitQuizNow();
+              return;
+            }
+            const totalSec = Math.ceil(remainingMs / 1000);
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            if (timerEl) {
+              timerEl.textContent = `${mins}:${secs}`;
+              if (totalSec <= 120) timerEl.classList.add('warning');
+            }
+          }
+
+          tickTimer();
+          stopQuizTimer();
+          quizCountdownInterval = setInterval(tickTimer, 1000);
+        }
+      }
+
+      // =====================================================================
+      // VIEW 2: HALAMAN KHUSUS ITEM YANG DIKLIK
+      // =====================================================================
       function renderDetailPage(meetingId) {
         const m = activeCourse.meetings.find((item) => item.id === meetingId);
         if (!m) {
@@ -1504,12 +1818,13 @@
           return;
         }
 
+        stopQuizTimer();
         currentMeetingId = m.id;
         const isLate = m.category === 'keterlambatan';
+        const isQuiz = m.category === 'quiz';
         const expired = isDeadlinePassed(m);
 
         document.title = `${m.badgeLabel} - ${activeCourse.name} | LMS POLTEK CWE`;
-        breadcrumbContainer.innerHTML = `Kelas / <a href="f-kelas.html?kelasId=${kelasId}" id="breadcrumbBackLink">${activeCourse.name}</a> / <strong>${m.badgeLabel}</strong>`;
         heroClassBadge.textContent = `${activeCourse.name.toUpperCase()} · ${m.badgeLabel.toUpperCase()}`;
         heroCourseTitle.textContent = m.title;
         heroCourseDesc.textContent = isLate
@@ -1520,6 +1835,18 @@
 
         listWrapper.style.display = 'none';
         detailView.style.display = 'block';
+
+        // JIKA KATEGORI QUIZ -> TAMPILKAN SOAL PILIHAN GANDA LANGSUNG
+        if (isQuiz) {
+          renderQuizDetail(m, expired);
+          return;
+        }
+
+        // JIKA PERTEMUAN / KETERLAMBATAN / DISKUSI -> TAMPILKAN PANEL TUGAS
+        enableQuizSecurity(false);
+        detailClassGrid.classList.remove('single-col-quiz');
+        detailView.classList.add('has-fixed-panel');
+        detailSubmissionPanel.style.display = 'block';
 
         const subState = getSubmissionState(m.id);
         const answers = getAnswers(m.id);
@@ -1663,16 +1990,6 @@
           </button>
         `;
 
-        // EVENT LISTENER DI DALAM HALAMAN DETAIL
-        const backLink = document.getElementById('breadcrumbBackLink');
-        if (backLink) {
-          backLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            updateUrlParam(null);
-            renderListPage();
-          });
-        }
-
         const qForm = document.getElementById('activeQuestionForm');
         if (qForm && !expired) {
           qForm.addEventListener('submit', (e) => {
@@ -1793,7 +2110,6 @@
         });
       });
 
-      // KLIK SALAH SATU ITEM -> MASUK KE HALAMAN ITEM TERSEBUT
       listView.addEventListener('click', (e) => {
         const cardBtn = e.target.closest('[data-open-mid]');
         if (!cardBtn) return;
@@ -1801,6 +2117,27 @@
         updateUrlParam(mid);
         renderDetailPage(mid);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('backToMeetingsBtn').addEventListener('click', () => {
+        updateUrlParam(null);
+        renderListPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      window.addEventListener('popstate', () => {
+        const p = new URLSearchParams(window.location.search).get('pertemuan');
+        if (p) {
+          renderDetailPage(p);
+        } else {
+          renderListPage();
+        }
+      });
+
+      document.addEventListener('click', () => {
+        const menu = document.getElementById('addCreateMenu');
+        if (menu) menu.classList.remove('open');
+        sortDropdownMenu.classList.remove('open');
       });
 
       // MODAL LINK & GOOGLE DRIVE
@@ -1897,7 +2234,6 @@
         saveSubmissionState(currentMeetingId, state);
       });
 
-      // INISIALISASI HALAMAN AWAL
       if (initialMeetingId) {
         renderDetailPage(initialMeetingId);
       } else {
