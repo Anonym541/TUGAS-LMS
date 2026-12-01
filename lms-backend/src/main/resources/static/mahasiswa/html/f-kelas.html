@@ -1817,30 +1817,7 @@
         renderDetailPage(mid);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
-
-      // TOMBOL KEMBALI KE DAFTAR
-      document.getElementById('backToMeetingsBtn').addEventListener('click', () => {
-        updateUrlParam(null);
-        renderListPage();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      // TOMBOL BACK/FORWARD BROWSER
-      window.addEventListener('popstate', () => {
-        const p = new URLSearchParams(window.location.search).get('pertemuan');
-        if (p) {
-          renderDetailPage(p);
-        } else {
-          renderListPage();
-        }
-      });
-
-      document.addEventListener('click', () => {
-        const menu = document.getElementById('addCreateMenu');
-        if (menu) menu.classList.remove('open');
-        sortDropdownMenu.classList.remove('open');
-      });
-
+      
       // MODAL LINK & GOOGLE DRIVE
       const modal = document.getElementById('attachmentModal');
       const modalTitle = document.getElementById('modalTitle');
