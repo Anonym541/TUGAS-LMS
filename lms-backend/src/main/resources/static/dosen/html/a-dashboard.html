@@ -876,6 +876,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
@@ -907,7 +908,7 @@
     }
 
     /* =========================================
-       8. MODAL BUAT KELAS BARU
+       8. MODAL BUAT KELAS BARU & EDIT KELAS
        ========================================= */
     .modal-backdrop {
       position: fixed;
@@ -1009,6 +1010,37 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .course-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-card-action {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-card-action:hover {
+      border-color: var(--blue-primary);
+      color: var(--blue-primary);
+      background: var(--blue-soft);
+    }
+
+    .btn-card-action.danger:hover {
+      border-color: #dc2626;
+      color: #dc2626;
+      background: #fef2f2;
     }
 
     /* =========================================
@@ -1509,7 +1541,7 @@
           </div>
 
           <div class="courses-grid" id="coursesGrid">
-            <article class="course-card">
+            <article class="course-card" data-default-class="true">
               <div class="course-banner">
                 <h3>Pemrograman Dasar</h3>
                 <span>TRPL-101 · 3 SKS · TRPL 2024 A</span>
@@ -1523,7 +1555,7 @@
               </div>
             </article>
 
-            <article class="course-card">
+            <article class="course-card" data-default-class="true">
               <div class="course-banner variant-2">
                 <h3>Keamanan Sistem Informasi</h3>
                 <span>TRPL-304 · 3 SKS · TRPL 2024 A</span>
@@ -1537,7 +1569,7 @@
               </div>
             </article>
 
-            <article class="course-card">
+            <article class="course-card" data-default-class="true">
               <div class="course-banner variant-3">
                 <h3>Pemrograman Berorientasi Objek</h3>
                 <span>TRPL-208 · 3 SKS · TRPL 2024 B</span>
@@ -1551,7 +1583,7 @@
               </div>
             </article>
 
-            <article class="course-card">
+            <article class="course-card" data-default-class="true">
               <div class="course-banner variant-4">
                 <h3>Internet of Things (IoT)</h3>
                 <span>TRPL-312 · 2 SKS · TRPL 2024 B</span>
@@ -1611,6 +1643,48 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT KELAS -->
+  <div class="modal-backdrop" id="editClassModal">
+    <div class="modal-box">
+      <h3>Edit Kelas</h3>
+      <p class="sub">Perbarui informasi mata kuliah atau kelas ajar.</p>
+      <input type="hidden" id="editClassId">
+      <div class="nc-field">
+        <label for="editNamaKelas">Nama Mata Kuliah / Kelas</label>
+        <input type="text" id="editNamaKelas">
+      </div>
+      <div class="nc-row-2">
+        <div class="nc-field">
+          <label for="editKodeMk">Kode MK & SKS</label>
+          <input type="text" id="editKodeMk">
+        </div>
+        <div class="nc-field">
+          <label for="editRombel">Rombel / Kelas</label>
+          <input type="text" id="editRombel">
+        </div>
+      </div>
+      <div class="nc-row-2">
+        <div class="nc-field">
+          <label for="editMahasiswa">Jumlah Mahasiswa</label>
+          <input type="number" id="editMahasiswa" min="1">
+        </div>
+        <div class="nc-field">
+          <label for="editTema">Warna Banner</label>
+          <select id="editTema">
+            <option value="">Biru Akademik</option>
+            <option value="variant-2">Biru Laut</option>
+            <option value="variant-3">Indigo Ungu</option>
+            <option value="variant-4">Navy Gelap</option>
+          </select>
+        </div>
+      </div>
+      <div class="nc-actions">
+        <button type="button" class="nc-btn-cancel" id="closeEditClassBtn">Batal</button>
+        <button type="button" class="nc-btn-submit" id="saveEditClassBtn">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING BOTTOM TAB BAR (MUNCUL HANYA SAAT TAMPILAN HP - SAMA DENGAN MAHASISWA) -->
   <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah HP">
     <div class="bottom-nav-bar">
@@ -1646,39 +1720,28 @@
   <script>
     const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
     const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';
+    const BASE_CLASSES_COUNT = 4;
+    const BASE_STUDENTS_COUNT = 128;
 
-    function persistClassForMahasiswaAndDosen(newClassObj) {
+    function readCustomClasses() {
       try {
-        const currentCustom = JSON.parse(localStorage.getItem(CUSTOM_CLASSES_STORAGE_KEY) || '[]');
-        const list = Array.isArray(currentCustom) ? currentCustom : [];
-        if (!list.some((item) => String(item.id) === String(newClassObj.id))) {
-          list.unshift(newClassObj);
-          localStorage.setItem(CUSTOM_CLASSES_STORAGE_KEY, JSON.stringify(list));
-        }
-      } catch (err) {
-        console.warn('Gagal menyimpan ke lms_custom_classes_v1:', err);
+        const parsed = JSON.parse(localStorage.getItem(CUSTOM_CLASSES_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
       }
+    }
 
+    function writeCustomClasses(list) {
+      localStorage.setItem(CUSTOM_CLASSES_STORAGE_KEY, JSON.stringify(list));
       try {
         const rawDemo = JSON.parse(localStorage.getItem(DEMO_DATA_STORAGE_KEY) || '{}');
         const demoObj = (rawDemo && typeof rawDemo === 'object') ? rawDemo : {};
-        const courses = Array.isArray(demoObj.courses) ? demoObj.courses : [];
-        if (!courses.some((c) => String(c.id) === String(newClassObj.id))) {
-          courses.unshift({
-            id: newClassObj.id,
-            name: newClassObj.name,
-            code: newClassObj.code,
-            courseCode: newClassObj.courseCode,
-            teacher: newClassObj.teacher,
-            students: newClassObj.students,
-            description: `Kelas ${newClassObj.courseCode} yang diampu oleh ${newClassObj.teacher}.`
-          });
-        }
-        demoObj.courses = courses;
+        const existingCourses = Array.isArray(demoObj.courses) ? demoObj.courses : [];
+        const nonCustom = existingCourses.filter((c) => !String(c.id || '').startsWith('cls-'));
+        demoObj.courses = [...list, ...nonCustom];
         localStorage.setItem(DEMO_DATA_STORAGE_KEY, JSON.stringify(demoObj));
-      } catch (err) {
-        console.warn('Gagal menyinkronkan ke lms_demo_data_v1:', err);
-      }
+      } catch (_) {}
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1742,46 +1805,97 @@
         window.location.href = '../../index.html';
       });
 
-      // 4. Modal + Buat Kelas Baru (Tersimpan & Tersinkron ke Mahasiswa)
+      // 4. Kelola Kelas Baru, Edit, dan Hapus
       const openBtn = document.getElementById('openCreateClassBtn');
       const modal = document.getElementById('newClassModal');
       const closeBtn = document.getElementById('closeCreateClassBtn');
       const submitBtn = document.getElementById('submitCreateClassBtn');
+
+      const editModal = document.getElementById('editClassModal');
+      const closeEditBtn = document.getElementById('closeEditClassBtn');
+      const saveEditBtn = document.getElementById('saveEditClassBtn');
+
       const coursesGrid = document.getElementById('coursesGrid');
       const sidebarCourses = document.getElementById('sidebarCourses');
 
-      const prependCourseCardToDosen = (cls) => {
-        if (!coursesGrid) return;
-        const article = document.createElement('article');
-        article.className = 'course-card';
-        article.innerHTML = `
-          <div class="course-banner ${cls.bannerTheme || ''}">
-            <h3>${cls.name}</h3>
-            <span>${cls.courseCode} · ${cls.code}</span>
-          </div>
-          <div class="course-body">
-            <p class="course-lecturer">${cls.students} Mahasiswa · Pertemuan 1: Pengenalan Modul</p>
-            <div class="course-footer">
-              <a href="c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}" class="open-course-link">BUKA KELAS →</a>
-              <span class="tag-chip">Aktif</span>
-            </div>
-          </div>
-        `;
-        coursesGrid.prepend(article);
+      const updateStats = (customList) => {
+        const extraStudents = customList.reduce((acc, item) => acc + (parseInt(item.students, 10) || 0), 0);
+        const elKelas = document.getElementById('statKelasDiampu');
+        const elMhs = document.getElementById('statTotalMhs');
+        if (elKelas) elKelas.textContent = String(BASE_CLASSES_COUNT + customList.length);
+        if (elMhs) elMhs.textContent = String(BASE_STUDENTS_COUNT + extraStudents);
+      };
 
-        if (sidebarCourses) {
-          const navLink = document.createElement('a');
-          navLink.href = `c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}`;
-          navLink.className = 'course-nav-item';
-          navLink.innerHTML = `
-            <div class="course-avatar">${cls.name.charAt(0).toUpperCase()}</div>
-            <div class="course-nav-meta">
-              <b>${cls.name}</b>
-              <small>${cls.code}</small>
+      const openEditModal = (cls) => {
+        document.getElementById('editClassId').value = cls.id;
+        document.getElementById('editNamaKelas').value = cls.name || '';
+        document.getElementById('editKodeMk').value = cls.courseCode || '';
+        document.getElementById('editRombel').value = cls.code || '';
+        document.getElementById('editMahasiswa').value = cls.students || 0;
+        document.getElementById('editTema').value = cls.bannerTheme || '';
+        editModal.classList.add('active');
+        document.getElementById('editNamaKelas')?.focus();
+      };
+
+      const deleteCustomClass = (clsId, clsName) => {
+        if (!confirm(`Hapus kelas "${clsName}"?`)) return;
+        const nextList = readCustomClasses().filter((item) => String(item.id) !== String(clsId));
+        writeCustomClasses(nextList);
+        renderCustomClasses();
+      };
+
+      const renderCustomClasses = () => {
+        if (!coursesGrid) return;
+
+        coursesGrid.querySelectorAll('.course-card[data-custom-class="true"]').forEach((el) => el.remove());
+        sidebarCourses?.querySelectorAll('.course-nav-item[data-custom-nav="true"]').forEach((el) => el.remove());
+
+        const customList = readCustomClasses();
+
+        [...customList].reverse().forEach((cls) => {
+          const mhsCount = parseInt(cls.students, 10) || 0;
+          const article = document.createElement('article');
+          article.className = 'course-card';
+          article.dataset.customClass = 'true';
+          article.innerHTML = `
+            <div class="course-banner ${cls.bannerTheme || ''}">
+              <h3>${cls.name}</h3>
+              <span>${cls.courseCode || 'TRPL-315 · 3 SKS'} · ${cls.code || 'TRPL 2024 A'}</span>
+            </div>
+            <div class="course-body">
+              <p class="course-lecturer">${mhsCount} Mahasiswa · Pertemuan 1: Pengenalan Modul</p>
+              <div class="course-footer">
+                <a href="c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}" class="open-course-link">BUKA KELAS →</a>
+                <div class="course-actions-group">
+                  <button type="button" class="btn-card-action btn-edit-class">Edit</button>
+                  <button type="button" class="btn-card-action danger btn-delete-class">Hapus</button>
+                </div>
+              </div>
             </div>
           `;
-          sidebarCourses.prepend(navLink);
-        }
+
+          article.querySelector('.btn-edit-class')?.addEventListener('click', () => openEditModal(cls));
+          article.querySelector('.btn-delete-class')?.addEventListener('click', () => deleteCustomClass(cls.id, cls.name));
+
+          coursesGrid.prepend(article);
+
+          if (sidebarCourses) {
+            const navLink = document.createElement('a');
+            navLink.href = `c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}`;
+            navLink.className = 'course-nav-item';
+            navLink.dataset.customNav = 'true';
+            navLink.innerHTML = `
+              <div class="course-avatar">${String(cls.name || 'K').charAt(0).toUpperCase()}</div>
+              <div class="course-nav-meta">
+                <b>${cls.name}</b>
+                <small>${cls.code || 'TRPL 2024 A'}</small>
+              </div>
+            `;
+            sidebarCourses.prepend(navLink);
+          }
+        });
+
+        updateStats(customList);
       };
 
       openBtn?.addEventListener('click', () => {
@@ -1816,25 +1930,50 @@
           bannerTheme: tema
         };
 
-        prependCourseCardToDosen(newClassObj);
-        persistClassForMahasiswaAndDosen(newClassObj);
-
-        const elKelas = document.getElementById('statKelasDiampu');
-        const elMhs = document.getElementById('statTotalMhs');
-        if (elKelas) elKelas.textContent = String((parseInt(elKelas.textContent, 10) || 0) + 1);
-        if (elMhs) elMhs.textContent = String((parseInt(elMhs.textContent, 10) || 0) + mhs);
+        const nextList = [newClassObj, ...readCustomClasses()];
+        writeCustomClasses(nextList);
+        renderCustomClasses();
 
         document.getElementById('ncNamaKelas').value = '';
         modal.classList.remove('active');
       });
 
-      // Muat ulang kelas baru yang sudah pernah dibuat dosen sebelumnya
-      try {
-        const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_CLASSES_STORAGE_KEY) || '[]');
-        if (Array.isArray(savedCustom) && savedCustom.length) {
-          [...savedCustom].reverse().forEach((cls) => prependCourseCardToDosen(cls));
+      closeEditBtn?.addEventListener('click', () => editModal.classList.remove('active'));
+      editModal?.addEventListener('click', (e) => {
+        if (e.target === editModal) editModal.classList.remove('active');
+      });
+
+      saveEditBtn?.addEventListener('click', () => {
+        const targetId = document.getElementById('editClassId').value;
+        const nama = document.getElementById('editNamaKelas').value.trim();
+        const kode = document.getElementById('editKodeMk').value.trim() || 'TRPL-315 · 3 SKS';
+        const rombel = document.getElementById('editRombel').value.trim() || 'TRPL 2024 A';
+        const mhs = parseInt(document.getElementById('editMahasiswa').value, 10) || 0;
+        const tema = document.getElementById('editTema').value;
+
+        if (!nama) {
+          alert('Nama mata kuliah atau kelas tidak boleh kosong.');
+          return;
         }
-      } catch (_) {}
+
+        const updatedList = readCustomClasses().map((item) => {
+          if (String(item.id) !== String(targetId)) return item;
+          return {
+            ...item,
+            name: nama,
+            courseCode: kode,
+            code: rombel,
+            students: mhs,
+            bannerTheme: tema
+          };
+        });
+
+        writeCustomClasses(updatedList);
+        renderCustomClasses();
+        editModal.classList.remove('active');
+      });
+
+      renderCustomClasses();
 
       // 5. Hilangkan Skeleton Shimmer
       setTimeout(() => {
@@ -1844,3 +1983,4 @@
   </script>
 </body>
 </html>
+```[cite: 22]
