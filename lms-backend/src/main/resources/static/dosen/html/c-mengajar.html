@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kelas & Mengajar | LMS POLTEK CWE</title>
+  <title>Ruang Kelas Dosen | LMS POLTEK CWE</title>
   <link rel="icon" type="image/png" href="../../assets/img/logo-poltek.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -16,14 +17,18 @@
       --blue-hover: #1e40af;
       --blue-soft: #eff6ff;
       --blue-border: #dbeafe;
+      --violet-primary: #3b28cc;
       --text-dark: #0f172a;
       --text-muted: #64748b;
       --border: #e2e8f0;
       --bg-page: #f8fafc;
       --surface: #ffffff;
-      --surface-topbar: rgba(255, 255, 255, 0.92);
+      --surface-subtle: #f1f5f9;
+      --surface-topbar: rgba(255, 255, 255, 0.94);
       --sidebar-w: 264px;
       --topbar-h: 72px;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-nav: 0 2px 14px rgba(15, 23, 42, 0.04);
     }
 
     [data-theme="dark"] {
@@ -37,210 +42,1324 @@
       --border: #1e293b;
       --bg-page: #0b1120;
       --surface: #111827;
-      --surface-topbar: rgba(17, 24, 39, 0.92);
+      --surface-subtle: #1e293b;
+      --surface-topbar: rgba(17, 24, 39, 0.94);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --shadow-nav: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background-color: var(--bg-page);
+      background: var(--bg-page);
       color: var(--text-dark);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.6;
       overflow-x: hidden;
     }
 
-    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
 
+    /* Sidebar */
     .sidebar {
-      width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; justify-content: space-between;
-      position: fixed; top: 0; bottom: 0; left: 0; z-index: 50;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow-nav);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 0.25s ease;
     }
-    .sidebar-brand {
-      height: var(--topbar-h); padding: 0 22px; display: flex; align-items: center; gap: 12px;
-      border-bottom: 1px solid var(--border); text-decoration: none;
-    }
-    .sidebar-brand img { width: 38px; height: 38px; object-fit: contain; }
-    .sidebar-brand b { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14.5px; font-weight: 800; color: var(--navy); line-height: 1.2; }
-    .sidebar-brand small { display: block; font-size: 9.5px; font-weight: 600; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
 
-    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 20px 14px; }
-    .nav-section-label { padding: 0 12px; margin: 18px 0 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #94a3b8; }
+    .sidebar-brand {
+      height: var(--topbar-h);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+    }
+
+    .sidebar-brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+
+    .sidebar-brand b {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .sidebar-brand small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px;
+    }
 
     .nav-item {
-      display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 4px;
-      border-radius: 10px; color: var(--text-muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.2s ease;
     }
-    .nav-item:hover { background: rgba(148, 163, 184, 0.12); color: var(--navy); }
-    .nav-item.active { background: var(--blue-soft); color: var(--blue-primary); font-weight: 600; }
-    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .nav-item:hover {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--navy);
+    }
+
+    .nav-item.active {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .nav-section-label {
+      padding: 0 12px;
+      margin: 18px 0 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
 
     .course-nav-item {
-      display: flex; align-items: center; gap: 11px; padding: 9px 12px; margin-bottom: 4px;
-      border-radius: 10px; text-decoration: none; color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
+      transition: background 0.2s ease;
     }
-    .course-nav-item:hover { background: rgba(148, 163, 184, 0.12); }
+
+    .course-nav-item:hover,
+    .course-nav-item.active {
+      background: var(--blue-soft);
+    }
+
     .course-avatar {
-      width: 32px; height: 32px; border-radius: 8px; background: var(--blue-soft); border: 1px solid var(--blue-border);
-      color: var(--blue-primary); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .course-nav-meta b { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-dark); line-height: 1.3; }
-    .course-nav-meta small { font-size: 11px; color: var(--text-muted); }
 
-    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); }
+    .course-nav-meta b {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-dark);
+      line-height: 1.3;
+    }
+
+    .course-nav-meta small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+    }
+
     .logout-btn {
-      width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid transparent;
-      border-radius: 10px; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
     }
-    .logout-btn:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
 
-    .main-wrapper { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
+    .logout-btn:hover {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    /* Main & Topbar */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
     .topbar {
-      height: var(--topbar-h); background: var(--surface-topbar); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border); padding: 0 32px;
-      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40;
+      height: var(--topbar-h);
+      background: var(--surface-topbar);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-nav);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .mobile-topbar-brand { display: none; align-items: center; gap: 9px; text-decoration: none; }
-    .mobile-topbar-brand img { width: 30px; height: 30px; object-fit: contain; }
-    .mobile-topbar-brand b { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 800; color: var(--navy); }
-    .breadcrumb { font-size: 13px; color: var(--text-muted); }
-    .breadcrumb strong { color: var(--navy); font-weight: 600; }
 
-    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--navy);
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb strong {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .semester-pill {
-      padding: 5px 12px; border-radius: 999px; background: var(--blue-soft); border: 1px solid var(--blue-border);
-      color: var(--blue-primary); font-size: 11.5px; font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-size: 11.5px;
+      font-weight: 600;
     }
+
     .user-chip {
-      display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 5px;
-      border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 14px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
     }
-    .user-avatar-wrap {
-      width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
-      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%); color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; display: grid; place-items: center;
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
     }
-    .user-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .user-chip span { font-size: 12.5px; font-weight: 600; color: var(--navy); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .user-chip span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
     .theme-btn {
-      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--navy); display: grid; place-items: center; cursor: pointer;
-    }
-    .theme-btn:hover { background: var(--blue-soft); }
-
-    .content-area { padding: 32px; max-width: 1360px; width: 100%; margin: 0 auto; }
-
-    .page-header {
-      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
-    }
-    .page-header h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 800; color: var(--navy); letter-spacing: -0.6px; }
-    .page-header p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
-
-    .primary-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; border: none;
-      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%); color: #ffffff;
-      font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(59, 40, 204, 0.22);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
     }
 
-    .panel-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+    /* Content */
+    .content-area {
+      padding: 28px 32px 64px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
     }
-    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    .panel-head h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; color: var(--navy); }
-    .panel-head span { font-size: 12.5px; color: var(--text-muted); }
 
-    .courses-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .course-card {
-      border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface);
-      transition: transform 0.25s ease, box-shadow 0.25s ease; display: flex; flex-direction: column;
+    .back-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .course-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(11, 31, 58, 0.08); }
 
-    .course-banner {
-      padding: 22px 20px; min-height: 122px; background: linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 55%, #3b28cc 100%);
-      color: #ffffff; position: relative; overflow: hidden;
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--blue-primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
     }
-    .course-banner.variant-2 { background: linear-gradient(135deg, #0f294a 0%, #0284c7 100%); }
-    .course-banner.variant-3 { background: linear-gradient(135deg, #1e1b4b 0%, #3b28cc 100%); }
-    .course-banner.variant-4 { background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%); }
-    .course-banner::after {
-      content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08); right: -25px; bottom: -35px;
-    }
-    .course-banner h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; position: relative; z-index: 1; }
-    .course-banner span { font-size: 12px; color: #bfdbfe; font-weight: 500; position: relative; z-index: 1; }
 
-    .course-body { padding: 16px 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .course-lecturer { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.6; }
-    .course-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
-
-    .btn-action {
-      padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+    .back-link:hover {
+      text-decoration: underline;
     }
-    .btn-action.primary { background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%); color: #ffffff; }
-    .btn-action.secondary { background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--blue-primary); }
 
-    /* MODAL UNGGAH MATERI / TUGAS */
-    .upload-modal-backdrop {
-      position: fixed; inset: 0; z-index: 100; background: rgba(11, 31, 58, 0.55);
-      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 20px;
+    .class-action-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .upload-modal-backdrop.active { display: flex; }
-    .upload-modal {
-      width: 100%; max-width: 480px; background: var(--surface); color: var(--text-dark);
-      border-radius: 18px; padding: 26px; border: 1px solid var(--border);
-      box-shadow: 0 24px 54px rgba(11, 31, 58, 0.28);
-    }
-    .upload-modal h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 14px; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); }
-    .form-group input, .form-group select {
-      width: 100%; height: 42px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border);
-      background: var(--bg-page); color: var(--text-dark); font-family: inherit; font-size: 13px;
-    }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
-    .mobile-bottom-nav { display: none; }
+    .btn-add-plus {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(59, 40, 204, 0.24);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
 
-    @media (max-width: 1100px) { .courses-grid { grid-template-columns: repeat(2, 1fr); } }
+    .btn-add-plus:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 40, 204, 0.32);
+    }
+
+    .kebab-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .btn-kebab {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-kebab:hover {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      border-color: var(--blue-border);
+    }
+
+    .kebab-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 156px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      display: none;
+      z-index: 60;
+    }
+
+    .kebab-dropdown.open {
+      display: block;
+    }
+
+    .kebab-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .kebab-item:hover {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .kebab-item.danger {
+      color: #dc2626;
+    }
+
+    .kebab-item.danger:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    /* Banner Kelas */
+    .class-hero-banner {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b28cc 65%, #4f46e5 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 30px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 28px rgba(29, 78, 216, 0.16);
+    }
+
+    .class-hero-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .class-hero-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .class-hero-desc {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .class-hero-meta {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .class-hero-meta small {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .class-hero-meta strong {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 2px 0 4px;
+    }
+
+    /* Filter Bar */
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-select {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+    }
+
+    .filter-count {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* List Konten */
+    .stream-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stream-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stream-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .stream-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .type-pill {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .type-pill.modul {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .type-pill.quiz {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+
+    .type-pill.keterlambatan {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .type-pill.diskusi {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .stream-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    .stream-desc {
+      font-size: 12.5px;
+      color: var(--text-dark);
+      opacity: 0.85;
+      margin-bottom: 5px;
+    }
+
+    .stream-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stream-meta .deadline-text {
+      color: #dc2626;
+      font-weight: 500;
+    }
+
+    .file-badge,
+    .quiz-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .stream-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Daftar Semua Kelas */
+    .all-classes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    .mini-class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .mini-class-head {
+      padding: 18px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b28cc 100%);
+      color: #ffffff;
+    }
+
+    .mini-class-head h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .mini-class-head span {
+      font-size: 12px;
+      color: #dbeafe;
+    }
+
+    .mini-class-body {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =======================================================
+       MODAL SPLIT-WINDOW (KIRI: FORM KONTEN, KANAN: QUIZ BUILDER)
+       ======================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(11, 31, 58, 0.58);
+      backdrop-filter: blur(4px);
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-split-container {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 18px;
+      transition: max-width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      margin: auto;
+    }
+
+    .modal-split-container.quiz-mode {
+      max-width: 1120px;
+      align-items: stretch;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 470px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+    }
+
+    .modal-split-container.quiz-mode .modal-box.left-panel {
+      max-width: 390px;
+    }
+
+    .modal-box h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--navy);
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="datetime-local"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+    }
+
+    /* Upload File Box */
+    .file-upload-box {
+      border: 1.5px dashed var(--blue-border);
+      background: var(--blue-soft);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .file-upload-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      font-size: 12.5px;
+      color: var(--blue-primary);
+      font-weight: 600;
+    }
+
+    .file-upload-info span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-clear-file {
+      border: none;
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Pengaturan Quiz di Panel Kiri */
+    .quiz-settings-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .modal-split-container.quiz-mode .quiz-settings-box {
+      display: block;
+    }
+
+    .quiz-settings-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue-primary);
+      margin-bottom: 10px;
+    }
+
+    .quiz-setting-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Panel Kanan: Pembuat Soal Google-Forms Style */
+    .quiz-builder-panel {
+      display: none;
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-split-container.quiz-mode .quiz-builder-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .qb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qb-header h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .qb-summary-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .qb-questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Kartu Soal Gaya Google Forms */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid #2563eb;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .q-card-grip {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-top: -8px;
+      margin-bottom: 8px;
+      user-select: none;
+    }
+
+    .q-card-top {
+      display: grid;
+      grid-template-columns: 1fr auto 185px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .q-question-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-bottom: 2px solid var(--border);
+      border-radius: 8px 8px 0 0;
+      background: var(--surface-subtle);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .q-question-input:focus {
+      outline: none;
+      border-bottom-color: #2563eb;
+    }
+
+    .q-img-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .q-img-btn:hover {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .q-type-select {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .q-image-preview-wrap {
+      margin-bottom: 12px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .q-image-preview {
+      max-height: 140px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .q-remove-img {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+
+    /* Opsi Pilihan Ganda */
+    .q-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .q-option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .q-option-radio {
+      width: 18px;
+      height: 18px;
+      accent-color: #2563eb;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .q-option-text {
+      flex: 1;
+      padding: 7px 10px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .q-option-text:focus {
+      outline: none;
+      border-bottom: 2px solid #2563eb;
+    }
+
+    .q-correct-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #059669;
+      white-space: nowrap;
+    }
+
+    .q-del-opt-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .q-del-opt-btn:hover {
+      color: #dc2626;
+    }
+
+    .q-add-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-add-option {
+      border: none;
+      background: transparent;
+      color: var(--blue-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .btn-add-option:hover {
+      text-decoration: underline;
+    }
+
+    /* Area Soal Esai */
+    .q-essay-box {
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .q-essay-box small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .q-essay-key {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 12.5px;
+      min-height: 54px;
+      resize: vertical;
+    }
+
+    /* Footer Kartu Soal (Poin, Duplikat, Hapus, Wajib) */
+    .q-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .q-points-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue-primary);
+    }
+
+    .q-points-input {
+      width: 68px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .q-tools-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .q-icon-action {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .q-icon-action:hover {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .q-icon-action.danger:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .q-divider-v {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+    }
+
+    .q-required-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .q-required-toggle {
+      width: 36px;
+      height: 20px;
+      appearance: none;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .q-required-toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .q-required-toggle:checked {
+      background: #2563eb;
+    }
+
+    .q-required-toggle:checked::after {
+      transform: translateX(16px);
+    }
+
+    .btn-add-question {
+      margin-top: 14px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 11px;
+      border: 1.5px dashed var(--blue-primary);
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-add-question:hover {
+      background: rgba(37, 99, 235, 0.16);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .modal-split-container.quiz-mode {
+        flex-direction: column;
+        max-width: 640px;
+      }
+      .modal-split-container.quiz-mode .modal-box.left-panel {
+        max-width: 100%;
+      }
+      .all-classes-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 768px) {
-      .sidebar, .breadcrumb { display: none !important; }
-      .mobile-topbar-brand { display: flex; }
-      .main-wrapper { margin-left: 0; }
-      .topbar { padding: 0 16px; height: 64px; }
-      .semester-pill { display: none; }
-      .content-area { padding: 18px 16px 115px; }
-      .page-header h1 { font-size: 21px; }
-      .panel-card { padding: 18px 16px; }
-      .courses-grid { grid-template-columns: 1fr; gap: 14px; }
-
-      .mobile-bottom-nav {
-        display: flex; justify-content: center; position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 60;
+      .sidebar {
+        transform: translateX(-100%);
       }
-      .bottom-nav-bar {
-        display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; width: 100%; max-width: 460px; height: 66px;
-        background: var(--surface-topbar); backdrop-filter: blur(12px); border-radius: 26px; border: 1px solid var(--border);
-        box-shadow: 0 10px 28px rgba(11, 31, 58, 0.12); padding: 0 6px;
+      .sidebar.open {
+        transform: translateX(0);
       }
-      .bnav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--text-muted); font-size: 11px; font-weight: 600; }
-      .bnav-item svg { width: 21px; height: 21px; }
-      .bnav-item.active { color: #4f46e5; }
-      .bnav-center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; }
-      .bnav-floating-circle {
-        width: 54px; height: 54px; border-radius: 50%; background: #4318ff; color: #ffffff;
-        display: grid; place-items: center; margin-top: -32px; border: 4px solid var(--surface); box-shadow: 0 8px 20px rgba(67, 24, 255, 0.35);
+      .main-wrapper {
+        margin-left: 0;
       }
-      .bnav-floating-circle svg { width: 24px; height: 24px; }
-      .bnav-center-label { font-size: 11px; font-weight: 700; color: #4318ff; margin-top: 3px; }
+      .menu-toggle {
+        display: grid;
+      }
+      .topbar {
+        padding: 0 16px;
+      }
+      .content-area {
+        padding: 18px 16px 48px;
+      }
+      .class-hero-banner {
+        flex-direction: column;
+        padding: 22px 20px;
+      }
+      .class-hero-meta {
+        text-align: left;
+      }
+      .q-card-top {
+        grid-template-columns: 1fr;
+      }
+      .all-classes-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div>
         <a href="a-dashboard.html" class="sidebar-brand">
           <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
@@ -273,18 +1392,7 @@
           </a>
 
           <div class="nav-section-label">Kelas Saya</div>
-          <a href="c-mengajar.html?mk=pemrograman-dasar" class="course-nav-item">
-            <div class="course-avatar">P</div>
-            <div class="course-nav-meta"><b>Pemrograman Dasar</b><small>TRPL 2024 A</small></div>
-          </a>
-          <a href="c-mengajar.html?mk=keamanan-sistem" class="course-nav-item">
-            <div class="course-avatar">K</div>
-            <div class="course-nav-meta"><b>Keamanan Sistem</b><small>TRPL 2024 A</small></div>
-          </a>
-          <a href="c-mengajar.html?mk=pbo-java" class="course-nav-item">
-            <div class="course-avatar">O</div>
-            <div class="course-nav-meta"><b>Pemrograman Objek</b><small>TRPL 2024 B</small></div>
-          </a>
+          <div id="sidebarClassList"></div>
         </div>
       </div>
 
@@ -299,212 +1407,971 @@
     <div class="main-wrapper">
       <header class="topbar">
         <div class="topbar-left">
-          <a href="a-dashboard.html" class="mobile-topbar-brand">
-            <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
-            <b>LMS POLTEK CWE</b>
-          </a>
-          <div class="breadcrumb">Portal / <strong>Kelas & Mengajar</strong></div>
+          <button type="button" class="menu-toggle" id="menuToggleBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">Portal / Kelas / <strong id="breadcrumbClassName">Ruang Kelas</strong></div>
         </div>
 
         <div class="topbar-right">
           <span class="semester-pill">TA 2026/2027</span>
           <div class="user-chip">
-            <div class="user-avatar-wrap" id="userAvatarContainer"><span id="userInitial">E</span></div>
+            <div class="user-avatar" id="userInitial">E</div>
             <span id="userDisplayName">Erwin Pebriansyah</span>
           </div>
           <button type="button" class="theme-btn" id="themeToggleBtn" title="Ubah Tema">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
           </button>
         </div>
       </header>
 
-      <main class="content-area">
-        <div class="page-header">
-          <div>
-            <h1>Kelas & Mata Kuliah Diampu</h1>
-            <p>Kelola modul mingguan, unggah materi PDF/Slide, buat tugas, dan lampirkan Google Drive.</p>
-          </div>
-          <button type="button" class="primary-btn" id="openUploadModalBtn">+ Unggah Materi / Tugas</button>
+      <main class="content-area" id="mainContent"></main>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT KONTEN + SPLIT PANEL QUIZ BUILDER -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal-split-container" id="modalSplitContainer">
+      <!-- PANEL KIRI: DETAIL KONTEN -->
+      <div class="modal-box left-panel">
+        <h3 id="itemModalHeading">Tambah Konten Kelas</h3>
+        <input type="hidden" id="editingItemId">
+
+        <div class="field">
+          <label for="itemType">Jenis Konten</label>
+          <select id="itemType">
+            <option value="Modul">Modul</option>
+            <option value="Quiz">Quiz</option>
+            <option value="Keterlambatan">Keterlambatan</option>
+            <option value="Diskusi">Diskusi</option>
+          </select>
         </div>
 
-        <section class="panel-card">
-          <div class="panel-head">
-            <div>
-              <h2>Daftar Kelas Semester Aktif</h2>
-              <span>Pilih kelas untuk menambahkan materi atau melihat modul perkuliahan</span>
+        <div class="field">
+          <label for="itemTitle">Judul</label>
+          <input type="text" id="itemTitle" placeholder="Masukkan judul modul, quiz, keterlambatan, atau diskusi">
+        </div>
+
+        <div class="field">
+          <label for="itemDescription">Deskripsi / Instruksi</label>
+          <textarea id="itemDescription" placeholder="Tambahkan deskripsi materi, instruksi pengerjaan, atau catatan untuk mahasiswa..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Lampiran File (Opsional)</label>
+          <label class="file-upload-box" for="itemFileInput">
+            <div class="file-upload-info">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <span id="itemFileNameLabel">Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...</span>
+            </div>
+            <button type="button" class="btn-clear-file" id="clearFileBtn" style="display:none;">Hapus</button>
+          </label>
+          <input type="file" id="itemFileInput" style="display:none;">
+        </div>
+
+        <div class="field">
+          <label for="itemDeadline">Tenggat (Pilih Tanggal & Waktu)</label>
+          <input type="datetime-local" id="itemDeadline">
+        </div>
+
+        <!-- PENGATURAN KHUSUS QUIZ (MUNCUL SAAT PILIH QUIZ) -->
+        <div class="quiz-settings-box" id="quizSettingsBox">
+          <div class="quiz-settings-title">Pengaturan Quiz & Penilaian</div>
+          <div class="quiz-setting-row">
+            <div class="field">
+              <label for="quizDurationMinutes">Waktu Hitung Mundur (Menit)</label>
+              <input type="number" id="quizDurationMinutes" min="0" value="30" placeholder="0 = Tanpa batas">
+            </div>
+            <div class="field">
+              <label for="quizShowPoints">Poin di Atas Soal</label>
+              <select id="quizShowPoints">
+                <option value="show">Tampilkan Poin</option>
+                <option value="hide">Sembunyikan Poin</option>
+              </select>
             </div>
           </div>
-
-          <div class="courses-grid">
-            <article class="course-card">
-              <div class="course-banner">
-                <h3>Pemrograman Dasar</h3>
-                <span>TRPL-101 · 3 SKS · TRPL 2024 A</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">34 Mahasiswa · Pertemuan 9 (Array & Fungsi)<br>9 Modul · 3 Tugas · 1 Kuis</p>
-                <div class="course-footer">
-                  <button type="button" class="btn-action primary" onclick="openUploadFor('Pemrograman Dasar')">+ Materi / Tugas</button>
-                  <button type="button" class="btn-action secondary" onclick="alert('Menampilkan daftar pertemuan Pemrograman Dasar')">Lihat Modul</button>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card">
-              <div class="course-banner variant-2">
-                <h3>Keamanan Sistem Informasi</h3>
-                <span>TRPL-304 · 3 SKS · TRPL 2024 A</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">32 Mahasiswa · Pertemuan 9 (DVWA SQLi & XSS)<br>9 Modul · 4 Tugas Lab</p>
-                <div class="course-footer">
-                  <button type="button" class="btn-action primary" onclick="openUploadFor('Keamanan Sistem Informasi')">+ Materi / Tugas</button>
-                  <button type="button" class="btn-action secondary" onclick="alert('Menampilkan daftar pertemuan Keamanan Sistem')">Lihat Modul</button>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card">
-              <div class="course-banner variant-3">
-                <h3>Pemrograman Berorientasi Objek</h3>
-                <span>TRPL-208 · 3 SKS · TRPL 2024 B</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">31 Mahasiswa · Pertemuan 9 (Spring Boot REST API)<br>9 Modul · 3 Tugas Proyek</p>
-                <div class="course-footer">
-                  <button type="button" class="btn-action primary" onclick="openUploadFor('Pemrograman Berorientasi Objek')">+ Materi / Tugas</button>
-                  <button type="button" class="btn-action secondary" onclick="alert('Menampilkan daftar pertemuan PBO')">Lihat Modul</button>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card">
-              <div class="course-banner variant-4">
-                <h3>Internet of Things (IoT)</h3>
-                <span>TRPL-312 · 2 SKS · TRPL 2024 B</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">31 Mahasiswa · Pertemuan 9 (Integrasi ESP32 & RFID)<br>9 Modul · 2 Tugas Praktikum</p>
-                <div class="course-footer">
-                  <button type="button" class="btn-action primary" onclick="openUploadFor('Internet of Things (IoT)')">+ Materi / Tugas</button>
-                  <button type="button" class="btn-action secondary" onclick="alert('Menampilkan daftar pertemuan IoT')">Lihat Modul</button>
-                </div>
-              </div>
-            </article>
+          <div class="field" style="margin-bottom:0;">
+            <label for="quizShowScoreAfter">Nilai Setelah Soal Selesai</label>
+            <select id="quizShowScoreAfter">
+              <option value="show">Langsung Keluar / Tampilkan Nilai</option>
+              <option value="hide">Sembunyikan Nilai (Koreksi Manual)</option>
+            </select>
           </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- MODAL UNGGAH MATERI / TUGAS -->
-  <div class="upload-modal-backdrop" id="uploadModalBackdrop">
-    <div class="upload-modal">
-      <h3>Publikasikan Materi atau Tugas Baru</h3>
-      <div class="form-group">
-        <label>Mata Kuliah</label>
-        <select id="mkSelect">
-          <option>Pemrograman Dasar</option>
-          <option>Keamanan Sistem Informasi</option>
-          <option>Pemrograman Berorientasi Objek</option>
-          <option>Internet of Things (IoT)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Jenis Konten</label>
-        <select id="jenisSelect">
-          <option value="MATERI">Materi Perkuliahan (PDF / Slide / Link)</option>
-          <option value="TUGAS">Tugas Mahasiswa (Dengan Deadline)</option>
-          <option value="KUIS">Kuis Evaluasi</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Judul Pertemuan / Tugas</label>
-        <input type="text" id="judulInput" placeholder="Contoh: Pertemuan 10 - Pengenalan REST API">
-      </div>
-      <div class="form-group">
-        <label>Tautan Google Drive / Link Materi (Opsional)</label>
-        <input type="text" id="linkInput" placeholder="https://drive.google.com/...">
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-action secondary" id="closeUploadModalBtn">Batal</button>
-        <button type="button" class="btn-action primary" id="saveMateriBtn">Publikasikan</button>
-      </div>
-    </div>
-  </div>
-
-  <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah HP">
-    <div class="bottom-nav-bar">
-      <a href="b-jadwal.html" class="bnav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span>Kalender</span>
-      </a>
-      <a href="c-mengajar.html" class="bnav-item active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Kelas</span>
-      </a>
-      <a href="a-dashboard.html" class="bnav-center">
-        <div class="bnav-floating-circle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </div>
-        <span class="bnav-center-label">Dashboard</span>
-      </a>
-      <a href="e-arsip-kelas.html" class="bnav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
-        <span>Arsip</span>
-      </a>
-      <a href="d-pengaturan.html" class="bnav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Pengaturan</span>
-      </a>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closeItemModal">Batal</button>
+          <button type="button" class="btn-primary" id="saveItemBtn">Simpan</button>
+        </div>
+      </div>
+
+      <!-- PANEL KANAN: PEMBUAT SOAL QUIZ (MUNCUL OTOMATIS SAAT JENIS = QUIZ) -->
+      <div class="quiz-builder-panel" id="quizBuilderPanel">
+        <div class="qb-header">
+          <div>
+            <h4>Pembuat Soal Quiz</h4>
+            <span style="font-size:12px;color:var(--text-muted);">Atur soal Pilihan Ganda atau Esai beserta bobot poin per nomor</span>
+          </div>
+          <span class="qb-summary-pill" id="qbSummaryPill">1 Soal · Total 10 Poin</span>
+        </div>
+
+        <div class="qb-questions-list" id="qbQuestionsList"></div>
+
+        <button type="button" class="btn-add-question" id="addQuestionBtn">+ Tambah Pertanyaan Baru</button>
+      </div>
     </div>
-  </nav>
+  </div>
+
+  <!-- Modal Edit Kelas -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <h3>Edit Informasi Kelas</h3>
+      <div class="field">
+        <label for="editName">Nama Kelas</label>
+        <input type="text" id="editName">
+      </div>
+      <div class="field">
+        <label for="editCourseCode">Kode MK & SKS</label>
+        <input type="text" id="editCourseCode">
+      </div>
+      <div class="field">
+        <label for="editCode">Rombel / Kelas</label>
+        <input type="text" id="editCode">
+      </div>
+      <div class="field">
+        <label for="editStudents">Jumlah Mahasiswa</label>
+        <input type="number" id="editStudents" min="1">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="closeEditModal">Batal</button>
+        <button type="button" class="btn-primary" id="saveEditBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    function openUploadFor(mkName) {
-      const backdrop = document.getElementById('uploadModalBackdrop');
-      const select = document.getElementById('mkSelect');
-      if (select) select.value = mkName;
-      if (backdrop) backdrop.classList.add('active');
+    const CUSTOM_CLASSES_KEY = 'lms_custom_classes_v1';
+    const HIDDEN_CLASSES_KEY = 'lms_hidden_classes_v1';
+    const CLASS_ITEMS_KEY = 'lms_class_items_v1';
+
+    const DEFAULT_CLASSES = [
+      {
+        id: 'mk-pemrograman-dasar',
+        name: 'Pemrograman Dasar',
+        code: 'TRPL 2024 A',
+        courseCode: 'TRPL-101 · 3 SKS',
+        students: 34,
+        teacher: 'Erwin Pebriansyah'
+      },
+      {
+        id: 'mk-keamanan-sistem',
+        name: 'Keamanan Sistem Informasi',
+        code: 'TRPL 2024 A',
+        courseCode: 'TRPL-304 · 3 SKS',
+        students: 32,
+        teacher: 'Erwin Pebriansyah'
+      },
+      {
+        id: 'mk-pbo-java',
+        name: 'Pemrograman Berorientasi Objek',
+        code: 'TRPL 2024 B',
+        courseCode: 'TRPL-208 · 3 SKS',
+        students: 31,
+        teacher: 'Erwin Pebriansyah'
+      },
+      {
+        id: 'mk-iot-esp32',
+        name: 'Internet of Things (IoT)',
+        code: 'TRPL 2024 B',
+        courseCode: 'TRPL-312 · 2 SKS',
+        students: 31,
+        teacher: 'Erwin Pebriansyah'
+      }
+    ];
+
+    function readArr(key) {
+      try {
+        const d = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(d) ? d : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function readObj(key) {
+      try {
+        const d = JSON.parse(localStorage.getItem(key) || '{}');
+        return d && typeof d === 'object' ? d : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function formatIndonesianDate(isoVal) {
+      if (!isoVal) return 'Tanpa batas waktu';
+      const dt = new Date(isoVal);
+      if (Number.isNaN(dt.getTime())) return isoVal;
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const tgl = String(dt.getDate()).padStart(2, '0');
+      const bln = bulan[dt.getMonth()];
+      const thn = dt.getFullYear();
+      const jam = String(dt.getHours()).padStart(2, '0');
+      const mnt = String(dt.getMinutes()).padStart(2, '0');
+      return `Berakhir: ${tgl} ${bln} ${thn}, ${jam}:${mnt} WIB`;
+    }
+
+    function getAllClasses() {
+      const custom = readArr(CUSTOM_CLASSES_KEY);
+      const hidden = new Set(readArr(HIDDEN_CLASSES_KEY).map(String));
+      const customMap = new Map(custom.map((c) => [String(c.id), c]));
+
+      const defaults = DEFAULT_CLASSES
+        .filter((d) => !hidden.has(String(d.id)))
+        .map((d) => (customMap.has(String(d.id)) ? { ...d, ...customMap.get(String(d.id)) } : d));
+
+      const defIds = new Set(DEFAULT_CLASSES.map((d) => String(d.id)));
+      const onlyCustom = custom.filter((c) => !defIds.has(String(c.id)));
+      return [...onlyCustom, ...defaults];
+    }
+
+    function findClassByParam(kelasId, mkSlug) {
+      const all = getAllClasses();
+      if (kelasId) {
+        const found = all.find((c) => String(c.id) === String(kelasId));
+        if (found) return found;
+      }
+      if (mkSlug) {
+        const foundByMk = all.find((c) => String(c.id).includes(mkSlug) || String(c.name).toLowerCase().includes(mkSlug.replace(/-/g, ' ')));
+        if (foundByMk) return foundByMk;
+      }
+      return null;
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.kebab-dropdown.open').forEach((menu) => menu.classList.remove('open'));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.kebab-wrap')) {
+        closeAllDropdowns();
+      }
+    });
+
+    // State Pembuat Soal Quiz & Lampiran File
+    let currentAttachment = null;
+    let quizQuestionsState = [];
+
+    function createDefaultQuestion() {
+      return {
+        id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        question: '',
+        qType: 'multiple_choice',
+        options: ['Opsi 1', 'Opsi 2'],
+        correctOptionIndex: 0,
+        essayAnswerKey: '',
+        points: 10,
+        required: true,
+        imageDataUrl: ''
+      };
+    }
+
+    function updateQuizSummary() {
+      const pill = document.getElementById('qbSummaryPill');
+      if (!pill) return;
+      const totalPts = quizQuestionsState.reduce((sum, q) => sum + (parseInt(q.points, 10) || 0), 0);
+      pill.textContent = `${quizQuestionsState.length} Soal · Total ${totalPts} Poin`;
+    }
+
+    function renderQuizBuilder() {
+      const listEl = document.getElementById('qbQuestionsList');
+      if (!listEl) return;
+
+      listEl.innerHTML = quizQuestionsState.map((q, idx) => {
+        const isMC = q.qType === 'multiple_choice';
+        return `
+          <div class="q-card" data-q-index="${idx}">
+            <div class="q-card-grip">⋮⋮</div>
+            <div class="q-card-top">
+              <input type="text" class="q-question-input" placeholder="Pertanyaan ${idx + 1}" value="${(q.question || '').replace(/"/g, '&quot;')}">
+
+              <label class="q-img-btn" title="Sisipkan Gambar Soal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <input type="file" accept="image/*" class="q-img-file-input" style="display:none;">
+              </label>
+
+              <select class="q-type-select">
+                <option value="multiple_choice" ${isMC ? 'selected' : ''}>Pilihan Ganda</option>
+                <option value="essay" ${!isMC ? 'selected' : ''}>Esai</option>
+              </select>
+            </div>
+
+            ${q.imageDataUrl ? `
+              <div class="q-image-preview-wrap">
+                <img src="${q.imageDataUrl}" alt="Lampiran Soal" class="q-image-preview">
+                <button type="button" class="q-remove-img">Hapus Gambar</button>
+              </div>
+            ` : ''}
+
+            ${isMC ? `
+              <div class="q-options-list">
+                ${q.options.map((opt, oIdx) => `
+                  <div class="q-option-row">
+                    <input type="radio" name="correct_q_${idx}" class="q-option-radio" ${q.correctOptionIndex === oIdx ? 'checked' : ''} title="Tandai sebagai jawaban benar">
+                    <input type="text" class="q-option-text" data-opt-index="${oIdx}" value="${(opt || '').replace(/"/g, '&quot;')}" placeholder="Opsi ${oIdx + 1}">
+                    ${q.correctOptionIndex === oIdx ? '<span class="q-correct-tag">Kunci Benar</span>' : ''}
+                    ${q.options.length > 1 ? `<button type="button" class="q-del-opt-btn" data-opt-index="${oIdx}" title="Hapus opsi">×</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="q-add-opt-row">
+                <span style="width:18px;height:18px;border:2px solid #cbd5e1;border-radius:50%;display:inline-block;"></span>
+                <button type="button" class="btn-add-option">+ Tambah opsi</button>
+              </div>
+            ` : `
+              <div class="q-essay-box">
+                <small>Jawaban Esai Panjang (Mahasiswa akan mengetik jawaban esai pada kolom jawaban)</small>
+                <textarea class="q-essay-key" placeholder="Kunci jawaban / pedoman penilaian esai (opsional)...">${q.essayAnswerKey || ''}</textarea>
+              </div>
+            `}
+
+            <div class="q-card-footer">
+              <div class="q-points-wrap">
+                <span>Poin:</span>
+                <input type="number" class="q-points-input" min="0" value="${q.points || 0}">
+              </div>
+
+              <div class="q-tools-right">
+                <button type="button" class="q-icon-action btn-dup-q" title="Duplikat Soal">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" class="q-icon-action danger btn-del-q" title="Hapus Soal">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+                <div class="q-divider-v"></div>
+                <label class="q-required-label">
+                  <span>Wajib diisi</span>
+                  <input type="checkbox" class="q-required-toggle" ${q.required ? 'checked' : ''}>
+                </label>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Bind event listeners setiap kartu soal
+      listEl.querySelectorAll('.q-card').forEach((cardEl) => {
+        const idx = parseInt(cardEl.getAttribute('data-q-index'), 10);
+        const qObj = quizQuestionsState[idx];
+
+        cardEl.querySelector('.q-question-input')?.addEventListener('input', (e) => {
+          qObj.question = e.target.value;
+        });
+
+        cardEl.querySelector('.q-type-select')?.addEventListener('change', (e) => {
+          qObj.qType = e.target.value;
+          renderQuizBuilder();
+        });
+
+        cardEl.querySelector('.q-img-file-input')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            qObj.imageDataUrl = reader.result;
+            renderQuizBuilder();
+          };
+          reader.readAsDataURL(file);
+        });
+
+        cardEl.querySelector('.q-remove-img')?.addEventListener('click', () => {
+          qObj.imageDataUrl = '';
+          renderQuizBuilder();
+        });
+
+        cardEl.querySelectorAll('.q-option-radio').forEach((radio, oIdx) => {
+          radio.addEventListener('change', () => {
+            qObj.correctOptionIndex = oIdx;
+            renderQuizBuilder();
+          });
+        });
+
+        cardEl.querySelectorAll('.q-option-text').forEach((optInput) => {
+          optInput.addEventListener('input', (e) => {
+            const oIdx = parseInt(e.target.getAttribute('data-opt-index'), 10);
+            qObj.options[oIdx] = e.target.value;
+          });
+        });
+
+        cardEl.querySelectorAll('.q-del-opt-btn').forEach((delOptBtn) => {
+          delOptBtn.addEventListener('click', () => {
+            const oIdx = parseInt(delOptBtn.getAttribute('data-opt-index'), 10);
+            qObj.options.splice(oIdx, 1);
+            if (qObj.correctOptionIndex >= qObj.options.length) {
+              qObj.correctOptionIndex = Math.max(0, qObj.options.length - 1);
+            }
+            renderQuizBuilder();
+          });
+        });
+
+        cardEl.querySelector('.btn-add-option')?.addEventListener('click', () => {
+          qObj.options.push(`Opsi ${qObj.options.length + 1}`);
+          renderQuizBuilder();
+        });
+
+        cardEl.querySelector('.q-essay-key')?.addEventListener('input', (e) => {
+          qObj.essayAnswerKey = e.target.value;
+        });
+
+        cardEl.querySelector('.q-points-input')?.addEventListener('input', (e) => {
+          qObj.points = parseInt(e.target.value, 10) || 0;
+          updateQuizSummary();
+        });
+
+        cardEl.querySelector('.btn-dup-q')?.addEventListener('click', () => {
+          const clone = JSON.parse(JSON.stringify(qObj));
+          clone.id = 'q-' + Date.now();
+          quizQuestionsState.splice(idx + 1, 0, clone);
+          renderQuizBuilder();
+        });
+
+        cardEl.querySelector('.btn-del-q')?.addEventListener('click', () => {
+          if (quizQuestionsState.length <= 1) {
+            alert('Minimal harus ada 1 pertanyaan dalam Quiz.');
+            return;
+          }
+          quizQuestionsState.splice(idx, 1);
+          renderQuizBuilder();
+        });
+
+        cardEl.querySelector('.q-required-toggle')?.addEventListener('change', (e) => {
+          qObj.required = e.target.checked;
+        });
+      });
+
+      updateQuizSummary();
+    }
+
+    function syncModalSplitLayout() {
+      const typeVal = document.getElementById('itemType')?.value || 'Modul';
+      const splitContainer = document.getElementById('modalSplitContainer');
+      if (!splitContainer) return;
+
+      if (typeVal === 'Quiz') {
+        splitContainer.classList.add('quiz-mode');
+        if (!quizQuestionsState.length) {
+          quizQuestionsState = [createDefaultQuestion()];
+        }
+        renderQuizBuilder();
+      } else {
+        splitContainer.classList.remove('quiz-mode');
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (!localStorage.getItem('lms_role')) { window.location.href = '../../index.html'; return; }
-      let userObj = null;
-      try { userObj = JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) {}
-      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
-      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
-      document.getElementById('userDisplayName').textContent = savedName;
-      const avatarContainer = document.getElementById('userAvatarContainer');
-      if (avatarUrl) {
-        const img = document.createElement('img');
-        img.src = avatarUrl; img.alt = savedName; img.className = 'user-avatar-img'; img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { avatarContainer.innerHTML = `<span>${savedName.charAt(0).toUpperCase()}</span>`; };
-        avatarContainer.innerHTML = ''; avatarContainer.appendChild(img);
-      } else {
-        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
-      }
-      if (localStorage.getItem('lms_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      const savedTheme = localStorage.getItem('lms_theme');
+      if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
       document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        if (isDark) { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('lms_theme', 'light'); }
-        else { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('lms_theme', 'dark'); }
+        if (!isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('lms_theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('lms_theme', 'light');
+        }
       });
+
+      document.getElementById('menuToggleBtn')?.addEventListener('click', () => {
+        document.getElementById('sidebar')?.classList.toggle('open');
+      });
+
       document.getElementById('logoutBtn')?.addEventListener('click', () => {
-        localStorage.removeItem('lms_role'); localStorage.removeItem('lms_user'); localStorage.removeItem('lms_avatar'); localStorage.removeItem('user');
+        localStorage.removeItem('lms_role');
+        localStorage.removeItem('lms_user');
+        localStorage.removeItem('user');
         window.location.href = '../../index.html';
       });
 
-      const backdrop = document.getElementById('uploadModalBackdrop');
-      document.getElementById('openUploadModalBtn')?.addEventListener('click', () => backdrop.classList.add('active'));
-      document.getElementById('closeUploadModalBtn')?.addEventListener('click', () => backdrop.classList.remove('active'));
-      backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('active'); });
-      document.getElementById('saveMateriBtn')?.addEventListener('click', () => {
-        const judul = document.getElementById('judulInput').value.trim();
-        if (!judul) { alert('Isi judul materi/tugas terlebih dahulu.'); return; }
-        alert(`Berhasil dipublikasikan: "${judul}"`);
-        backdrop.classList.remove('active');
+      const savedName = localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
+      document.getElementById('userDisplayName').textContent = savedName;
+      document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+
+      const allClasses = getAllClasses();
+      const sidebarList = document.getElementById('sidebarClassList');
+      if (sidebarList) {
+        sidebarList.innerHTML = allClasses.map((c) => `
+          <a href="c-mengajar.html?kelasId=${encodeURIComponent(c.id)}" class="course-nav-item">
+            <div class="course-avatar">${String(c.name || 'K').charAt(0).toUpperCase()}</div>
+            <div class="course-nav-meta">
+              <b>${c.name}</b>
+              <small>${c.code || 'TRPL 2024'}</small>
+            </div>
+          </a>
+        `).join('');
+      }
+
+      // Event Modal Split & Upload File
+      document.getElementById('itemType')?.addEventListener('change', syncModalSplitLayout);
+
+      document.getElementById('addQuestionBtn')?.addEventListener('click', () => {
+        quizQuestionsState.push(createDefaultQuestion());
+        renderQuizBuilder();
       });
+
+      const fileInput = document.getElementById('itemFileInput');
+      const fileNameLabel = document.getElementById('itemFileNameLabel');
+      const clearFileBtn = document.getElementById('clearFileBtn');
+
+      fileInput?.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        fileNameLabel.textContent = `${file.name} (${sizeKb} KB)`;
+        clearFileBtn.style.display = 'inline-block';
+
+        if (file.size <= 1.5 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            currentAttachment = {
+              name: file.name,
+              sizeKb,
+              type: file.type,
+              dataUrl: reader.result
+            };
+          };
+          reader.readAsDataURL(file);
+        } else {
+          currentAttachment = {
+            name: file.name,
+            sizeKb,
+            type: file.type,
+            dataUrl: ''
+          };
+        }
+      });
+
+      clearFileBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        currentAttachment = null;
+        if (fileInput) fileInput.value = '';
+        fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
+        clearFileBtn.style.display = 'none';
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const kelasId = params.get('kelasId');
+      const mkSlug = params.get('mk');
+      const activeClass = findClassByParam(kelasId, mkSlug);
+      const mainContent = document.getElementById('mainContent');
+
+      if (!activeClass) {
+        document.getElementById('breadcrumbClassName').textContent = 'Daftar Kelas';
+        mainContent.innerHTML = `
+          <div style="margin-bottom:18px;">
+            <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:800;color:var(--navy);">Kelas & Mata Kuliah Diampu</h1>
+            <p style="font-size:13.5px;color:var(--text-muted);">Pilih kelas untuk masuk ke ruang kelas dan mengelola konten perkuliahan.</p>
+          </div>
+          <div class="all-classes-grid">
+            ${allClasses.map((c) => `
+              <div class="mini-class-card">
+                <div class="mini-class-head">
+                  <h3>${c.name}</h3>
+                  <span>${c.courseCode || 'MK'} · ${c.code || 'TRPL 2024'}</span>
+                </div>
+                <div class="mini-class-body">
+                  <span style="font-size:12.5px;color:var(--text-muted);">${c.students || 0} Mahasiswa</span>
+                  <a href="c-mengajar.html?kelasId=${encodeURIComponent(c.id)}" style="font-size:12.5px;font-weight:700;color:var(--blue-primary);text-decoration:none;">MASUK KELAS →</a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('breadcrumbClassName').textContent = activeClass.name;
+      document.title = `${activeClass.name} | Ruang Kelas Dosen`;
+
+      let currentFilter = 'Semua';
+
+      const getClassItemsList = () => {
+        const store = readObj(CLASS_ITEMS_KEY);
+        if (!Array.isArray(store[activeClass.id])) {
+          store[activeClass.id] = [
+            {
+              id: 'itm-init-1',
+              type: 'Modul',
+              title: 'Pertemuan 1 — Pengenalan Modul, Silabus & Kontrak Kuliah',
+              description: 'Silakan pelajari silabus dan panduan praktikum kelas sebelum pertemuan berikutnya.',
+              deadlineRaw: '',
+              note: 'Tanpa batas waktu'
+            }
+          ];
+          localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+        }
+        return store[activeClass.id];
+      };
+
+      const renderWorkspace = () => {
+        const items = getClassItemsList();
+        const filtered = currentFilter === 'Semua'
+          ? items
+          : items.filter((it) => String(it.type).toLowerCase() === currentFilter.toLowerCase());
+
+        mainContent.innerHTML = `
+          <div class="back-row">
+            <a href="a-dashboard.html" class="back-link">← Kembali ke Dashboard Dosen</a>
+            <div class="class-action-bar">
+              <button type="button" class="btn-add-plus" id="openAddItemBtn" title="Tambah Konten Baru" aria-label="Tambah Konten Baru">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+
+              <div class="kebab-wrap">
+                <button type="button" class="btn-kebab" id="classMenuBtn" title="Opsi Kelas" aria-label="Opsi Kelas">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="5" r="2"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <circle cx="12" cy="19" r="2"></circle>
+                  </svg>
+                </button>
+                <div class="kebab-dropdown" id="classMenuDropdown">
+                  <button type="button" class="kebab-item" id="openEditClassBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>Edit Kelas</span>
+                  </button>
+                  <button type="button" class="kebab-item danger" id="deleteThisClassBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    <span>Hapus Kelas</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="class-hero-banner">
+            <div>
+              <span class="class-hero-badge">${activeClass.code || 'TRPL 2024'} · ${activeClass.courseCode || 'KELAS AKTIF'}</span>
+              <h1 class="class-hero-title">${activeClass.name}</h1>
+              <p class="class-hero-desc">Kelola modul, quiz, keterlambatan, dan diskusi untuk kelas ${activeClass.name}.</p>
+            </div>
+            <div class="class-hero-meta">
+              <small>Dosen Pengampu</small>
+              <strong>${activeClass.teacher || savedName}</strong>
+              <small>${activeClass.students || 0} Mahasiswa Terdaftar</small>
+            </div>
+          </section>
+
+          <div class="filter-toolbar">
+            <div>
+              <select class="filter-select" id="typeFilterSelect">
+                <option value="Semua" ${currentFilter === 'Semua' ? 'selected' : ''}>Filter: Semua (${items.length})</option>
+                <option value="Modul" ${currentFilter === 'Modul' ? 'selected' : ''}>Modul</option>
+                <option value="Quiz" ${currentFilter === 'Quiz' ? 'selected' : ''}>Quiz</option>
+                <option value="Keterlambatan" ${currentFilter === 'Keterlambatan' ? 'selected' : ''}>Keterlambatan</option>
+                <option value="Diskusi" ${currentFilter === 'Diskusi' ? 'selected' : ''}>Diskusi</option>
+              </select>
+            </div>
+            <span class="filter-count">Menampilkan ${filtered.length} daftar</span>
+          </div>
+
+          <div class="stream-list">
+            ${filtered.map((it) => {
+              const typeNormalized = String(it.type || 'Modul');
+              const lower = typeNormalized.toLowerCase();
+              const pillClass = lower === 'quiz'
+                ? 'quiz'
+                : lower === 'keterlambatan'
+                  ? 'keterlambatan'
+                  : lower === 'diskusi'
+                    ? 'diskusi'
+                    : 'modul';
+              const deadlineDisplay = it.deadlineRaw
+                ? formatIndonesianDate(it.deadlineRaw)
+                : (it.note || 'Tanpa batas waktu');
+
+              const quizInfo = it.quizConfig
+                ? `<span class="quiz-meta-badge">${(it.quizConfig.questions || []).length} Soal · ${it.quizConfig.durationMinutes > 0 ? it.quizConfig.durationMinutes + ' Menit' : 'Tanpa Timer'} · ${it.quizConfig.showScoreAfter === 'show' ? 'Nilai Langsung Keluar' : 'Nilai Disembunyikan'}</span>`
+                : '';
+
+              const fileInfo = it.attachment && it.attachment.name
+                ? (it.attachment.dataUrl
+                    ? `<a href="${it.attachment.dataUrl}" download="${it.attachment.name}" class="file-badge">📎 ${it.attachment.name}</a>`
+                    : `<span class="file-badge">📎 ${it.attachment.name}</span>`)
+                : '';
+
+              return `
+                <article class="stream-item">
+                  <div class="stream-main">
+                    <span class="type-pill ${pillClass}">${typeNormalized}</span>
+                    <div>
+                      <div class="stream-title">${it.title}</div>
+                      ${it.description ? `<div class="stream-desc">${it.description}</div>` : ''}
+                      <div class="stream-meta">
+                        <span class="${it.deadlineRaw ? 'deadline-text' : ''}">${deadlineDisplay}</span>
+                        ${quizInfo}
+                        ${fileInfo}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stream-right">
+                    <div class="kebab-wrap">
+                      <button type="button" class="btn-kebab item-kebab-btn" title="Opsi Item" aria-label="Opsi Item">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                          <circle cx="12" cy="5" r="2"></circle>
+                          <circle cx="12" cy="12" r="2"></circle>
+                          <circle cx="12" cy="19" r="2"></circle>
+                        </svg>
+                      </button>
+                      <div class="kebab-dropdown">
+                        <button type="button" class="kebab-item btn-edit-item" data-item-id="${it.id}">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                          <span>Edit</span>
+                        </button>
+                        <button type="button" class="kebab-item danger btn-delete-item" data-item-id="${it.id}">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        document.getElementById('typeFilterSelect')?.addEventListener('change', (e) => {
+          currentFilter = e.target.value;
+          renderWorkspace();
+        });
+
+        document.getElementById('classMenuBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dd = document.getElementById('classMenuDropdown');
+          const willOpen = !dd.classList.contains('open');
+          closeAllDropdowns();
+          if (willOpen) dd.classList.add('open');
+        });
+
+        mainContent.querySelectorAll('.item-kebab-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const dd = btn.nextElementSibling;
+            const willOpen = !dd.classList.contains('open');
+            closeAllDropdowns();
+            if (willOpen) dd.classList.add('open');
+          });
+        });
+
+        // Buka modal Tambah (+)
+        document.getElementById('openAddItemBtn')?.addEventListener('click', () => {
+          document.getElementById('itemModalHeading').textContent = 'Tambah Konten Kelas';
+          document.getElementById('editingItemId').value = '';
+          document.getElementById('itemType').value = 'Modul';
+          document.getElementById('itemTitle').value = '';
+          document.getElementById('itemDescription').value = '';
+          document.getElementById('itemDeadline').value = '';
+          document.getElementById('quizDurationMinutes').value = '30';
+          document.getElementById('quizShowPoints').value = 'show';
+          document.getElementById('quizShowScoreAfter').value = 'show';
+
+          currentAttachment = null;
+          if (fileInput) fileInput.value = '';
+          fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
+          clearFileBtn.style.display = 'none';
+
+          quizQuestionsState = [createDefaultQuestion()];
+          syncModalSplitLayout();
+          document.getElementById('itemModal').classList.add('active');
+          document.getElementById('itemTitle')?.focus();
+        });
+
+        // Edit Item
+        mainContent.querySelectorAll('.btn-edit-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeAllDropdowns();
+            const itemId = btn.getAttribute('data-item-id');
+            const target = getClassItemsList().find((x) => String(x.id) === String(itemId));
+            if (!target) return;
+
+            document.getElementById('itemModalHeading').textContent = 'Edit Konten Kelas';
+            document.getElementById('editingItemId').value = target.id;
+            document.getElementById('itemType').value = ['Modul', 'Quiz', 'Keterlambatan', 'Diskusi'].includes(target.type)
+              ? target.type
+              : 'Modul';
+            document.getElementById('itemTitle').value = target.title || '';
+            document.getElementById('itemDescription').value = target.description || '';
+            document.getElementById('itemDeadline').value = target.deadlineRaw || '';
+
+            currentAttachment = target.attachment || null;
+            if (currentAttachment && currentAttachment.name) {
+              fileNameLabel.textContent = `${currentAttachment.name} (${currentAttachment.sizeKb || 0} KB)`;
+              clearFileBtn.style.display = 'inline-block';
+            } else {
+              fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
+              clearFileBtn.style.display = 'none';
+            }
+
+            if (target.quizConfig) {
+              document.getElementById('quizDurationMinutes').value = target.quizConfig.durationMinutes ?? 30;
+              document.getElementById('quizShowPoints').value = target.quizConfig.showPoints || 'show';
+              document.getElementById('quizShowScoreAfter').value = target.quizConfig.showScoreAfter || 'show';
+              quizQuestionsState = Array.isArray(target.quizConfig.questions) && target.quizConfig.questions.length
+                ? JSON.parse(JSON.stringify(target.quizConfig.questions))
+                : [createDefaultQuestion()];
+            } else {
+              document.getElementById('quizDurationMinutes').value = '30';
+              document.getElementById('quizShowPoints').value = 'show';
+              document.getElementById('quizShowScoreAfter').value = 'show';
+              quizQuestionsState = [createDefaultQuestion()];
+            }
+
+            syncModalSplitLayout();
+            document.getElementById('itemModal').classList.add('active');
+          });
+        });
+
+        // Hapus Item
+        mainContent.querySelectorAll('.btn-delete-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeAllDropdowns();
+            const itemId = btn.getAttribute('data-item-id');
+            const store = readObj(CLASS_ITEMS_KEY);
+            store[activeClass.id] = getClassItemsList().filter((x) => String(x.id) !== String(itemId));
+            localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+            renderWorkspace();
+          });
+        });
+
+        // Edit Kelas
+        document.getElementById('openEditClassBtn')?.addEventListener('click', () => {
+          closeAllDropdowns();
+          document.getElementById('editName').value = activeClass.name || '';
+          document.getElementById('editCourseCode').value = activeClass.courseCode || '';
+          document.getElementById('editCode').value = activeClass.code || '';
+          document.getElementById('editStudents').value = activeClass.students || 0;
+          document.getElementById('editModal').classList.add('active');
+        });
+
+        // Hapus Kelas
+        document.getElementById('deleteThisClassBtn')?.addEventListener('click', () => {
+          closeAllDropdowns();
+          if (!confirm(`Hapus kelas "${activeClass.name}"?`)) return;
+
+          const hidden = readArr(HIDDEN_CLASSES_KEY);
+          if (!hidden.map(String).includes(String(activeClass.id))) {
+            hidden.push(String(activeClass.id));
+            localStorage.setItem(HIDDEN_CLASSES_KEY, JSON.stringify(hidden));
+          }
+
+          const nextCustom = readArr(CUSTOM_CLASSES_KEY).filter((c) => String(c.id) !== String(activeClass.id));
+          localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(nextCustom));
+          window.location.href = 'a-dashboard.html';
+        });
+      };
+
+      document.getElementById('closeItemModal')?.addEventListener('click', () => {
+        document.getElementById('itemModal').classList.remove('active');
+      });
+
+      document.getElementById('saveItemBtn')?.addEventListener('click', () => {
+        const editingId = document.getElementById('editingItemId').value;
+        const type = document.getElementById('itemType').value;
+        const title = document.getElementById('itemTitle').value.trim();
+        const description = document.getElementById('itemDescription').value.trim();
+        const deadlineRaw = document.getElementById('itemDeadline').value;
+
+        if (!title) {
+          alert('Judul wajib diisi.');
+          return;
+        }
+
+        let quizConfig = null;
+        if (type === 'Quiz') {
+          const validQuestions = quizQuestionsState.filter((q) => (q.question || '').trim() !== '');
+          if (!validQuestions.length) {
+            alert('Isi minimal 1 pertanyaan pada panel Quiz di sebelah kanan.');
+            return;
+          }
+          quizConfig = {
+            durationMinutes: parseInt(document.getElementById('quizDurationMinutes').value, 10) || 0,
+            showPoints: document.getElementById('quizShowPoints').value,
+            showScoreAfter: document.getElementById('quizShowScoreAfter').value,
+            questions: validQuestions
+          };
+        }
+
+        const formattedDeadline = deadlineRaw ? formatIndonesianDate(deadlineRaw) : 'Tanpa batas waktu';
+        const store = readObj(CLASS_ITEMS_KEY);
+        const list = getClassItemsList();
+
+        const payload = {
+          type,
+          title,
+          description,
+          attachment: currentAttachment,
+          deadlineRaw,
+          note: formattedDeadline,
+          quizConfig
+        };
+
+        if (editingId) {
+          store[activeClass.id] = list.map((it) =>
+            String(it.id) === String(editingId) ? { ...it, ...payload } : it
+          );
+        } else {
+          store[activeClass.id] = [
+            { id: 'itm-' + Date.now(), ...payload },
+            ...list
+          ];
+        }
+
+        localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+        document.getElementById('itemModal').classList.remove('active');
+        renderWorkspace();
+      });
+
+      document.getElementById('closeEditModal')?.addEventListener('click', () => {
+        document.getElementById('editModal').classList.remove('active');
+      });
+
+      document.getElementById('saveEditBtn')?.addEventListener('click', () => {
+        const name = document.getElementById('editName').value.trim();
+        const courseCode = document.getElementById('editCourseCode').value.trim();
+        const code = document.getElementById('editCode').value.trim();
+        const students = parseInt(document.getElementById('editStudents').value, 10) || 0;
+
+        if (!name) {
+          alert('Nama kelas tidak boleh kosong.');
+          return;
+        }
+
+        activeClass.name = name;
+        activeClass.courseCode = courseCode;
+        activeClass.code = code;
+        activeClass.students = students;
+
+        const custom = readArr(CUSTOM_CLASSES_KEY);
+        const idx = custom.findIndex((c) => String(c.id) === String(activeClass.id));
+        if (idx >= 0) {
+          custom[idx] = { ...custom[idx], ...activeClass };
+        } else {
+          custom.unshift(activeClass);
+        }
+        localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(custom));
+        document.getElementById('editModal').classList.remove('active');
+        renderWorkspace();
+      });
+
+      renderWorkspace();
     });
   </script>
 </body>
