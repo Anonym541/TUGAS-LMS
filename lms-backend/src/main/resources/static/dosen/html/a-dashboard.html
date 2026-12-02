@@ -714,7 +714,7 @@
     }
 
     /* =========================================
-       7. PANEL KELAS YANG DIAMPU
+       7. PANEL KELAS YANG DIAMPU & MENU TITIK TIGA
        ========================================= */
     .panel-card {
       background: var(--surface);
@@ -802,8 +802,8 @@
     .course-card {
       border: 1px solid var(--border);
       border-radius: 16px;
-      overflow: hidden;
       background: var(--surface);
+      position: relative;
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
@@ -815,10 +815,11 @@
     .course-banner {
       padding: 22px 20px;
       min-height: 122px;
+      border-radius: 16px 16px 0 0;
       background: linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 55%, #3b28cc 100%);
       color: #ffffff;
       position: relative;
-      overflow: hidden;
+      overflow: visible;
     }
 
     .course-banner.variant-2 {
@@ -842,6 +843,16 @@
       background: rgba(255, 255, 255, 0.08);
       right: -25px;
       bottom: -35px;
+      pointer-events: none;
+    }
+
+    .course-banner-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 3;
     }
 
     .course-banner h3 {
@@ -850,16 +861,87 @@
       font-weight: 700;
       line-height: 1.3;
       margin-bottom: 6px;
-      position: relative;
-      z-index: 1;
     }
 
     .course-banner span {
+      display: block;
       font-size: 12px;
       color: #bfdbfe;
       font-weight: 500;
       position: relative;
       z-index: 1;
+    }
+
+    .kebab-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .kebab-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.25);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .kebab-btn:hover {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .kebab-menu {
+      position: absolute;
+      top: 36px;
+      right: 0;
+      min-width: 138px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+      padding: 6px;
+      display: none;
+      z-index: 30;
+    }
+
+    .kebab-menu.open {
+      display: block;
+    }
+
+    .kebab-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .kebab-item:hover {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .kebab-item.danger {
+      color: #dc2626;
+    }
+
+    .kebab-item.danger:hover {
+      background: #fef2f2;
+      color: #dc2626;
     }
 
     .course-body {
@@ -1010,37 +1092,6 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .course-actions-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-card-action {
-      padding: 4px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-dark);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .btn-card-action:hover {
-      border-color: var(--blue-primary);
-      color: var(--blue-primary);
-      background: var(--blue-soft);
-    }
-
-    .btn-card-action.danger:hover {
-      border-color: #dc2626;
-      color: #dc2626;
-      background: #fef2f2;
     }
 
     /* =========================================
@@ -1337,29 +1388,7 @@
             </div>
           </div>
 
-          <div class="real-content" id="sidebarCourses">
-            <a href="c-mengajar.html?mk=pemrograman-dasar" class="course-nav-item">
-              <div class="course-avatar">P</div>
-              <div class="course-nav-meta">
-                <b>Pemrograman Dasar</b>
-                <small>TRPL 2024 A</small>
-              </div>
-            </a>
-            <a href="c-mengajar.html?mk=keamanan-sistem" class="course-nav-item">
-              <div class="course-avatar">K</div>
-              <div class="course-nav-meta">
-                <b>Keamanan Sistem</b>
-                <small>TRPL 2024 A</small>
-              </div>
-            </a>
-            <a href="c-mengajar.html?mk=pbo-java" class="course-nav-item">
-              <div class="course-avatar">O</div>
-              <div class="course-nav-meta">
-                <b>Pemrograman Objek</b>
-                <small>TRPL 2024 B</small>
-              </div>
-            </a>
-          </div>
+          <div class="real-content" id="sidebarCourses"></div>
         </div>
       </div>
 
@@ -1540,63 +1569,7 @@
             </div>
           </div>
 
-          <div class="courses-grid" id="coursesGrid">
-            <article class="course-card" data-default-class="true">
-              <div class="course-banner">
-                <h3>Pemrograman Dasar</h3>
-                <span>TRPL-101 · 3 SKS · TRPL 2024 A</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">34 Mahasiswa · Pertemuan 9: Array & Fungsi</p>
-                <div class="course-footer">
-                  <a href="c-mengajar.html?mk=pemrograman-dasar" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip">Aktif</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card" data-default-class="true">
-              <div class="course-banner variant-2">
-                <h3>Keamanan Sistem Informasi</h3>
-                <span>TRPL-304 · 3 SKS · TRPL 2024 A</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">32 Mahasiswa · Pertemuan 9: Web Security & DVWA</p>
-                <div class="course-footer">
-                  <a href="c-mengajar.html?mk=keamanan-sistem" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip has-task">12 Masuk</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card" data-default-class="true">
-              <div class="course-banner variant-3">
-                <h3>Pemrograman Berorientasi Objek</h3>
-                <span>TRPL-208 · 3 SKS · TRPL 2024 B</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">31 Mahasiswa · Pertemuan 9: Spring Boot REST API</p>
-                <div class="course-footer">
-                  <a href="c-mengajar.html?mk=pbo-java" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip">Aktif</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card" data-default-class="true">
-              <div class="course-banner variant-4">
-                <h3>Internet of Things (IoT)</h3>
-                <span>TRPL-312 · 2 SKS · TRPL 2024 B</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">31 Mahasiswa · Pertemuan 9: Integrasi ESP32 & RFID</p>
-                <div class="course-footer">
-                  <a href="c-mengajar.html?mk=iot-esp32" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip">Aktif</span>
-                </div>
-              </div>
-            </article>
-          </div>
+          <div class="courses-grid" id="coursesGrid"></div>
         </section>
       </main>
     </div>
@@ -1720,12 +1693,66 @@
   <script>
     const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
     const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';
-    const BASE_CLASSES_COUNT = 4;
-    const BASE_STUDENTS_COUNT = 128;
+    const HIDDEN_CLASSES_STORAGE_KEY = 'lms_hidden_classes_v1';
 
-    function readCustomClasses() {
+    const DEFAULT_CLASSES = [
+      {
+        id: 'mk-pemrograman-dasar',
+        name: 'Pemrograman Dasar',
+        code: 'TRPL 2024 A',
+        courseCode: 'TRPL-101 · 3 SKS',
+        students: 34,
+        subtitle: '34 Mahasiswa · Pertemuan 9: Array & Fungsi',
+        bannerTheme: '',
+        chipText: 'Aktif',
+        chipHasTask: false,
+        url: 'c-mengajar.html?mk=pemrograman-dasar',
+        isDefault: true
+      },
+      {
+        id: 'mk-keamanan-sistem',
+        name: 'Keamanan Sistem Informasi',
+        code: 'TRPL 2024 A',
+        courseCode: 'TRPL-304 · 3 SKS',
+        students: 32,
+        subtitle: '32 Mahasiswa · Pertemuan 9: Web Security & DVWA',
+        bannerTheme: 'variant-2',
+        chipText: '12 Masuk',
+        chipHasTask: true,
+        url: 'c-mengajar.html?mk=keamanan-sistem',
+        isDefault: true
+      },
+      {
+        id: 'mk-pbo-java',
+        name: 'Pemrograman Berorientasi Objek',
+        code: 'TRPL 2024 B',
+        courseCode: 'TRPL-208 · 3 SKS',
+        students: 31,
+        subtitle: '31 Mahasiswa · Pertemuan 9: Spring Boot REST API',
+        bannerTheme: 'variant-3',
+        chipText: 'Aktif',
+        chipHasTask: false,
+        url: 'c-mengajar.html?mk=pbo-java',
+        isDefault: true
+      },
+      {
+        id: 'mk-iot-esp32',
+        name: 'Internet of Things (IoT)',
+        code: 'TRPL 2024 B',
+        courseCode: 'TRPL-312 · 2 SKS',
+        students: 31,
+        subtitle: '31 Mahasiswa · Pertemuan 9: Integrasi ESP32 & RFID',
+        bannerTheme: 'variant-4',
+        chipText: 'Aktif',
+        chipHasTask: false,
+        url: 'c-mengajar.html?mk=iot-esp32',
+        isDefault: true
+      }
+    ];
+
+    function readJsonArray(key) {
       try {
-        const parsed = JSON.parse(localStorage.getItem(CUSTOM_CLASSES_STORAGE_KEY) || '[]');
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
         return Array.isArray(parsed) ? parsed : [];
       } catch (_) {
         return [];
@@ -1805,7 +1832,14 @@
         window.location.href = '../../index.html';
       });
 
-      // 4. Kelola Kelas Baru, Edit, dan Hapus
+      // Tutup semua menu titik tiga saat klik di luar
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.kebab-wrapper')) {
+          document.querySelectorAll('.kebab-menu.open').forEach((menu) => menu.classList.remove('open'));
+        }
+      });
+
+      // 4. Kelola Kelas Baru, Edit, dan Hapus via Menu Titik Tiga
       const openBtn = document.getElementById('openCreateClassBtn');
       const modal = document.getElementById('newClassModal');
       const closeBtn = document.getElementById('closeCreateClassBtn');
@@ -1818,12 +1852,30 @@
       const coursesGrid = document.getElementById('coursesGrid');
       const sidebarCourses = document.getElementById('sidebarCourses');
 
-      const updateStats = (customList) => {
-        const extraStudents = customList.reduce((acc, item) => acc + (parseInt(item.students, 10) || 0), 0);
+      const getAllActiveClasses = () => {
+        const customList = readJsonArray(CUSTOM_CLASSES_STORAGE_KEY);
+        const hiddenIds = new Set(readJsonArray(HIDDEN_CLASSES_STORAGE_KEY).map(String));
+        const customById = new Map(customList.map((item) => [String(item.id), item]));
+
+        const mergedDefaults = DEFAULT_CLASSES
+          .filter((def) => !hiddenIds.has(String(def.id)))
+          .map((def) => {
+            const edited = customById.get(String(def.id));
+            return edited ? { ...def, ...edited, isDefault: true } : def;
+          });
+
+        const defaultIdSet = new Set(DEFAULT_CLASSES.map((d) => String(d.id)));
+        const onlyNewCustom = customList.filter((item) => !defaultIdSet.has(String(item.id)));
+
+        return [...onlyNewCustom, ...mergedDefaults];
+      };
+
+      const updateStats = (allClasses) => {
+        const totalStudents = allClasses.reduce((acc, item) => acc + (parseInt(item.students, 10) || 0), 0);
         const elKelas = document.getElementById('statKelasDiampu');
         const elMhs = document.getElementById('statTotalMhs');
-        if (elKelas) elKelas.textContent = String(BASE_CLASSES_COUNT + customList.length);
-        if (elMhs) elMhs.textContent = String(BASE_STUDENTS_COUNT + extraStudents);
+        if (elKelas) elKelas.textContent = String(allClasses.length);
+        if (elMhs) elMhs.textContent = String(totalStudents);
       };
 
       const openEditModal = (cls) => {
@@ -1837,53 +1889,91 @@
         document.getElementById('editNamaKelas')?.focus();
       };
 
-      const deleteCustomClass = (clsId, clsName) => {
-        if (!confirm(`Hapus kelas "${clsName}"?`)) return;
-        const nextList = readCustomClasses().filter((item) => String(item.id) !== String(clsId));
-        writeCustomClasses(nextList);
-        renderCustomClasses();
+      const handleDeleteClass = (cls) => {
+        if (!confirm(`Hapus kelas "${cls.name}"?`)) return;
+
+        if (cls.isDefault) {
+          const hiddenList = readJsonArray(HIDDEN_CLASSES_STORAGE_KEY);
+          if (!hiddenList.map(String).includes(String(cls.id))) {
+            hiddenList.push(String(cls.id));
+            localStorage.setItem(HIDDEN_CLASSES_STORAGE_KEY, JSON.stringify(hiddenList));
+          }
+        }
+
+        const nextCustom = readJsonArray(CUSTOM_CLASSES_STORAGE_KEY).filter(
+          (item) => String(item.id) !== String(cls.id)
+        );
+        writeCustomClasses(nextCustom);
+        renderClasses();
       };
 
-      const renderCustomClasses = () => {
+      const renderClasses = () => {
         if (!coursesGrid) return;
+        const allClasses = getAllActiveClasses();
+        coursesGrid.innerHTML = '';
+        if (sidebarCourses) sidebarCourses.innerHTML = '';
 
-        coursesGrid.querySelectorAll('.course-card[data-custom-class="true"]').forEach((el) => el.remove());
-        sidebarCourses?.querySelectorAll('.course-nav-item[data-custom-nav="true"]').forEach((el) => el.remove());
-
-        const customList = readCustomClasses();
-
-        [...customList].reverse().forEach((cls) => {
+        allClasses.forEach((cls) => {
           const mhsCount = parseInt(cls.students, 10) || 0;
+          const targetUrl = cls.url || `c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}`;
+          const subtitleText = cls.subtitle || `${mhsCount} Mahasiswa · Pertemuan 1: Pengenalan Modul`;
+          const chipClass = cls.chipHasTask ? 'tag-chip has-task' : 'tag-chip';
+          const chipLabel = cls.chipText || 'Aktif';
+
           const article = document.createElement('article');
           article.className = 'course-card';
-          article.dataset.customClass = 'true';
           article.innerHTML = `
             <div class="course-banner ${cls.bannerTheme || ''}">
-              <h3>${cls.name}</h3>
+              <div class="course-banner-top">
+                <h3>${cls.name}</h3>
+                <div class="kebab-wrapper">
+                  <button type="button" class="kebab-btn" aria-label="Opsi kelas">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                    </svg>
+                  </button>
+                  <div class="kebab-menu">
+                    <button type="button" class="kebab-item btn-edit-class">Edit Kelas</button>
+                    <button type="button" class="kebab-item danger btn-delete-class">Hapus Kelas</button>
+                  </div>
+                </div>
+              </div>
               <span>${cls.courseCode || 'TRPL-315 · 3 SKS'} · ${cls.code || 'TRPL 2024 A'}</span>
             </div>
             <div class="course-body">
-              <p class="course-lecturer">${mhsCount} Mahasiswa · Pertemuan 1: Pengenalan Modul</p>
+              <p class="course-lecturer">${subtitleText}</p>
               <div class="course-footer">
-                <a href="c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}" class="open-course-link">BUKA KELAS →</a>
-                <div class="course-actions-group">
-                  <button type="button" class="btn-card-action btn-edit-class">Edit</button>
-                  <button type="button" class="btn-card-action danger btn-delete-class">Hapus</button>
-                </div>
+                <a href="${targetUrl}" class="open-course-link">BUKA KELAS →</a>
+                <span class="${chipClass}">${chipLabel}</span>
               </div>
             </div>
           `;
 
-          article.querySelector('.btn-edit-class')?.addEventListener('click', () => openEditModal(cls));
-          article.querySelector('.btn-delete-class')?.addEventListener('click', () => deleteCustomClass(cls.id, cls.name));
+          const kebabBtn = article.querySelector('.kebab-btn');
+          const kebabMenu = article.querySelector('.kebab-menu');
+          kebabBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = kebabMenu.classList.contains('open');
+            document.querySelectorAll('.kebab-menu.open').forEach((m) => m.classList.remove('open'));
+            if (!isOpen) kebabMenu.classList.add('open');
+          });
 
-          coursesGrid.prepend(article);
+          article.querySelector('.btn-edit-class')?.addEventListener('click', () => {
+            kebabMenu.classList.remove('open');
+            openEditModal(cls);
+          });
+
+          article.querySelector('.btn-delete-class')?.addEventListener('click', () => {
+            kebabMenu.classList.remove('open');
+            handleDeleteClass(cls);
+          });
+
+          coursesGrid.appendChild(article);
 
           if (sidebarCourses) {
             const navLink = document.createElement('a');
-            navLink.href = `c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}`;
+            navLink.href = targetUrl;
             navLink.className = 'course-nav-item';
-            navLink.dataset.customNav = 'true';
             navLink.innerHTML = `
               <div class="course-avatar">${String(cls.name || 'K').charAt(0).toUpperCase()}</div>
               <div class="course-nav-meta">
@@ -1891,11 +1981,11 @@
                 <small>${cls.code || 'TRPL 2024 A'}</small>
               </div>
             `;
-            sidebarCourses.prepend(navLink);
+            sidebarCourses.appendChild(navLink);
           }
         });
 
-        updateStats(customList);
+        updateStats(allClasses);
       };
 
       openBtn?.addEventListener('click', () => {
@@ -1930,9 +2020,9 @@
           bannerTheme: tema
         };
 
-        const nextList = [newClassObj, ...readCustomClasses()];
-        writeCustomClasses(nextList);
-        renderCustomClasses();
+        const nextCustom = [newClassObj, ...readJsonArray(CUSTOM_CLASSES_STORAGE_KEY)];
+        writeCustomClasses(nextCustom);
+        renderClasses();
 
         document.getElementById('ncNamaKelas').value = '';
         modal.classList.remove('active');
@@ -1956,24 +2046,34 @@
           return;
         }
 
-        const updatedList = readCustomClasses().map((item) => {
-          if (String(item.id) !== String(targetId)) return item;
-          return {
-            ...item,
-            name: nama,
-            courseCode: kode,
-            code: rombel,
-            students: mhs,
-            bannerTheme: tema
-          };
-        });
+        const existingCustom = readJsonArray(CUSTOM_CLASSES_STORAGE_KEY);
+        const foundIndex = existingCustom.findIndex((item) => String(item.id) === String(targetId));
+        const baseDefault = DEFAULT_CLASSES.find((d) => String(d.id) === String(targetId));
 
-        writeCustomClasses(updatedList);
-        renderCustomClasses();
+        const updatedObj = {
+          ...(baseDefault || {}),
+          ...(foundIndex >= 0 ? existingCustom[foundIndex] : {}),
+          id: targetId,
+          name: nama,
+          courseCode: kode,
+          code: rombel,
+          students: mhs,
+          subtitle: `${mhs} Mahasiswa · Pertemuan 1: Pengenalan Modul`,
+          bannerTheme: tema
+        };
+
+        if (foundIndex >= 0) {
+          existingCustom[foundIndex] = updatedObj;
+        } else {
+          existingCustom.unshift(updatedObj);
+        }
+
+        writeCustomClasses(existingCustom);
+        renderClasses();
         editModal.classList.remove('active');
       });
 
-      renderCustomClasses();
+      renderClasses();
 
       // 5. Hilangkan Skeleton Shimmer
       setTimeout(() => {
@@ -1983,4 +2083,3 @@
   </script>
 </body>
 </html>
-```[cite: 22]
