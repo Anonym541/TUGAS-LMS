@@ -1,0 +1,199 @@
+  
+    const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      // 1. Tampilkan Nama & Foto Profil Google
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) {
+        try { userObj = JSON.parse(userRaw); } catch (e) {}
+      }
+
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
+
+      document.getElementById('userDisplayName').textContent = savedName;
+      const avatarContainer = document.getElementById('userAvatarContainer');
+
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.src = avatarUrl;
+        img.alt = savedName;
+        img.className = 'user-avatar-img';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          avatarContainer.innerHTML = `<span id="userInitial">${savedName.charAt(0).toUpperCase()}</span>`;
+        };
+        avatarContainer.innerHTML = '';
+        avatarContainer.appendChild(img);
+      } else {
+        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+      }
+
+      // 2. Toggle Sidebar Mobile + Overlay
+      function toggleSidebar(forceClose = false) {
+        const isOpen = forceClose ? false : !sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', isOpen);
+        sidebarOverlay.classList.toggle('active', isOpen);
+      }
+
+      if (menuToggleBtn) menuToggleBtn.addEventListener('click', () => toggleSidebar());
+      if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => toggleSidebar(true));
+
+      // 3. Logout (Jaga data "Ingat Saya")
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('lms_role');
+        localStorage.removeItem('lms_user');
+        localStorage.removeItem('lms_avatar');
+        localStorage.removeItem('user');
+        window.location.href = '../../index.html';
+      });
+
+      // 4. Navigasi Langsung ke Kelas Tugas Belum Dikerjakan
+      let targetCourseUrl = 'f-kelas.html?kelasId=2&tab=tugas';
+      let targetCourseId = '2';
+
+      function goToPendingTaskCourse() {
+        localStorage.setItem('selected_kelas_id', targetCourseId);
+        localStorage.setItem('open_tab', 'tugas');
+        window.location.href = targetCourseUrl;
+      }
+
+      const pendingBanner = document.getElementById('pendingTaskBanner');
+      const cardTugasBelum = document.getElementById('cardTugasBelum');
+
+      pendingBanner.addEventListener('click', (e) => {
+        e.preventDefault();
+        goToPendingTaskCourse();
+      });
+
+      cardTugasBelum.addEventListener('click', goToPendingTaskCourse);
+
+      // 5. Selesaikan Skeleton
+      const startTime = Date.now();
+      const minSkeletonDuration = 600;
+
+      function revealDashboard() {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, minSkeletonDuration - elapsed);
+        setTimeout(() => {
+          document.body.classList.remove('is-loading');
+        }, remaining);
+      }
+
+      // 6. Ambil Data Live dari Backend Spring Boot
+      try {
+        if (userObj && userObj.id) {
+          const res = await fetch(`${API_BASE_URL}/api/mahasiswa/dashboard/${userObj.id}`);
+          if (res.ok) {
+            const dashData = await res.json();
+
+            if (dashData.totalKelas !== undefined) document.getElementById('statKelas').textContent = dashData.totalKelas;
+            if (dashData.tugasBelumSelesai !== undefined) {
+              document.getElementById('statBelum').textContent = dashData.tugasBelumSelesai;
+
+              if (dashData.tugasBelumSelesai === 0) {
+                pendingBanner.classList.add('hidden');
+                cardTugasBelum.classList.remove('clickable-warning');
+                document.getElementById('statBelumSub').textContent = 'Semua tugas selesai';
+              } else {
+                document.getElementById('alertBadgeText').textContent =
+                  `${dashData.tugasBelumSelesai} Tugas Belum Dikerjakan`;
+              }
+            }
+            if (dashData.tugasSelesai !== undefined) document.getElementById('statSelesai').textContent = dashData.tugasSelesai;
+            if (dashData.nilaiTerbaru !== undefined) document.getElementById('statNilai').textContent = dashData.nilaiTerbaru;
+
+            // Jika backend mengirim detail tugas belum selesai pertama (kelasId, namaKelas, judulTugas)
+            if (dashData.tugasPrioritas) {
+              const tp = dashData.tugasPrioritas;
+              targetCourseId = tp.kelasId || targetCourseId;
+              targetCourseUrl = `f-kelas.html?kelasId=${targetCourseId}&tab=tugas`;
+              pendingBanner.href = targetCourseUrl;
+              document.getElementById('alertTaskTitle').textContent =
+                `${tp.namaKelas || 'Mata Kuliah'} — ${tp.judulTugas || 'Tugas Baru'}`;
+              if (tp.deadline) {
+                document.getElementById('alertTaskDeadline').textContent =
+                  `Batas waktu: ${tp.deadline} · Ketuk untuk langsung masuk ke kelas`;
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Menggunakan tampilan data default dashboard:', err);
+      } finally {
+        revealDashboard();
+      }
+    });
+
+    // Sinkronkan kelas baru buatan dosen ke Dashboard Mahasiswa & Sidebar
+      (function syncDosenClassesToMahasiswa() {
+        let customClasses = [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem('lms_custom_classes_v1') || '[]');
+          if (Array.isArray(parsed)) customClasses = parsed;
+        } catch (_) {}
+
+        if (!customClasses.length) return;
+
+        const gridEl = document.getElementById('coursesGrid');
+        const sidebarEl = document.getElementById('sidebarCourses');
+        if (!gridEl) return;
+
+        const existingNames = new Set(
+          Array.from(gridEl.querySelectorAll('.course-card h3')).map((h) => h.textContent.trim().toLowerCase())
+        );
+
+        let added = 0;
+
+        [...customClasses].reverse().forEach((cls, idx) => {
+          const cleanName = String(cls.name || '').trim();
+          if (!cleanName || existingNames.has(cleanName.toLowerCase())) return;
+          existingNames.add(cleanName.toLowerCase());
+          added += 1;
+
+          const variantClass = cls.bannerTheme || (idx % 2 === 0 ? 'variant-2' : 'variant-3');
+          const card = document.createElement('article');
+          card.className = 'course-card';
+          card.innerHTML = `
+            <div class="course-banner ${variantClass}">
+              <h3>${cleanName}</h3>
+              <span>${cls.code || 'TRPL 2024'}</span>
+            </div>
+            <div class="course-body">
+              <p class="course-lecturer">${cls.teacher || 'Erwin Pebriansyah'} · ${cls.students || 32} mahasiswa</p>
+              <div class="course-footer">
+                <a href="f-kelas.html?kelasId=${encodeURIComponent(cls.id || 'new')}" class="open-course-link">BUKA KELAS →</a>
+                <span class="tag-chip">Aktif</span>
+              </div>
+            </div>
+          `;
+          gridEl.prepend(card);
+
+          if (sidebarEl) {
+            const navItem = document.createElement('a');
+            navItem.href = `f-kelas.html?kelasId=${encodeURIComponent(cls.id || 'new')}`;
+            navItem.className = 'course-nav-item';
+            navItem.innerHTML = `
+              <div class="course-avatar">${cleanName.charAt(0).toUpperCase()}</div>
+              <div class="course-nav-meta">
+                <b>${cleanName}</b>
+                <small>${cls.code || 'TRPL 2024'}</small>
+              </div>
+            `;
+            sidebarEl.prepend(navItem);
+          }
+        });
+
+        if (added > 0) {
+          const statKelasEl = document.getElementById('statKelas');
+          if (statKelasEl) {
+            statKelasEl.textContent = String((parseInt(statKelasEl.textContent, 10) || 0) + added);
+          }
+        }
+      })();
