@@ -11,3 +11,69 @@
 .class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.class-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white;transition:.2s}.class-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.class-cover{height:104px;padding:16px;color:white;background:linear-gradient(120deg,#9f1e2b,#d34a58);position:relative}.class-cover:nth-child(4n+2){background:linear-gradient(120deg,#596b7f,#8292a5)}.class-cover:nth-child(4n+3){background:linear-gradient(120deg,#9a6574,#c18a96)}.class-cover:nth-child(4n+4){background:linear-gradient(120deg,#3f6870,#6d969b)}.class-cover b{font:700 15px Manrope;display:block;max-width:85%}.class-cover small{display:block;margin-top:5px;opacity:.85}.class-body{padding:13px}.class-body p{font-size:10px;color:var(--muted);margin:0 0 12px}.class-actions{display:flex;justify-content:space-between;align-items:center}.class-actions a{font-size:10px;color:var(--red);font-weight:700}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 17px}.input,.select,.textarea{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:white;outline:none;font-size:11px;color:var(--ink)}.input:focus,.select:focus,.textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--rose)}.search{min-width:220px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:white}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-size:10px}th{background:#fafafb;color:#858a93;font-size:9px;letter-spacing:.8px;text-transform:uppercase}tr:last-child td{border:0}.table-actions{display:flex;gap:6px}.small-btn{border:1px solid var(--line);background:white;border-radius:6px;padding:5px 8px;font-size:9px;color:#626873}.empty{padding:45px 20px;text-align:center;color:var(--muted);font-size:11px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}.tab{padding:11px 16px;border:0;border-bottom:2px solid transparent;background:none;color:#7a8089;font-size:11px}.tab.active{border-color:var(--red);color:var(--red);font-weight:700}.stream-banner{padding:24px;border-radius:14px;background:linear-gradient(115deg,#a51f2e,#d55b67);color:white;margin-bottom:18px}.stream-banner h1{font:750 25px Manrope;margin:0 0 5px}.stream-banner p{font-size:11px;margin:0;opacity:.85}.post{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:white}.post-icon{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:var(--rose);color:var(--red);display:grid;place-items:center}.post b{font-size:11px}.post small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.form-field label{display:block;font-size:10px;font-weight:700;margin-bottom:6px}.form-field input,.form-field select,.form-field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11px}.form-field textarea{min-height:80px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));overflow:auto;border-left:1px solid var(--line);border-top:1px solid var(--line)}.day{min-height:125px;padding:10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:white;font-size:9px;color:var(--muted)}.day b{display:block;font:600 17px Manrope;color:var(--ink);margin:6px 0}.day.today b{background:var(--red);color:white;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}.day-event{background:var(--rose);color:var(--red);padding:4px;border-radius:4px;margin-top:6px}.settings-block{padding:17px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;font-size:11px}.settings-block:last-child{border:0}.modal-backdrop{position:fixed;inset:0;background:#15192370;z-index:60;display:grid;place-items:center;padding:18px}.modal{width:min(520px,100%);background:white;border-radius:15px;padding:22px;box-shadow:0 20px 70px #0003}.modal h2{font:750 18px Manrope;margin:0 0 16px}.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;right:22px;bottom:22px;background:#20242b;color:white;padding:12px 16px;border-radius:9px;font-size:11px;z-index:100;box-shadow:var(--shadow)}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.topbar{height:62px;padding:0 13px}.breadcrumb{display:none}.sidebar{top:62px;transform:translateX(-105%);width:255px;box-shadow:12px 0 30px #0001;transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding-top:62px}.page{padding:20px 14px 40px}.page-head{align-items:flex-start}.stats{gap:9px}.stat{padding:12px}.stat-value{font-size:22px}.form-grid{grid-template-columns:1fr}.welcome{grid-template-columns:1fr}.welcome-art{display:none}.welcome-card{min-height:100vh;padding:28px}.welcome-copy{padding:50px 0}.welcome-foot{font-size:8px}.login-layout{grid-template-columns:1fr}.login-brand{display:none}.login-form-wrap{min-height:100vh}.class-grid{grid-template-columns:1fr}}
+
+
+
+/* =========================================================
+   SAMAKAN TEMA SHELL DOSEN DENGAN PORTAL MAHASISWA
+   ========================================================= */
+body[data-role="dosen"] {
+  --brand: #1d4ed8 !important;
+  --brand-primary: #1d4ed8 !important;
+  --brand-hover: #1e40af !important;
+  --brand-soft: #eff6ff !important;
+  --primary: #1d4ed8 !important;
+  --primary-soft: #eff6ff !important;
+  --accent: #1d4ed8 !important;
+  --crimson: #1d4ed8 !important;
+  --red: #1d4ed8 !important;
+}
+
+body[data-role="dosen"][data-theme="dark"] {
+  --brand: #3b82f6 !important;
+  --brand-primary: #3b82f6 !important;
+  --brand-soft: rgba(59, 130, 246, 0.16) !important;
+  --primary: #3b82f6 !important;
+  --primary-soft: rgba(59, 130, 246, 0.16) !important;
+}
+
+/* Drop-shadow halus di Topbar & Sidebar */
+.topbar, .sidebar, header, aside {
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Hilangkan kotak merah huruf C & ubah warna aktif sidebar + avatar ke biru */
+body[data-role="dosen"] .brand-icon,
+body[data-role="dosen"] .brand-logo,
+body[data-role="dosen"] .logo-box,
+body[data-role="dosen"] .brand-mark {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+body[data-role="dosen"] .nav-item.active,
+body[data-role="dosen"] .sidebar-link.active,
+body[data-role="dosen"] aside a.active {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+body[data-role="dosen"][data-theme="dark"] .nav-item.active,
+body[data-role="dosen"][data-theme="dark"] .sidebar-link.active,
+body[data-role="dosen"][data-theme="dark"] aside a.active {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+  color: #60a5fa !important;
+}
+
+/* Ubah warna badge merah M, P, R di daftar "KELAS SAYA" & avatar kanan atas */
+body[data-role="dosen"] .class-dot,
+body[data-role="dosen"] .course-badge,
+body[data-role="dosen"] .user-avatar,
+body[data-role="dosen"] .profile-avatar,
+body[data-role="dosen"] .topbar-avatar {
+  background-color: #1d4ed8 !important;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%) !important;
+  color: #ffffff !important;
+}

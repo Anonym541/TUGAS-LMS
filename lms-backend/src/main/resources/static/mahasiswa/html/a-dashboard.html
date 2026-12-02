@@ -1544,6 +1544,73 @@
         revealDashboard();
       }
     });
+
+    // Sinkronkan kelas baru buatan dosen ke Dashboard Mahasiswa & Sidebar
+      (function syncDosenClassesToMahasiswa() {
+        let customClasses = [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem('lms_custom_classes_v1') || '[]');
+          if (Array.isArray(parsed)) customClasses = parsed;
+        } catch (_) {}
+
+        if (!customClasses.length) return;
+
+        const gridEl = document.getElementById('coursesGrid');
+        const sidebarEl = document.getElementById('sidebarCourses');
+        if (!gridEl) return;
+
+        const existingNames = new Set(
+          Array.from(gridEl.querySelectorAll('.course-card h3')).map((h) => h.textContent.trim().toLowerCase())
+        );
+
+        let added = 0;
+
+        [...customClasses].reverse().forEach((cls, idx) => {
+          const cleanName = String(cls.name || '').trim();
+          if (!cleanName || existingNames.has(cleanName.toLowerCase())) return;
+          existingNames.add(cleanName.toLowerCase());
+          added += 1;
+
+          const variantClass = cls.bannerTheme || (idx % 2 === 0 ? 'variant-2' : 'variant-3');
+          const card = document.createElement('article');
+          card.className = 'course-card';
+          card.innerHTML = `
+            <div class="course-banner ${variantClass}">
+              <h3>${cleanName}</h3>
+              <span>${cls.code || 'TRPL 2024'}</span>
+            </div>
+            <div class="course-body">
+              <p class="course-lecturer">${cls.teacher || 'Erwin Pebriansyah'} · ${cls.students || 32} mahasiswa</p>
+              <div class="course-footer">
+                <a href="f-kelas.html?kelasId=${encodeURIComponent(cls.id || 'new')}" class="open-course-link">BUKA KELAS →</a>
+                <span class="tag-chip">Aktif</span>
+              </div>
+            </div>
+          `;
+          gridEl.prepend(card);
+
+          if (sidebarEl) {
+            const navItem = document.createElement('a');
+            navItem.href = `f-kelas.html?kelasId=${encodeURIComponent(cls.id || 'new')}`;
+            navItem.className = 'course-nav-item';
+            navItem.innerHTML = `
+              <div class="course-avatar">${cleanName.charAt(0).toUpperCase()}</div>
+              <div class="course-nav-meta">
+                <b>${cleanName}</b>
+                <small>${cls.code || 'TRPL 2024'}</small>
+              </div>
+            `;
+            sidebarEl.prepend(navItem);
+          }
+        });
+
+        if (added > 0) {
+          const statKelasEl = document.getElementById('statKelas');
+          if (statKelasEl) {
+            statKelasEl.textContent = String((parseInt(statKelasEl.textContent, 10) || 0) + added);
+          }
+        }
+      })();
   </script>
 
 </body>

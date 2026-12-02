@@ -3,712 +3,1843 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Dosen · LMS POLTEK CWE</title>
+  <title>Dashboard Dosen | LMS POLTEK CWE</title>
   <link rel="icon" type="image/png" href="../../assets/img/logo-poltek.png">
 
-  <!-- Font Akademik Modern (Sama dengan Portal Mahasiswa) -->
+  <!-- Font Akademik Modern (Identik dengan Mahasiswa) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Global Stylesheet & Shell Layout -->
-  <link rel="stylesheet" href="../../shared/css/global.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    /* =========================================================
-       DASHBOARD DOSEN — DISAMAKAN DENGAN DESAIN MAHASISWA
-       ========================================================= */
     :root {
-      --dosen-accent: #1d4ed8;
-      --dosen-accent-soft: #eff6ff;
-      --dosen-teal: #0284c7;
-      --dosen-teal-soft: #f0f9ff;
-      --dosen-indigo: #4f46e5;
-      --dosen-indigo-soft: #eef2ff;
-      --dosen-emerald: #059669;
-      --dosen-emerald-soft: #ecfdf5;
-      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-card-hover: 0 12px 28px rgba(29, 78, 216, 0.12), 0 4px 10px rgba(15, 23, 42, 0.05);
-      --shadow-shell: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --navy: #0b1f3a;
+      --blue-primary: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eff6ff;
+      --blue-border: #dbeafe;
+      --violet-primary: #3b28cc;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-page: #f8fafc;
+      --surface: #ffffff;
+      --surface-topbar: rgba(255, 255, 255, 0.92);
+      --sidebar-w: 264px;
+      --topbar-h: 72px;
     }
 
     [data-theme="dark"] {
-      --dosen-accent-soft: rgba(59, 130, 246, 0.15);
-      --dosen-teal-soft: rgba(14, 165, 233, 0.15);
-      --dosen-indigo-soft: rgba(99, 102, 241, 0.15);
-      --dosen-emerald-soft: rgba(16, 185, 129, 0.15);
-      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
-      --shadow-card-hover: 0 12px 30px rgba(0, 0, 0, 0.42);
-      --shadow-shell: 0 4px 24px rgba(0, 0, 0, 0.35);
+      --navy: #f1f5f9;
+      --blue-primary: #60a5fa;
+      --blue-hover: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --blue-border: rgba(96, 165, 250, 0.28);
+      --text-dark: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --bg-page: #0b1120;
+      --surface: #111827;
+      --surface-topbar: rgba(17, 24, 39, 0.92);
     }
 
-    /* Pastikan Topbar & Sidebar memiliki drop-shadow halus seperti Mahasiswa */
-    .topbar,
-    .sidebar,
-    header,
-    aside {
-      box-shadow: var(--shadow-shell) !important;
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    .dosen-dash-wrap {
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       1. ANIMASI SKELETON SHIMMER
+       ========================================= */
+    .skel-box {
+      display: inline-block;
+      background: linear-gradient(
+        90deg,
+        #e2e8f0 0%,
+        #f1f5f9 45%,
+        #dbeafe 55%,
+        #e2e8f0 100%
+      );
+      background-size: 250% 100%;
+      animation: skeletonShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+      color: transparent !important;
+      user-select: none;
+    }
+
+    .skel-circle {
+      border-radius: 50% !important;
+    }
+
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    body.is-loading .real-content {
+      display: none !important;
+    }
+
+    body:not(.is-loading) .skeleton-only {
+      display: none !important;
+    }
+
+    /* =========================================
+       2. LAYOUT UTAMA (SIDEBAR + MAIN - DESKTOP UTUH)
+       ========================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 58, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 45;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 24px;
-      padding-bottom: 32px;
-    }
-
-    /* HERO BANNER DOSEN */
-    .dosen-hero {
-      position: relative;
-      overflow: hidden;
-      border-radius: 18px;
-      padding: 28px 32px;
-      background: linear-gradient(135deg, #0b1f3a 0%, #173b6c 55%, #1d4ed8 100%);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      box-shadow: 0 14px 32px rgba(11, 31, 58, 0.22);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
     }
 
-    .dosen-hero::after {
-      content: "";
-      position: absolute;
-      right: -40px;
-      top: -60px;
-      width: 260px;
-      height: 260px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(147, 197, 253, 0.22) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero-left {
-      max-width: 620px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: #bfdbfe;
-      margin-bottom: 12px;
-    }
-
-    .hero-left h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: clamp(22px, 2.4vw, 28px);
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.4px;
-      margin-bottom: 8px;
-    }
-
-    .hero-left p {
-      font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.84);
-      line-height: 1.6;
-    }
-
-    .hero-actions {
+    .sidebar-brand {
+      height: var(--topbar-h);
+      padding: 0 22px;
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 12px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .hero-btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 11px;
-      border: none;
-      background: #ffffff;
-      color: #0b1f3a;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      border-bottom: 1px solid var(--border);
       text-decoration: none;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .hero-btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+    .sidebar-brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
     }
 
-    .hero-btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 13px;
+    .sidebar-brand b {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .sidebar-brand small {
+      display: block;
+      font-size: 9.5px;
       font-weight: 600;
-      cursor: pointer;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 14px;
+    }
+
+    .nav-section-label {
+      padding: 0 12px;
+      margin: 18px 0 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      color: var(--text-muted);
       text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--navy);
+    }
+
+    .nav-item.active {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .course-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
       transition: background 0.2s ease;
     }
 
-    .hero-btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.22);
+    .course-nav-item:hover {
+      background: rgba(148, 163, 184, 0.12);
     }
 
-    /* STAT CARDS GRID (4 KARTU RINGKASAN) */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-    }
-
-    .stat-card {
-      background: var(--bg-surface, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .stat-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-card-hover);
-    }
-
-    .stat-meta span {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted, #64748b);
-      margin-bottom: 6px;
-    }
-
-    .stat-meta h2 {
+    .course-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--text-primary, #0f172a);
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-
-    .stat-meta small {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-muted, #64748b);
-    }
-
-    .stat-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
-    .stat-icon.blue { background: var(--dosen-accent-soft); color: var(--dosen-accent); }
-    .stat-icon.teal { background: var(--dosen-teal-soft); color: var(--dosen-teal); }
-    .stat-icon.indigo { background: var(--dosen-indigo-soft); color: var(--dosen-indigo); }
-    .stat-icon.emerald { background: var(--dosen-emerald-soft); color: var(--dosen-emerald); }
-
-    /* MAIN CONTENT GRID: MATA KULIAH DIAMPU + ANTREAN PENILAIAN */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .panel-card {
-      background: var(--bg-surface, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-color, #e2e8f0);
-    }
-
-    .panel-title h3 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16.5px;
-      font-weight: 700;
-      color: var(--text-primary, #0f172a);
-    }
-
-    .panel-title p {
-      font-size: 12px;
-      color: var(--text-muted, #64748b);
-      margin-top: 2px;
-    }
-
-    .panel-link {
+    .course-nav-meta b {
+      display: block;
       font-size: 12.5px;
       font-weight: 600;
-      color: var(--dosen-accent);
-      text-decoration: none;
-    }
-
-    .panel-link:hover {
-      text-decoration: underline;
-    }
-
-    /* KARTU MATA KULIAH DIAMPU (GAYA GOOGLE CLASSROOM / PORTAL MAHASISWA) */
-    .course-cards {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-
-    .course-item {
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--bg-surface, #ffffff);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .course-item:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-card-hover);
-    }
-
-    .course-banner {
-      padding: 16px 18px;
-      color: #ffffff;
-      position: relative;
-    }
-
-    .course-banner.bg-navy { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); }
-    .course-banner.bg-teal { background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%); }
-    .course-banner.bg-indigo { background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%); }
-    .course-banner.bg-slate { background: linear-gradient(135deg, #0f172a 0%, #334155 100%); }
-
-    .course-code {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.18);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-    }
-
-    .course-banner h4 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
+      color: var(--text-dark);
       line-height: 1.3;
     }
 
-    .course-banner small {
-      display: block;
-      margin-top: 4px;
-      font-size: 11.5px;
-      opacity: 0.88;
+    .course-nav-meta small {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    .course-body {
-      padding: 14px 18px 16px;
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .logout-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    /* =========================================
+       3. TOPBAR & PROFIL DOSEN
+       ========================================= */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-w);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      flex: 1;
-      justify-content: space-between;
+      min-width: 0;
     }
 
-    .course-stats-row {
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--surface-topbar);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--navy);
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .mobile-topbar-brand {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .mobile-topbar-brand img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .mobile-topbar-brand b {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      display: block;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb strong {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .semester-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 14px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .user-avatar-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1.5px solid var(--blue-border);
+    }
+
+    .user-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .user-chip span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--blue-soft);
+    }
+
+    /* =========================================
+       4. CONTENT AREA & ANIMASI MASUK
+       ========================================= */
+    .content-area {
+      padding: 32px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    body:not(.is-loading) .reveal {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    body:not(.is-loading) .reveal-1 { animation-delay: 0.04s; }
+    body:not(.is-loading) .reveal-2 { animation-delay: 0.12s; }
+    body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .page-header h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.6px;
+    }
+
+    .page-header p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(59, 40, 204, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(59, 40, 204, 0.3);
+    }
+
+    /* =========================================
+       5. BANNER NOTIFIKASI PERLU DINILAI (TEMA BIRU ELEGAN)
+       ========================================= */
+    .pending-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #93c5fd;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.08);
+      text-decoration: none;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    [data-theme="dark"] .pending-alert {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(96, 165, 250, 0.32);
+    }
+
+    .pending-alert:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(29, 78, 216, 0.14);
+    }
+
+    .alert-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .alert-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .alert-icon-box::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 14px;
+      border: 2px solid rgba(59, 40, 204, 0.38);
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
+    .alert-text {
+      min-width: 0;
+    }
+
+    .alert-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #3b28cc;
+      margin-bottom: 2px;
+    }
+
+    [data-theme="dark"] .alert-badge {
+      color: #93c5fd;
+    }
+
+    .alert-text b {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .alert-text small {
+      display: block;
       font-size: 12px;
-      color: var(--text-muted, #64748b);
+      color: #1e40af;
+    }
+
+    [data-theme="dark"] .alert-text small {
+      color: #94a3b8;
+    }
+
+    .alert-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .pending-alert:hover .alert-cta {
+      opacity: 0.94;
+    }
+
+    /* =========================================
+       6. KPI STATS GRID (4 KARTU -> 2x2 DI HP)
+       ========================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue-border);
+      box-shadow: 0 12px 24px rgba(11, 31, 58, 0.06);
+    }
+
+    .stat-card.clickable-warning {
+      cursor: pointer;
+      border-color: #93c5fd;
+      background: linear-gradient(180deg, var(--surface) 0%, var(--blue-soft) 100%);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stat-value {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .stat-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       7. PANEL KELAS YANG DIAMPU
+       ========================================= */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .panel-head h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .panel-head span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .panel-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-create-class {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(59, 40, 204, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-create-class:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 40, 204, 0.3);
+    }
+
+    .outline-btn {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .outline-btn:hover {
+      background: var(--blue-primary);
+      color: #ffffff;
+    }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .course-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(11, 31, 58, 0.08);
+    }
+
+    .course-banner {
+      padding: 22px 20px;
+      min-height: 122px;
+      background: linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 55%, #3b28cc 100%);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-banner.variant-2 {
+      background: linear-gradient(135deg, #0f294a 0%, #0284c7 100%);
+    }
+
+    .course-banner.variant-3 {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3b28cc 100%);
+    }
+
+    .course-banner.variant-4 {
+      background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+    }
+
+    .course-banner::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -25px;
+      bottom: -35px;
+    }
+
+    .course-banner h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .course-banner span {
+      font-size: 12px;
+      color: #bfdbfe;
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+    }
+
+    .course-body {
+      padding: 16px 20px;
+    }
+
+    .course-lecturer {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
     }
 
     .course-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-color, #e2e8f0);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
-    .badge-status {
-      padding: 4px 10px;
+    .open-course-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-primary);
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+
+    .open-course-link:hover {
+      text-decoration: underline;
+    }
+
+    .tag-chip {
+      padding: 3px 10px;
       border-radius: 999px;
+      background: #ecfdf5;
+      color: #059669;
       font-size: 11px;
       font-weight: 600;
-      background: var(--dosen-teal-soft);
-      color: var(--dosen-teal);
     }
 
-    .btn-manage {
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: var(--dosen-accent-soft);
-      color: var(--dosen-accent);
+    .tag-chip.has-task {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    /* =========================================
+       8. MODAL BUAT KELAS BARU
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(11, 31, 58, 0.55);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 54px rgba(11, 31, 58, 0.28);
+    }
+
+    .modal-box h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .modal-box p.sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .nc-field {
+      margin-bottom: 13px;
+    }
+
+    .nc-field label {
+      display: block;
       font-size: 12px;
       font-weight: 600;
-      text-decoration: none;
-      transition: background 0.2s ease, color 0.2s ease;
+      margin-bottom: 5px;
+      color: var(--text-muted);
     }
 
-    .btn-manage:hover {
-      background: var(--dosen-accent);
+    .nc-field input,
+    .nc-field select {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .nc-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .nc-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .nc-btn-cancel {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nc-btn-submit {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #3b28cc 100%);
       color: #ffffff;
-    }
-
-    /* ANTREAN KOREKSI TUGAS & JADWAL MENGAJAR */
-    .queue-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .queue-item {
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      background: var(--bg-subtle, #f8fafc);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: border-color 0.2s ease;
-    }
-
-    [data-theme="dark"] .queue-item {
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .queue-item:hover {
-      border-color: var(--dosen-accent);
-    }
-
-    .queue-info h5 {
-      font-size: 13.5px;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--text-primary, #0f172a);
-      margin-bottom: 3px;
+      cursor: pointer;
     }
 
-    .queue-info p {
-      font-size: 12px;
-      color: var(--text-muted, #64748b);
+    /* =========================================
+       9. FLOATING BOTTOM TAB BAR (KHUSUS HP)
+       ========================================= */
+    .mobile-bottom-nav {
+      display: none;
     }
 
-    .queue-badge {
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--dosen-indigo-soft);
-      color: var(--dosen-indigo);
-      font-size: 11.5px;
-      font-weight: 700;
-      white-space: nowrap;
+    /* =========================================
+       10. RESPONSIVE (TABLET & HP)
+       ========================================= */
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .courses-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
-    @media (max-width: 1180px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .main-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 768px) {
+      .sidebar,
+      .sidebar-overlay,
+      .menu-toggle,
+      .breadcrumb {
+        display: none !important;
+      }
 
-    @media (max-width: 680px) {
-      .dosen-hero { flex-direction: column; align-items: flex-start; padding: 22px; }
-      .stats-grid { grid-template-columns: 1fr; }
-      .course-cards { grid-template-columns: 1fr; }
+      .mobile-topbar-brand {
+        display: flex;
+      }
+
+      .main-wrapper {
+        margin-left: 0;
+      }
+
+      .topbar {
+        padding: 0 16px;
+        height: 64px;
+      }
+
+      .semester-pill {
+        display: none;
+      }
+
+      .user-chip span {
+        max-width: 115px;
+      }
+
+      .content-area {
+        padding: 18px 16px 115px;
+      }
+
+      .page-header {
+        margin-bottom: 16px;
+      }
+
+      .page-header h1 {
+        font-size: 21px;
+      }
+
+      .page-header p {
+        font-size: 12.5px;
+      }
+
+      .pending-alert {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px 16px;
+        gap: 12px;
+      }
+
+      .alert-text b {
+        white-space: normal;
+        font-size: 13.5px;
+      }
+
+      .alert-cta {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .stat-card {
+        padding: 14px 15px;
+        border-radius: 14px;
+      }
+
+      .stat-top {
+        margin-bottom: 8px;
+      }
+
+      .stat-label {
+        font-size: 11.5px;
+        line-height: 1.3;
+      }
+
+      .stat-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+      }
+
+      .stat-icon svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .stat-value {
+        font-size: 22px;
+      }
+
+      .stat-sub {
+        font-size: 10.5px;
+        margin-top: 4px;
+      }
+
+      .panel-card {
+        padding: 18px 16px;
+      }
+
+      .courses-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .nc-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-create-class {
+        position: fixed;
+        right: 18px;
+        bottom: 94px;
+        z-index: 65;
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 24px;
+        line-height: 1;
+        box-shadow: 0 10px 24px rgba(59, 40, 204, 0.36);
+      }
+
+      .btn-create-class .btn-create-label {
+        display: none;
+      }
+
+      .mobile-bottom-nav {
+        display: flex;
+        justify-content: center;
+        position: fixed;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        z-index: 60;
+      }
+
+      .bottom-nav-bar {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: center;
+        width: 100%;
+        max-width: 460px;
+        height: 66px;
+        background: var(--surface-topbar);
+        backdrop-filter: blur(12px);
+        border-radius: 26px;
+        border: 1px solid var(--border);
+        box-shadow: 0 10px 28px rgba(11, 31, 58, 0.12);
+        padding: 0 6px;
+      }
+
+      .bnav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-decoration: none;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        transition: color 0.2s ease;
+      }
+
+      .bnav-item svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .bnav-item:hover,
+      .bnav-item.active {
+        color: #4f46e5;
+      }
+
+      .bnav-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+      }
+
+      .bnav-floating-circle {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #4318ff;
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        margin-top: -32px;
+        border: 4px solid var(--surface);
+        box-shadow: 0 8px 20px rgba(67, 24, 255, 0.35);
+      }
+
+      .bnav-floating-circle svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .bnav-center-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #4318ff;
+        margin-top: 3px;
+      }
     }
   </style>
 </head>
 
-<body data-role="dosen" data-page="dashboard" data-title="Dashboard">
-  <!-- Shell Layout (Topbar, Sidebar, Dark/Light Mode Toggle) dirender oleh app.js -->
-  <div id="app"></div>
+<body class="is-loading">
 
-  <!-- Template Konten Utama Dashboard Dosen -->
-  <template id="dosen-dashboard-template">
-    <div class="dosen-dash-wrap">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-      <!-- HERO BANNER -->
-      <section class="dosen-hero">
-        <div class="hero-left">
-          <span class="hero-pill">Portal Dosen · TA 2026/2027</span>
-          <h1 id="dosenGreeting">Selamat Datang, Dosen Pengampu</h1>
-          <p>Kelola materi perkuliahan mingguan, publikasikan tugas & kuis, serta pantau progres pengumpulan mahasiswa Politeknik Citra Widya Edukasi dalam satu dasbor terpadu.</p>
-        </div>
-        <div class="hero-actions">
-          <a href="f-kelas.html" class="hero-btn-primary">
-            <span>+ Unggah Materi / Tugas</span>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI (PERSIS SAMA DENGAN DASHBOARD MAHASISWA) -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <a href="a-dashboard.html" class="sidebar-brand">
+          <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
+          <div>
+            <b>LMS POLTEK CWE</b>
+            <small>Portal Dosen</small>
+          </div>
+        </a>
+
+        <div class="sidebar-scroll">
+          <a href="a-dashboard.html" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Dashboard</span>
           </a>
-          <a href="c-penilaian.html" class="hero-btn-secondary">
-            <span>Rekap Penilaian</span>
+          <a href="b-jadwal.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Kalender</span>
           </a>
-        </div>
-      </section>
+          <a href="c-mengajar.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Kelas</span>
+          </a>
+          <a href="d-pengaturan.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Pengaturan</span>
+          </a>
+          <a href="e-arsip-kelas.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            <span>Arsip Kelas</span>
+          </a>
 
-      <!-- 4 KARTU STATISTIK RINGKAS -->
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-meta">
-            <span>Mata Kuliah Diampu</span>
-            <h2>4</h2>
-            <small>Semester Ganjil 2026/2027</small>
-          </div>
-          <div class="stat-icon blue">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-          </div>
-        </div>
+          <div class="nav-section-label">Kelas Saya</div>
 
-        <div class="stat-card">
-          <div class="stat-meta">
-            <span>Total Mahasiswa Aktif</span>
-            <h2>128</h2>
-            <small>Tersebar di 4 kelas TRPL</small>
-          </div>
-          <div class="stat-icon teal">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-meta">
-            <span>Perlu Dinilai</span>
-            <h2>19</h2>
-            <small>Submission tugas & kuis baru</small>
-          </div>
-          <div class="stat-icon indigo">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-            </svg>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-meta">
-            <span>Modul Terpublikasi</span>
-            <h2>36</h2>
-            <small>Pertemuan Minggu 1 – 9</small>
-          </div>
-          <div class="stat-icon emerald">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-          </div>
-        </div>
-      </section>
-
-      <!-- GRID UTAMA: DAFTAR KELAS & ANTREAN KOREKSI -->
-      <section class="main-grid">
-        <!-- KOLOM KIRI: MATA KULIAH YANG DIAMPU -->
-        <div class="panel-card">
-          <div class="panel-header">
-            <div class="panel-title">
-              <h3>Mata Kuliah yang Diampu</h3>
-              <p>Pilih kelas untuk mengelola modul mingguan, materi, dan diskusi</p>
+          <div class="skeleton-only">
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:82%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
             </div>
-            <a href="f-kelas.html" class="panel-link">Lihat Semua Kelas →</a>
+            <div class="course-nav-item">
+              <div class="skel-box" style="width:32px;height:32px;flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div class="skel-box" style="width:74%;height:13px;margin-bottom:5px;"></div>
+                <div class="skel-box" style="width:45%;height:10px;"></div>
+              </div>
+            </div>
           </div>
 
-          <div class="course-cards">
-            <article class="course-item">
-              <div class="course-banner bg-navy">
-                <span class="course-code">TRPL-101 · 3 SKS</span>
-                <h4>Pemrograman Dasar</h4>
-                <small>Kelas TRPL 2024 A · 34 Mahasiswa</small>
+          <div class="real-content" id="sidebarCourses">
+            <a href="c-mengajar.html?mk=pemrograman-dasar" class="course-nav-item">
+              <div class="course-avatar">P</div>
+              <div class="course-nav-meta">
+                <b>Pemrograman Dasar</b>
+                <small>TRPL 2024 A</small>
+              </div>
+            </a>
+            <a href="c-mengajar.html?mk=keamanan-sistem" class="course-nav-item">
+              <div class="course-avatar">K</div>
+              <div class="course-nav-meta">
+                <b>Keamanan Sistem</b>
+                <small>TRPL 2024 A</small>
+              </div>
+            </a>
+            <a href="c-mengajar.html?mk=pbo-java" class="course-nav-item">
+              <div class="course-avatar">O</div>
+              <div class="course-nav-meta">
+                <b>Pemrograman Objek</b>
+                <small>TRPL 2024 B</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" id="logoutBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar dari LMS</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN KANAN -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Buka menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+
+          <a href="a-dashboard.html" class="mobile-topbar-brand">
+            <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
+            <b>LMS POLTEK CWE</b>
+          </a>
+
+          <div class="breadcrumb">Portal / <strong>Dashboard</strong></div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="semester-pill">TA 2026/2027</span>
+
+          <div class="user-chip skeleton-only">
+            <div class="skel-box skel-circle" style="width:34px;height:34px;"></div>
+            <div class="skel-box" style="width:110px;height:14px;"></div>
+          </div>
+
+          <div class="user-chip real-content">
+            <div class="user-avatar-wrap" id="userAvatarContainer">
+              <span id="userInitial">E</span>
+            </div>
+            <span id="userDisplayName">Erwin Pebriansyah</span>
+          </div>
+
+          <button type="button" class="theme-btn" id="themeToggleBtn" title="Ubah Tema">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- HEADER HALAMAN -->
+        <div class="page-header">
+          <div class="skeleton-only" style="width:100%;max-width:440px;">
+            <div class="skel-box" style="width:65%;height:28px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="width:92%;height:14px;"></div>
+          </div>
+
+          <div class="real-content reveal reveal-1">
+            <h1>Dashboard Dosen</h1>
+            <p>Kelola mata kuliah yang diampu, publikasikan materi & tugas, serta pantau penilaian mahasiswa.</p>
+          </div>
+
+          <div class="header-actions real-content reveal reveal-1">
+            <a href="c-mengajar.html" class="primary-btn">+ Unggah Materi / Tugas</a>
+            <a href="c-mengajar.html" class="outline-btn">Rekap Penilaian</a>
+          </div>
+        </div>
+
+        <!-- BANNER NOTIFIKASI PERLU DINILAI -->
+        <a href="c-mengajar.html" class="pending-alert real-content reveal reveal-1">
+          <div class="alert-left">
+            <div class="alert-icon-box">19</div>
+            <div class="alert-text">
+              <span class="alert-badge">19 Submission Menunggu Penilaian</span>
+              <b>Pemrograman Dasar & Keamanan Sistem — Tugas & Kuis Baru Masuk</b>
+              <small>Ketuk untuk langsung masuk ke kelas dan periksa pengumpulan mahasiswa</small>
+            </div>
+          </div>
+          <span class="alert-cta">Periksa Tugas →</span>
+        </a>
+
+        <!-- SKELETON 4 KARTU RINGKASAN -->
+        <section class="stats-grid skeleton-only">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:85px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
+            </div>
+            <div class="skel-box" style="width:42px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:110px;height:11px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:100px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
+            </div>
+            <div class="skel-box" style="width:42px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:115px;height:11px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:95px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
+            </div>
+            <div class="skel-box" style="width:42px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:120px;height:11px;"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="skel-box" style="width:85px;height:13px;"></div>
+              <div class="skel-box" style="width:30px;height:30px;"></div>
+            </div>
+            <div class="skel-box" style="width:48px;height:28px;margin-bottom:6px;"></div>
+            <div class="skel-box" style="width:110px;height:11px;"></div>
+          </div>
+        </section>
+
+        <!-- DATA ASLI 4 KARTU RINGKASAN -->
+        <section class="stats-grid real-content reveal reveal-2">
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Kelas Diampu</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="statKelasDiampu">4</div>
+            <div class="stat-sub">Semester Ganjil 2026/2027</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total Mahasiswa</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="statTotalMhs">128</div>
+            <div class="stat-sub">Tersebar di kelas aktif</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Tugas Aktif</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+            <div class="stat-value">36</div>
+            <div class="stat-sub">Modul & tugas berjalan</div>
+          </div>
+
+          <div class="stat-card clickable-warning" onclick="window.location.href='c-mengajar.html'">
+            <div class="stat-top">
+              <span class="stat-label">Perlu Dinilai</span>
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+            </div>
+            <div class="stat-value">19</div>
+            <div class="stat-sub">Menunggu pemeriksaan →</div>
+          </div>
+        </section>
+
+        <!-- DATA ASLI KELAS YANG DIAMPU -->
+        <section class="panel-card real-content reveal reveal-3">
+          <div class="panel-head">
+            <div>
+              <h2>Kelas yang Diampu</h2>
+              <span>Ringkasan mata kuliah semester aktif</span>
+            </div>
+            <div class="panel-head-actions">
+              <button type="button" class="btn-create-class" id="openCreateClassBtn" aria-label="Buat Kelas Baru">
+                <span>+</span><span class="btn-create-label">Buat Kelas Baru</span>
+              </button>
+              <a href="c-mengajar.html" class="outline-btn">Lihat Semua</a>
+            </div>
+          </div>
+
+          <div class="courses-grid" id="coursesGrid">
+            <article class="course-card">
+              <div class="course-banner">
+                <h3>Pemrograman Dasar</h3>
+                <span>TRPL-101 · 3 SKS · TRPL 2024 A</span>
               </div>
               <div class="course-body">
-                <div class="course-stats-row">
-                  <span>Pertemuan 9: Array & Fungsi</span>
-                  <span>92% Aktif</span>
-                </div>
+                <p class="course-lecturer">34 Mahasiswa · Pertemuan 9: Array & Fungsi</p>
                 <div class="course-footer">
-                  <span class="badge-status">12 Tugas Masuk</span>
-                  <a href="f-kelas.html?mk=pemrograman-dasar" class="btn-manage">Kelola Kelas</a>
+                  <a href="c-mengajar.html?mk=pemrograman-dasar" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip">Aktif</span>
                 </div>
               </div>
             </article>
 
-            <article class="course-item">
-              <div class="course-banner bg-teal">
-                <span class="course-code">TRPL-304 · 3 SKS</span>
-                <h4>Keamanan Sistem Informasi</h4>
-                <small>Kelas TRPL 2024 A · 32 Mahasiswa</small>
+            <article class="course-card">
+              <div class="course-banner variant-2">
+                <h3>Keamanan Sistem Informasi</h3>
+                <span>TRPL-304 · 3 SKS · TRPL 2024 A</span>
               </div>
               <div class="course-body">
-                <div class="course-stats-row">
-                  <span>Pertemuan 9: Web Security & DVWA</span>
-                  <span>95% Aktif</span>
-                </div>
+                <p class="course-lecturer">32 Mahasiswa · Pertemuan 9: Web Security & DVWA</p>
                 <div class="course-footer">
-                  <span class="badge-status">7 Tugas Masuk</span>
-                  <a href="f-kelas.html?mk=keamanan-sistem" class="btn-manage">Kelola Kelas</a>
+                  <a href="c-mengajar.html?mk=keamanan-sistem" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip has-task">12 Masuk</span>
                 </div>
               </div>
             </article>
 
-            <article class="course-item">
-              <div class="course-banner bg-indigo">
-                <span class="course-code">TRPL-208 · 3 SKS</span>
-                <h4>Pemrograman Berorientasi Objek</h4>
-                <small>Kelas TRPL 2024 B · 31 Mahasiswa</small>
+            <article class="course-card">
+              <div class="course-banner variant-3">
+                <h3>Pemrograman Berorientasi Objek</h3>
+                <span>TRPL-208 · 3 SKS · TRPL 2024 B</span>
               </div>
               <div class="course-body">
-                <div class="course-stats-row">
-                  <span>Pertemuan 9: Spring Boot REST API</span>
-                  <span>89% Aktif</span>
-                </div>
+                <p class="course-lecturer">31 Mahasiswa · Pertemuan 9: Spring Boot REST API</p>
                 <div class="course-footer">
-                  <span class="badge-status">Semua Dinilai</span>
-                  <a href="f-kelas.html?mk=pbo-java" class="btn-manage">Kelola Kelas</a>
+                  <a href="c-mengajar.html?mk=pbo-java" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip">Aktif</span>
                 </div>
               </div>
             </article>
 
-            <article class="course-item">
-              <div class="course-banner bg-slate">
-                <span class="course-code">TRPL-312 · 2 SKS</span>
-                <h4>Internet of Things (IoT)</h4>
-                <small>Kelas TRPL 2024 B · 31 Mahasiswa</small>
+            <article class="course-card">
+              <div class="course-banner variant-4">
+                <h3>Internet of Things (IoT)</h3>
+                <span>TRPL-312 · 2 SKS · TRPL 2024 B</span>
               </div>
               <div class="course-body">
-                <div class="course-stats-row">
-                  <span>Pertemuan 9: Integrasi ESP32 & RFID</span>
-                  <span>94% Aktif</span>
-                </div>
+                <p class="course-lecturer">31 Mahasiswa · Pertemuan 9: Integrasi ESP32 & RFID</p>
                 <div class="course-footer">
-                  <span class="badge-status">Modul Baru</span>
-                  <a href="f-kelas.html?mk=iot-esp32" class="btn-manage">Kelola Kelas</a>
+                  <a href="c-mengajar.html?mk=iot-esp32" class="open-course-link">BUKA KELAS →</a>
+                  <span class="tag-chip">Aktif</span>
                 </div>
               </div>
             </article>
           </div>
-        </div>
-
-        <!-- KOLOM KANAN: ANTREAN PENILAIAN & JADWAL -->
-        <div class="panel-card">
-          <div class="panel-header">
-            <div class="panel-title">
-              <h3>Antrean Penilaian Tugas</h3>
-              <p>Pengumpulan terbaru mahasiswa yang menunggu nilai</p>
-            </div>
-          </div>
-
-          <div class="queue-list">
-            <div class="queue-item">
-              <div class="queue-info">
-                <h5>Quiz 1 - Pemrograman Dasar</h5>
-                <p>TRPL 2024 A · Batas: Hari ini, 23:59 WIB</p>
-              </div>
-              <span class="queue-badge">12/34 Masuk</span>
-            </div>
-
-            <div class="queue-item">
-              <div class="queue-info">
-                <h5>Laporan Lab SQL Injection & XSS</h5>
-                <p>Keamanan Sistem · TRPL 2024 A</p>
-              </div>
-              <span class="queue-badge">7 Perlu Nilai</span>
-            </div>
-
-            <div class="queue-item">
-              <div class="queue-info">
-                <h5>Studi Kasus CRUD Java & MariaDB</h5>
-                <p>PBO Java · TRPL 2024 B</p>
-              </div>
-              <span class="queue-badge">31/31 Selesai</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
+        </section>
+      </main>
     </div>
-  </template>
+  </div>
 
-  <script src="../../shared/js/app.js"></script>
+  <!-- MODAL BUAT KELAS BARU -->
+  <div class="modal-backdrop" id="newClassModal">
+    <div class="modal-box">
+      <h3>Buat Kelas Baru</h3>
+      <p class="sub">Tambahkan mata kuliah atau kelas ajar baru untuk semester berjalan.</p>
+      <div class="nc-field">
+        <label for="ncNamaKelas">Nama Mata Kuliah / Kelas</label>
+        <input type="text" id="ncNamaKelas" placeholder="Contoh: Sistem Informasi Geografis">
+      </div>
+      <div class="nc-row-2">
+        <div class="nc-field">
+          <label for="ncKodeMk">Kode MK & SKS</label>
+          <input type="text" id="ncKodeMk" placeholder="TRPL-315 · 3 SKS">
+        </div>
+        <div class="nc-field">
+          <label for="ncRombel">Rombel / Kelas</label>
+          <input type="text" id="ncRombel" placeholder="TRPL 2024 A">
+        </div>
+      </div>
+      <div class="nc-row-2">
+        <div class="nc-field">
+          <label for="ncMahasiswa">Jumlah Mahasiswa</label>
+          <input type="number" id="ncMahasiswa" value="32" min="1">
+        </div>
+        <div class="nc-field">
+          <label for="ncTema">Warna Banner</label>
+          <select id="ncTema">
+            <option value="">Biru Akademik</option>
+            <option value="variant-2">Biru Laut</option>
+            <option value="variant-3">Indigo Ungu</option>
+            <option value="variant-4">Navy Gelap</option>
+          </select>
+        </div>
+      </div>
+      <div class="nc-actions">
+        <button type="button" class="nc-btn-cancel" id="closeCreateClassBtn">Batal</button>
+        <button type="button" class="nc-btn-submit" id="submitCreateClassBtn">Simpan Kelas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING BOTTOM TAB BAR (MUNCUL HANYA SAAT TAMPILAN HP - SAMA DENGAN MAHASISWA) -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah HP">
+    <div class="bottom-nav-bar">
+      <a href="b-jadwal.html" class="bnav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Kalender</span>
+      </a>
+
+      <a href="c-mengajar.html" class="bnav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Kelas</span>
+      </a>
+
+      <a href="a-dashboard.html" class="bnav-center">
+        <div class="bnav-floating-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span class="bnav-center-label">Dashboard</span>
+      </a>
+
+      <a href="e-arsip-kelas.html" class="bnav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        <span>Arsip</span>
+      </a>
+
+      <a href="d-pengaturan.html" class="bnav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Pengaturan</span>
+      </a>
+    </div>
+  </nav>
+
   <script>
-    // Proteksi sesi Dosen & injeksi konten ke dalam #app setelah app.js merender topbar/sidebar
+    const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
+    const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';
+
+    function persistClassForMahasiswaAndDosen(newClassObj) {
+      try {
+        const currentCustom = JSON.parse(localStorage.getItem(CUSTOM_CLASSES_STORAGE_KEY) || '[]');
+        const list = Array.isArray(currentCustom) ? currentCustom : [];
+        if (!list.some((item) => String(item.id) === String(newClassObj.id))) {
+          list.unshift(newClassObj);
+          localStorage.setItem(CUSTOM_CLASSES_STORAGE_KEY, JSON.stringify(list));
+        }
+      } catch (err) {
+        console.warn('Gagal menyimpan ke lms_custom_classes_v1:', err);
+      }
+
+      try {
+        const rawDemo = JSON.parse(localStorage.getItem(DEMO_DATA_STORAGE_KEY) || '{}');
+        const demoObj = (rawDemo && typeof rawDemo === 'object') ? rawDemo : {};
+        const courses = Array.isArray(demoObj.courses) ? demoObj.courses : [];
+        if (!courses.some((c) => String(c.id) === String(newClassObj.id))) {
+          courses.unshift({
+            id: newClassObj.id,
+            name: newClassObj.name,
+            code: newClassObj.code,
+            courseCode: newClassObj.courseCode,
+            teacher: newClassObj.teacher,
+            students: newClassObj.students,
+            description: `Kelas ${newClassObj.courseCode} yang diampu oleh ${newClassObj.teacher}.`
+          });
+        }
+        demoObj.courses = courses;
+        localStorage.setItem(DEMO_DATA_STORAGE_KEY, JSON.stringify(demoObj));
+      } catch (err) {
+        console.warn('Gagal menyinkronkan ke lms_demo_data_v1:', err);
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       const role = (localStorage.getItem('lms_role') || '').toLowerCase();
-      const userName = localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
-
-      // Pastikan sesi dosen aktif
       if (!role) {
         window.location.href = '../../index.html';
         return;
       }
 
-      // Cari container konten utama yang dibuat oleh app.js, atau tempel ke #app
-      const injectDashboardContent = () => {
-        const template = document.getElementById('dosen-dashboard-template');
-        if (!template) return;
+      // 1. Profil Dosen
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) {
+        try { userObj = JSON.parse(userRaw); } catch (e) {}
+      }
 
-        const targetContainer =
-          document.querySelector('.main-content') ||
-          document.querySelector('.content-area') ||
-          document.querySelector('main') ||
-          document.getElementById('app');
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
+      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
 
-        if (targetContainer && !targetContainer.querySelector('.dosen-dash-wrap')) {
-          const clone = template.content.cloneNode(true);
-          const greetingEl = clone.getElementById('dosenGreeting');
-          if (greetingEl) {
-            greetingEl.textContent = `Selamat Datang, ${userName}`;
-          }
-          targetContainer.appendChild(clone);
+      document.getElementById('userDisplayName').textContent = savedName;
+      const avatarContainer = document.getElementById('userAvatarContainer');
+
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.src = avatarUrl;
+        img.alt = savedName;
+        img.className = 'user-avatar-img';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          avatarContainer.innerHTML = `<span id="userInitial">${savedName.charAt(0).toUpperCase()}</span>`;
+        };
+        avatarContainer.innerHTML = '';
+        avatarContainer.appendChild(img);
+      } else {
+        document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+      }
+
+      // 2. Dark Mode Toggle
+      const savedTheme = localStorage.getItem('lms_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('lms_theme', 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('lms_theme', 'dark');
+        }
+      });
+
+      // 3. Logout
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        localStorage.removeItem('lms_role');
+        localStorage.removeItem('lms_user');
+        localStorage.removeItem('lms_avatar');
+        localStorage.removeItem('user');
+        window.location.href = '../../index.html';
+      });
+
+      // 4. Modal + Buat Kelas Baru (Tersimpan & Tersinkron ke Mahasiswa)
+      const openBtn = document.getElementById('openCreateClassBtn');
+      const modal = document.getElementById('newClassModal');
+      const closeBtn = document.getElementById('closeCreateClassBtn');
+      const submitBtn = document.getElementById('submitCreateClassBtn');
+      const coursesGrid = document.getElementById('coursesGrid');
+      const sidebarCourses = document.getElementById('sidebarCourses');
+
+      const prependCourseCardToDosen = (cls) => {
+        if (!coursesGrid) return;
+        const article = document.createElement('article');
+        article.className = 'course-card';
+        article.innerHTML = `
+          <div class="course-banner ${cls.bannerTheme || ''}">
+            <h3>${cls.name}</h3>
+            <span>${cls.courseCode} · ${cls.code}</span>
+          </div>
+          <div class="course-body">
+            <p class="course-lecturer">${cls.students} Mahasiswa · Pertemuan 1: Pengenalan Modul</p>
+            <div class="course-footer">
+              <a href="c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}" class="open-course-link">BUKA KELAS →</a>
+              <span class="tag-chip">Aktif</span>
+            </div>
+          </div>
+        `;
+        coursesGrid.prepend(article);
+
+        if (sidebarCourses) {
+          const navLink = document.createElement('a');
+          navLink.href = `c-mengajar.html?kelasId=${encodeURIComponent(cls.id)}`;
+          navLink.className = 'course-nav-item';
+          navLink.innerHTML = `
+            <div class="course-avatar">${cls.name.charAt(0).toUpperCase()}</div>
+            <div class="course-nav-meta">
+              <b>${cls.name}</b>
+              <small>${cls.code}</small>
+            </div>
+          `;
+          sidebarCourses.prepend(navLink);
         }
       };
 
-      // Jalankan segera dan beri jeda singkat jika app.js merender shell secara asinkron
-      injectDashboardContent();
-      setTimeout(injectDashboardContent, 120);
+      openBtn?.addEventListener('click', () => {
+        modal.classList.add('active');
+        document.getElementById('ncNamaKelas')?.focus();
+      });
+
+      closeBtn?.addEventListener('click', () => modal.classList.remove('active'));
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('active');
+      });
+
+      submitBtn?.addEventListener('click', () => {
+        const nama = document.getElementById('ncNamaKelas').value.trim();
+        const kode = document.getElementById('ncKodeMk').value.trim() || 'TRPL-315 · 3 SKS';
+        const rombel = document.getElementById('ncRombel').value.trim() || 'TRPL 2024 A';
+        const mhs = parseInt(document.getElementById('ncMahasiswa').value, 10) || 0;
+        const tema = document.getElementById('ncTema').value;
+
+        if (!nama) {
+          alert('Masukkan nama mata kuliah atau kelas terlebih dahulu.');
+          return;
+        }
+
+        const newClassObj = {
+          id: 'cls-' + Date.now(),
+          name: nama,
+          code: rombel,
+          courseCode: kode,
+          teacher: savedName,
+          students: mhs,
+          bannerTheme: tema
+        };
+
+        prependCourseCardToDosen(newClassObj);
+        persistClassForMahasiswaAndDosen(newClassObj);
+
+        const elKelas = document.getElementById('statKelasDiampu');
+        const elMhs = document.getElementById('statTotalMhs');
+        if (elKelas) elKelas.textContent = String((parseInt(elKelas.textContent, 10) || 0) + 1);
+        if (elMhs) elMhs.textContent = String((parseInt(elMhs.textContent, 10) || 0) + mhs);
+
+        document.getElementById('ncNamaKelas').value = '';
+        modal.classList.remove('active');
+      });
+
+      // Muat ulang kelas baru yang sudah pernah dibuat dosen sebelumnya
+      try {
+        const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_CLASSES_STORAGE_KEY) || '[]');
+        if (Array.isArray(savedCustom) && savedCustom.length) {
+          [...savedCustom].reverse().forEach((cls) => prependCourseCardToDosen(cls));
+        }
+      } catch (_) {}
+
+      // 5. Hilangkan Skeleton Shimmer
+      setTimeout(() => {
+        document.body.classList.remove('is-loading');
+      }, 350);
     });
   </script>
 </body>
