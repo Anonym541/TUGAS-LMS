@@ -300,9 +300,9 @@
               title: 'Quiz Logika Pemrograman, Array & Method Java',
               taskTitle: 'Quiz 1 — Pemrograman Dasar Java',
               uploadedDate: '01 Des 2026',
-              uploadedTimestamp: 1764568800000,
-              deadline: '10 Des 2026, 20:00 WIB',
-              deadlineISO: '2026-12-10T20:00:00+07:00',
+              uploadedTimestamp: Date.parse('2027-01-08T08:00:00+07:00'),
+              deadline: '08 Jan 2027, 20:00 WIB',
+              deadlineISO: '2027-01-08T20:00:00+07:00',
               durationMinutes: 15,
               taskDesc: 'Kerjakan soal pilihan ganda satu per satu. Jika Anda keluar atau screenshot layar, soal otomatis berpindah & diganti varian lain.',
               questionSlots: [
