@@ -288,7 +288,7 @@
               uploadedDate: '01 Des 2026',
               uploadedTimestamp: 1764558000000,
               deadline: '08 Jan 2027, 23:59 WIB',
-              deadlineISO: '2026-12-08T23:59:00+07:00',
+              deadlineISO: '2026-01-08T23:59:00+07:00',
               taskDesc: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner, serta berikan contoh penerapannya pada aplikasi kampus!',
               attachments: [],
               hasDiscussionForm: true
