@@ -1,6 +1,7 @@
-   const CUSTOM_CLASSES_KEY = 'lms_custom_classes_v1';
+    const CUSTOM_CLASSES_KEY = 'lms_custom_classes_v1';
     const HIDDEN_CLASSES_KEY = 'lms_hidden_classes_v1';
     const CLASS_ITEMS_KEY = 'lms_class_items_v1';
+    const SUBMISSIONS_FALLBACK_KEY = 'lms_submissions_v1';
 
     const DEFAULT_CLASSES = [
       {
@@ -55,6 +56,14 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function formatIndonesianDate(isoVal) {
       if (!isoVal) return 'Tanpa batas waktu';
       const dt = new Date(isoVal);
@@ -93,6 +102,142 @@
         if (foundByMk) return foundByMk;
       }
       return null;
+    }
+
+    // Membaca data pengumpulan mahasiswa dari berbagai kemungkinan key localStorage di f-kelas.js
+    function collectItemSubmissions(classId, itemId) {
+      const results = [];
+      const seenSignatures = new Set();
+
+      const pushNormalized = (rawEntry, storageKey, locator) => {
+        if (!rawEntry || typeof rawEntry !== 'object') return;
+        const entryItemId = rawEntry.pertemuanId || rawEntry.itemId || rawEntry.taskId || rawEntry.modulId || locator.itemId;
+        const entryClassId = rawEntry.kelasId || rawEntry.classId || locator.classId;
+
+        if (entryItemId && String(entryItemId) !== String(itemId)) return;
+        if (entryClassId && String(entryClassId) !== String(classId)) return;
+
+        // Kumpulkan lampiran (bisa berupa array files/attachments/links atau single link/url/file)
+        const attachments = [];
+        const rawList = rawEntry.files || rawEntry.attachments || rawEntry.items || rawEntry.lampiran;
+        if (Array.isArray(rawList)) {
+          rawList.forEach((f) => {
+            if (!f) return;
+            if (typeof f === 'string') {
+              attachments.push({ title: f, url: f, type: 'LINK' });
+            } else {
+              attachments.push({
+                title: f.title || f.name || f.label || f.url || 'Lampiran',
+                url: f.url || f.dataUrl || f.href || '#',
+                type: f.type || f.kind || 'FILE'
+              });
+            }
+          });
+        }
+        if (attachments.length === 0 && (rawEntry.url || rawEntry.link || rawEntry.dataUrl || rawEntry.fileName)) {
+          attachments.push({
+            title: rawEntry.fileTitle || rawEntry.title || rawEntry.fileName || rawEntry.url || rawEntry.link || 'Lampiran',
+            url: rawEntry.url || rawEntry.link || rawEntry.dataUrl || '#',
+            type: rawEntry.fileType || (rawEntry.url || rawEntry.link ? 'LINK' : 'FILE')
+          });
+        }
+
+        const studentName = rawEntry.namaMahasiswa || rawEntry.studentName || rawEntry.mahasiswa || rawEntry.userName || 'Mahasiswa';
+        const status = rawEntry.status || (attachments.length > 0 || rawEntry.submittedAt || rawEntry.answerText ? 'Diserahkan' : '');
+        if (!status && attachments.length === 0 && !rawEntry.answerText) return;
+
+        const sig = `${studentName}|${rawEntry.submittedAt || ''}|${attachments.map((a) => a.url).join(',')}`;
+        if (seenSignatures.has(sig)) return;
+        seenSignatures.add(sig);
+
+        results.push({
+          storageKey,
+          locator,
+          raw: rawEntry,
+          studentName,
+          nim: rawEntry.nim || rawEntry.studentNim || '',
+          status: status || 'Diserahkan',
+          submittedAt: rawEntry.submittedAt || rawEntry.updatedAt || rawEntry.waktu || '',
+          answerText: rawEntry.answerText || rawEntry.catatan || rawEntry.jawaban || '',
+          attachments,
+          grade: rawEntry.grade ?? rawEntry.nilai ?? ''
+        });
+      };
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        if (!/(submi|tugas|serah|kumpul|jawaban|quiz_attempt)/i.test(key)) continue;
+
+        let parsed;
+        try {
+          parsed = JSON.parse(localStorage.getItem(key) || 'null');
+        } catch (_) {
+          continue;
+        }
+        if (!parsed) continue;
+
+        if (Array.isArray(parsed)) {
+          parsed.forEach((entry, idx) => {
+            pushNormalized(entry, key, { mode: 'array', index: idx });
+          });
+        } else if (typeof parsed === 'object') {
+          // Format 1: { "itm-123": { ... } } atau { "cls-123_itm-456": { ... } }
+          Object.entries(parsed).forEach(([k1, v1]) => {
+            if (!v1 || typeof v1 !== 'object') return;
+            if (String(k1) === String(itemId) || k1.endsWith(`_${itemId}`) || k1.endsWith(`:${itemId}`)) {
+              if (Array.isArray(v1)) {
+                v1.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-array', k1, index: idx, itemId }));
+              } else {
+                pushNormalized(v1, key, { mode: 'map-1', k1, itemId });
+              }
+            } else if (String(k1) === String(classId) && !Array.isArray(v1)) {
+              // Format 2: { "cls-123": { "itm-456": { ... } } }
+              Object.entries(v1).forEach(([k2, v2]) => {
+                if (String(k2) === String(itemId) && v2 && typeof v2 === 'object') {
+                  if (Array.isArray(v2)) {
+                    v2.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-2-array', k1, k2, index: idx, classId, itemId }));
+                  } else {
+                    pushNormalized(v2, key, { mode: 'map-2', k1, k2, classId, itemId });
+                  }
+                }
+              });
+            }
+          });
+        }
+      }
+
+      return results;
+    }
+
+    function saveSubmissionGrade(subRecord, newGrade) {
+      const { storageKey, locator } = subRecord;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (!parsed) return false;
+
+        if (locator.mode === 'array' && Array.isArray(parsed) && parsed[locator.index]) {
+          parsed[locator.index].nilai = newGrade;
+          parsed[locator.index].grade = newGrade;
+        } else if (locator.mode === 'nested-array' && Array.isArray(parsed[locator.k1])) {
+          parsed[locator.k1][locator.index].nilai = newGrade;
+          parsed[locator.k1][locator.index].grade = newGrade;
+        } else if (locator.mode === 'map-1' && parsed[locator.k1]) {
+          parsed[locator.k1].nilai = newGrade;
+          parsed[locator.k1].grade = newGrade;
+        } else if (locator.mode === 'nested-2-array' && parsed[locator.k1] && Array.isArray(parsed[locator.k1][locator.k2])) {
+          parsed[locator.k1][locator.k2][locator.index].nilai = newGrade;
+          parsed[locator.k1][locator.k2][locator.index].grade = newGrade;
+        } else if (locator.mode === 'map-2' && parsed[locator.k1] && parsed[locator.k1][locator.k2]) {
+          parsed[locator.k1][locator.k2].nilai = newGrade;
+          parsed[locator.k1][locator.k2].grade = newGrade;
+        }
+
+        localStorage.setItem(storageKey, JSON.stringify(parsed));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     function closeAllDropdowns() {
@@ -206,7 +351,6 @@
         `;
       }).join('');
 
-      // Bind event listeners setiap kartu soal
       listEl.querySelectorAll('.q-card').forEach((cardEl) => {
         const idx = parseInt(cardEl.getAttribute('data-q-index'), 10);
         const qObj = quizQuestionsState[idx];
@@ -463,6 +607,82 @@
         return store[activeClass.id];
       };
 
+      // Modal Lihat Pengumpulan & Input Nilai
+      const openSubmissionModal = (itemObj) => {
+        const modal = document.getElementById('submissionModal');
+        const titleEl = document.getElementById('submissionModalTitle');
+        const listEl = document.getElementById('submissionListContainer');
+        if (!modal || !titleEl || !listEl) return;
+
+        titleEl.textContent = `${itemObj.type || 'Konten'} — ${itemObj.title}`;
+        const submissions = collectItemSubmissions(activeClass.id, itemObj.id);
+
+        if (submissions.length === 0) {
+          listEl.innerHTML = `
+            <div style="text-align:center;padding:28px 16px;border:1px dashed rgba(148,163,184,0.4);border-radius:12px;color:var(--text-muted);font-size:13.5px;">
+              Belum ada mahasiswa yang menyerahkan tugas/lampiran pada item ini.
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = submissions.map((sub, idx) => {
+            const linksHtml = sub.attachments.length > 0
+              ? sub.attachments.map((att) => `
+                  <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"
+                     style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;background:rgba(37,99,235,0.1);color:var(--blue-primary);font-size:12.5px;font-weight:600;text-decoration:none;word-break:break-all;">
+                    <span>${att.type === 'LINK' ? '🔗' : '📎'}</span>
+                    <span>${escapeHtml(att.title)}</span>
+                  </a>
+                `).join('')
+              : '<span style="font-size:12px;color:var(--text-muted);">Tidak ada file/link terlampir.</span>';
+
+            return `
+              <div style="border:1px solid rgba(148,163,184,0.28);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:220px;">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:14px;">${escapeHtml(sub.studentName)}</strong>
+                    ${sub.nim ? `<span style="font-size:11.5px;color:var(--text-muted);">(${escapeHtml(sub.nim)})</span>` : ''}
+                    <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(22,163,74,0.14);color:#16a34a;">
+                      ${escapeHtml(sub.status)}
+                    </span>
+                  </div>
+                  ${sub.submittedAt ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Dikirim: ${escapeHtml(sub.submittedAt)}</div>` : ''}
+                  ${sub.answerText ? `<p style="font-size:13px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:rgba(148,163,184,0.1);">${escapeHtml(sub.answerText)}</p>` : ''}
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                    ${linksHtml}
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input type="number" min="0" max="100" value="${escapeHtml(sub.grade)}" placeholder="Nilai"
+                         class="sub-grade-input" data-sub-idx="${idx}"
+                         style="width:76px;padding:7px 9px;border:1px solid rgba(148,163,184,0.4);border-radius:8px;font-size:13px;">
+                  <button type="button" class="btn-primary btn-save-sub-grade" data-sub-idx="${idx}" style="padding:7px 12px;font-size:12.5px;">
+                    Nilai
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('.btn-save-sub-grade').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = parseInt(btn.getAttribute('data-sub-idx'), 10);
+              const input = listEl.querySelector(`.sub-grade-input[data-sub-idx="${idx}"]`);
+              const val = input ? input.value.trim() : '';
+              if (saveSubmissionGrade(submissions[idx], val)) {
+                btn.textContent = 'Tersimpan ✓';
+                setTimeout(() => { btn.textContent = 'Nilai'; }, 1500);
+                renderWorkspace();
+              } else {
+                alert('Gagal menyimpan nilai ke penyimpanan lokal.');
+              }
+            });
+          });
+        }
+
+        modal.classList.add('active');
+      };
+
       const renderWorkspace = () => {
         const items = getClassItemsList();
         const filtered = currentFilter === 'Semua'
@@ -553,6 +773,8 @@
                     : `<span class="file-badge">📎 ${it.attachment.name}</span>`)
                 : '';
 
+              const subCount = collectItemSubmissions(activeClass.id, it.id).length;
+
               return `
                 <article class="stream-item">
                   <div class="stream-main">
@@ -567,7 +789,12 @@
                       </div>
                     </div>
                   </div>
-                  <div class="stream-right">
+                  <div class="stream-right" style="display:flex;align-items:center;gap:8px;">
+                    <button type="button" class="btn-secondary btn-view-submissions" data-item-id="${it.id}"
+                            style="padding:6px 11px;font-size:12px;font-weight:600;border-radius:8px;white-space:nowrap;">
+                      Pengumpulan (${subCount})
+                    </button>
+
                     <div class="kebab-wrap">
                       <button type="button" class="btn-kebab item-kebab-btn" title="Opsi Item" aria-label="Opsi Item">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
@@ -577,6 +804,10 @@
                         </svg>
                       </button>
                       <div class="kebab-dropdown">
+                        <button type="button" class="kebab-item btn-view-submissions" data-item-id="${it.id}">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                          <span>Lihat Pengumpulan</span>
+                        </button>
                         <button type="button" class="kebab-item btn-edit-item" data-item-id="${it.id}">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                           <span>Edit</span>
@@ -614,6 +845,16 @@
             const willOpen = !dd.classList.contains('open');
             closeAllDropdowns();
             if (willOpen) dd.classList.add('open');
+          });
+        });
+
+        // Lihat Pengumpulan Mahasiswa
+        mainContent.querySelectorAll('.btn-view-submissions').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeAllDropdowns();
+            const itemId = btn.getAttribute('data-item-id');
+            const target = getClassItemsList().find((x) => String(x.id) === String(itemId));
+            if (target) openSubmissionModal(target);
           });
         });
 
@@ -787,6 +1028,14 @@
 
       document.getElementById('closeEditModal')?.addEventListener('click', () => {
         document.getElementById('editModal').classList.remove('active');
+      });
+
+      document.getElementById('closeSubmissionModal')?.addEventListener('click', () => {
+        document.getElementById('submissionModal').classList.remove('active');
+      });
+
+      document.getElementById('closeSubmissionModalTop')?.addEventListener('click', () => {
+        document.getElementById('submissionModal').classList.remove('active');
       });
 
       document.getElementById('saveEditBtn')?.addEventListener('click', () => {
