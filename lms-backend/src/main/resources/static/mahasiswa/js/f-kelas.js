@@ -36,8 +36,8 @@
               taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
               uploadedDate: '22 Nov 2026',
               uploadedTimestamp: 1763769600000,
-              deadline: '30 Nov 2026, 23:59 WIB',
-              deadlineISO: '2026-11-30T23:59:00+07:00',
+              deadline: '20 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-11-20T23:59:00+07:00',
               taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
