@@ -30,6 +30,9 @@ import com.lms_poltekcwe.lms_backend.repository.LmsClassRepository;
 import com.lms_poltekcwe.lms_backend.repository.QuizRepository;
 import com.lms_poltekcwe.lms_backend.repository.UserRepository;
 import com.lms_poltekcwe.lms_backend.repository.WeeklyModuleRepository;
+import com.lms_poltekcwe.lms_backend.entity.Submission;
+import com.lms_poltekcwe.lms_backend.repository.SubmissionRepository;
+
 
 @RestController
 @RequestMapping("/api/lms")
@@ -56,6 +59,9 @@ public class LmsContentController {
 
     @Autowired
     private UserRepository userRepo;
+        @Autowired
+    private SubmissionRepository submissionRepo;
+
 
     // 1. DOSEN MEMBUAT KELAS BARU
     @PostMapping("/classes")
@@ -173,4 +179,44 @@ public class LmsContentController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(students);
     }
+
+        // 10. MAHASISWA MENGUMPULKAN TUGAS (SIMPAN / UPDATE KE TIDB)
+    @PostMapping("/submissions")
+    public ResponseEntity<?> submitWork(@RequestBody Map<String, Object> payload) {
+        String classId = String.valueOf(payload.getOrDefault("classId", ""));
+        String itemId = String.valueOf(payload.getOrDefault("itemId", ""));
+        String email = String.valueOf(payload.getOrDefault("studentEmail", "")).trim();
+        String name = String.valueOf(payload.getOrDefault("studentName", email)).trim();
+
+        Submission sub = submissionRepo
+                .findByClassIdAndItemIdAndStudentEmailIgnoreCase(classId, itemId, email)
+                .orElse(new Submission());
+
+        sub.setClassId(classId);
+        sub.setItemId(itemId);
+        sub.setStudentEmail(email);
+        sub.setStudentName(name);
+        sub.setStatus("Diserahkan");
+        sub.setSubmittedAt(String.valueOf(payload.getOrDefault("submittedAt", "Baru saja")));
+        sub.setAnswerText(String.valueOf(payload.getOrDefault("answerText", "")));
+        sub.setAttachmentsJson(String.valueOf(payload.getOrDefault("attachmentsJson", "[]")));
+
+        return ResponseEntity.ok(submissionRepo.save(sub));
+    }
+
+    // 11. DOSEN MENGAMBIL DAFTAR PENGUMPULAN PADA PERTEMUAN TERTENTU
+    @GetMapping("/submissions/{classId}/{itemId}")
+    public ResponseEntity<?> getSubmissions(@PathVariable String classId, @PathVariable String itemId) {
+        return ResponseEntity.ok(submissionRepo.findByClassIdAndItemId(classId, itemId));
+    }
+
+    // 12. DOSEN MENYIMPAN NILAI MAHASISWA
+    @PostMapping("/submissions/{id}/grade")
+    public ResponseEntity<?> gradeSubmission(@PathVariable Long id, @RequestBody Map<String, Object> payload) {
+        return submissionRepo.findById(id).map(sub -> {
+            sub.setGrade(String.valueOf(payload.getOrDefault("grade", "")));
+            return ResponseEntity.ok(submissionRepo.save(sub));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
 }

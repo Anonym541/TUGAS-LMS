@@ -5,8 +5,9 @@
       ? 'http://localhost:8080'
       : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
-    // Daftar mahasiswa asli yang ditarik dari database (tanpa dummy)
+    // Daftar akun mahasiswa asli dari database TiDB & cache kiriman tugas dari backend
     let REAL_STUDENTS_ROSTER = [];
+    let BACKEND_SUBMISSIONS_CACHE = [];
 
     const DEFAULT_CLASSES = [
       {
@@ -82,6 +83,7 @@
       return `Berakhir: ${tgl} ${bln} ${thn}, ${jam}:${mnt} WIB`;
     }
 
+    // 1. Ambil daftar akun mahasiswa asli (nama & email) dari database
     async function loadRealStudentsFromBackend() {
       try {
         const res = await fetch(`${API_BASE_URL}/api/lms/students`);
@@ -98,6 +100,50 @@
         }
       } catch (err) {
         console.warn('Backend /api/lms/students belum terjangkau:', err);
+      }
+    }
+
+    // 2. Ambil daftar pengumpulan mahasiswa dari database pada pertemuan yang dibuka
+    async function loadSubmissionsFromBackend(classId, itemId) {
+      BACKEND_SUBMISSIONS_CACHE = [];
+      try {
+        const res = await fetch(
+          `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(classId)}/${encodeURIComponent(itemId)}`
+        );
+        if (!res.ok) return;
+
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+
+        BACKEND_SUBMISSIONS_CACHE = rows.map((row) => {
+          let parsedAtts = [];
+          try {
+            const rawArr = JSON.parse(row.attachmentsJson || '[]');
+            if (Array.isArray(rawArr)) {
+              parsedAtts = rawArr.map((f) => ({
+                title: f.title || f.name || f.url || 'Lampiran',
+                url: f.url || f.dataUrl || '#',
+                type: String(f.type || 'LINK').toUpperCase()
+              }));
+            }
+          } catch (_) {
+            parsedAtts = [];
+          }
+
+          return {
+            backendId: row.id,
+            studentName: row.studentName || row.studentEmail || 'Mahasiswa',
+            email: row.studentEmail || '-',
+            status: row.status || 'Diserahkan',
+            submittedAt: row.submittedAt || 'Baru saja',
+            timestamp: row.id || Date.now(),
+            answerText: row.answerText || '',
+            attachments: parsedAtts,
+            grade: row.grade || ''
+          };
+        });
+      } catch (err) {
+        console.warn('Gagal memuat daftar pengumpulan dari backend:', err);
       }
     }
 
@@ -128,7 +174,7 @@
       return null;
     }
 
-    // Pemindai data pengumpulan mahasiswa dari localStorage (mendukung semua format key f-kelas.js)
+    // Fallback pemindai pengumpulan mahasiswa di localStorage (jika browser sama / offline)
     function collectItemSubmissions(classId, itemId) {
       const results = [];
       const seenSignatures = new Set();
@@ -241,8 +287,25 @@
       return results;
     }
 
-    function saveSubmissionGrade(subRecord, newGrade) {
+    async function saveSubmissionGrade(subRecord, newGrade) {
+      if (subRecord.backendId) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/lms/submissions/${subRecord.backendId}/grade`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ grade: newGrade })
+          });
+          if (res.ok) {
+            subRecord.grade = newGrade;
+            return true;
+          }
+        } catch (err) {
+          console.warn('Gagal menyimpan nilai ke backend:', err);
+        }
+      }
+
       const { storageKey, locator } = subRecord;
+      if (!storageKey || !locator) return false;
       try {
         const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
         if (!parsed) return false;
@@ -271,17 +334,28 @@
       }
     }
 
-    // Gabungkan akun mahasiswa asli dari database dengan status pengumpulan masing-masing
+    // Gabungkan daftar akun mahasiswa asli dengan kiriman dari backend + fallback localStorage
     function buildMergedStudentList(classObj, itemId) {
-      const submissions = collectItemSubmissions(classObj.id, itemId);
+      const localSubs = collectItemSubmissions(classObj.id, itemId);
+      const allSubmissions = [...BACKEND_SUBMISSIONS_CACHE];
+
+      localSubs.forEach((loc) => {
+        const alreadyInBackend = allSubmissions.some(
+          (b) => b.email && loc.email && b.email.trim().toLowerCase() === loc.email.trim().toLowerCase()
+        );
+        if (!alreadyInBackend) {
+          allSubmissions.push(loc);
+        }
+      });
+
       const merged = [];
       const matchedSubIndexes = new Set();
 
       REAL_STUDENTS_ROSTER.forEach((student) => {
-        const subIdx = submissions.findIndex((s, idx) =>
+        const subIdx = allSubmissions.findIndex((s, idx) =>
           !matchedSubIndexes.has(idx) &&
           (
-            (s.email && student.email && s.email.toLowerCase() === student.email.toLowerCase()) ||
+            (s.email && student.email && s.email.trim().toLowerCase() === student.email.trim().toLowerCase()) ||
             String(s.studentName).trim().toLowerCase() === String(student.name).trim().toLowerCase()
           )
         );
@@ -289,7 +363,7 @@
         if (subIdx >= 0) {
           matchedSubIndexes.add(subIdx);
           merged.push({
-            ...submissions[subIdx],
+            ...allSubmissions[subIdx],
             studentName: student.name,
             email: student.email,
             isSubmitted: true
@@ -308,8 +382,7 @@
         }
       });
 
-      // Tetap tampilkan kiriman yang ada di penyimpanan lokal meskipun roster backend sedang offline
-      submissions.forEach((sub, idx) => {
+      allSubmissions.forEach((sub, idx) => {
         if (!matchedSubIndexes.has(idx)) {
           merged.unshift({
             ...sub,
@@ -693,13 +766,15 @@
       };
 
       // =========================================================================
-      // MODE DETAIL PERTEMUAN (2 Kolom + Tempat Pengumpulan Mahasiswa Asli)
+      // MODE DETAIL PERTEMUAN (2 Kolom + Tempat Pengumpulan Mahasiswa Real-Time)
       // =========================================================================
       const activePertemuan = pertemuanId
         ? getClassItemsList().find((x) => String(x.id) === String(pertemuanId))
         : null;
 
       if (activePertemuan) {
+        await loadSubmissionsFromBackend(activeClass.id, activePertemuan.id);
+
         document.getElementById('breadcrumbClassName').innerHTML = `
           <a href="c-mengajar.html?kelasId=${encodeURIComponent(activeClass.id)}" style="color:inherit;text-decoration:none;">${escapeHtml(activeClass.name)}</a>
           / ${escapeHtml(activePertemuan.title)}
@@ -707,8 +782,8 @@
         document.title = `${activePertemuan.title} — ${activeClass.name} | Portal Dosen`;
 
         let subSearchQuery = '';
-        let subStatusFilter = 'Semua'; // 'Semua' | 'Sudah Kumpul' | 'Belum Kumpul'
-        let subSortBy = 'sudah_dulu';   // 'sudah_dulu' | 'belum_dulu' | 'nama_asc' | 'terbaru'
+        let subStatusFilter = 'Semua';
+        let subSortBy = 'sudah_dulu';
 
         const renderPertemuanDetail = () => {
           const typeNormalized = String(activePertemuan.type || 'Modul');
@@ -734,7 +809,6 @@
           const totalSudah = allStudents.filter((s) => s.isSubmitted).length;
           const totalBelum = allStudents.filter((s) => !s.isSubmitted).length;
 
-          // Filter Search (nama / email) & Status
           let displayed = allStudents.filter((s) => {
             const matchSearch = !subSearchQuery ||
               s.studentName.toLowerCase().includes(subSearchQuery) ||
@@ -746,7 +820,6 @@
             return matchSearch && matchStatus;
           });
 
-          // Sortir
           displayed.sort((a, b) => {
             if (subSortBy === 'sudah_dulu') {
               if (a.isSubmitted !== b.isSubmitted) return a.isSubmitted ? -1 : 1;
@@ -875,7 +948,7 @@
                 ${fileInfo}
               </div>
 
-              <!-- KOLOM KANAN: TEMPAT PENGUMPULAN MAHASISWA ASLI -->
+              <!-- KOLOM KANAN: PENGUMPULAN MAHASISWA -->
               <div class="detail-card-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--navy);">Pengumpulan Mahasiswa</h3>
@@ -998,12 +1071,12 @@
           });
 
           mainContent.querySelectorAll('.btn-save-detail-grade').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
               const idx = parseInt(btn.getAttribute('data-idx'), 10);
               const targetMhs = displayed[idx];
               const inputEl = mainContent.querySelector(`.detail-grade-input[data-idx="${idx}"]`);
               const gradeVal = inputEl ? inputEl.value.trim() : '';
-              if (targetMhs && targetMhs.storageKey && saveSubmissionGrade(targetMhs, gradeVal)) {
+              if (targetMhs && await saveSubmissionGrade(targetMhs, gradeVal)) {
                 btn.textContent = 'Tersimpan ✓';
                 setTimeout(() => { btn.textContent = 'Simpan'; }, 1400);
               }
@@ -1108,7 +1181,6 @@
                     : `<span class="file-badge">📎 ${it.attachment.name}</span>`)
                 : '';
 
-              const subCount = collectItemSubmissions(activeClass.id, it.id).length;
               const detailUrl = `c-mengajar.html?kelasId=${encodeURIComponent(activeClass.id)}&pertemuan=${encodeURIComponent(it.id)}`;
 
               return `
@@ -1127,7 +1199,7 @@
                   </div>
                   <div class="stream-right" style="display:flex;align-items:center;gap:8px;">
                     <a href="${detailUrl}" class="btn-secondary" style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;text-decoration:none;white-space:nowrap;">
-                      Pengumpulan (${subCount})
+                      Pengumpulan
                     </a>
 
                     <div class="kebab-wrap">
@@ -1191,6 +1263,7 @@
           });
         });
 
+        // Buka modal Tambah (+)
         document.getElementById('openAddItemBtn')?.addEventListener('click', () => {
           document.getElementById('itemModalHeading').textContent = 'Tambah Konten Kelas';
           document.getElementById('editingItemId').value = '';
@@ -1213,6 +1286,7 @@
           document.getElementById('itemTitle')?.focus();
         });
 
+        // Edit Item
         mainContent.querySelectorAll('.btn-edit-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             closeAllDropdowns();
@@ -1257,6 +1331,7 @@
           });
         });
 
+        // Hapus Item
         mainContent.querySelectorAll('.btn-delete-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             closeAllDropdowns();
@@ -1268,6 +1343,7 @@
           });
         });
 
+        // Edit Kelas
         document.getElementById('openEditClassBtn')?.addEventListener('click', () => {
           closeAllDropdowns();
           document.getElementById('editName').value = activeClass.name || '';
@@ -1277,6 +1353,7 @@
           document.getElementById('editModal').classList.add('active');
         });
 
+        // Hapus Kelas
         document.getElementById('deleteThisClassBtn')?.addEventListener('click', () => {
           closeAllDropdowns();
           if (!confirm(`Hapus kelas "${activeClass.name}"?`)) return;
