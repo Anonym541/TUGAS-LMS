@@ -425,12 +425,12 @@
                       correctKey: 'a'
                     },
                     {
-                      question: 'Kompleksitas waktu rata-rata algoritma Binary Search pada array terurut berukuran n elemen adalah...',
+                      question: 'Untuk menampilkan di python menggunakan apa',
                       options: [
-                        { key: 'a', text: 'O(log n)' },
-                        { key: 'b', text: 'O(n²)' },
-                        { key: 'c', text: 'O(n!)' },
-                        { key: 'd', text: 'O(n³)' }
+                        { key: 'a', text: 'print()' },
+                        { key: 'b', text: 'cd' },
+                        { key: 'c', text: 'git clone' },
+                        { key: 'd', text: 'semuanya benar' }
                       ],
                       correctKey: 'a'
                     },
