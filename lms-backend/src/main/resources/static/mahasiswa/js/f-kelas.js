@@ -21,8 +21,8 @@
               taskTitle: 'Tugas 1 — Operasi Dasar & Determinan Matriks',
               uploadedDate: '08 Nov 2026',
               uploadedTimestamp: 1762560000000,
-              deadline: '15 Nov 2026, 23:59 WIB',
-              deadlineISO: '2026-11-15T23:59:00+07:00',
+              deadline: '25 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-25T23:59:00+07:00',
               taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Pertemuan_01_Matriks.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
@@ -241,10 +241,10 @@
               badgeLabel: 'Pertemuan 1',
               title: 'Pengenalan Algoritma, Tipe Data & Struktur Kontrol',
               taskTitle: 'Praktikum 1 — Percabangan & Perulangan Java',
-              uploadedDate: '09 Nov 2026',
+              uploadedDate: '1 Jan 2027',
               uploadedTimestamp: 1762646400000,
-              deadline: '16 Nov 2026, 23:59 WIB',
-              deadlineISO: '2026-11-16T23:59:00+07:00',
+              deadline: '1 Jan 2027, 23:59 WIB',
+              deadlineISO: '2027-01-01T23:59:00+07:00',
               taskDesc: 'Buat program Java berbasis konsol untuk menghitung indeks prestasi mahasiswa menggunakan percabangan dan perulangan.',
               attachments: [
                 { type: 'drive', name: 'Modul_01_Dasar_Java.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
@@ -258,8 +258,8 @@
               taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
               uploadedDate: '23 Nov 2026',
               uploadedTimestamp: 1763856000000,
-              deadline: '30 Nov 2026, 23:59 WIB',
-              deadlineISO: '2026-11-30T23:59:00+07:00',
+              deadline: '30 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-30T23:59:00+07:00',
               taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
               attachments: [
                 { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
@@ -274,8 +274,8 @@
               taskTitle: 'Slot Keterlambatan — Susulan Kode Program Java',
               uploadedDate: '01 Des 2026',
               uploadedTimestamp: 1764547200000,
-              deadline: '07 Des 2026, 23:59 WIB',
-              deadlineISO: '2026-12-07T23:59:00+07:00',
+              deadline: '17 Des 2026, 23:59 WIB',
+              deadlineISO: '2026-12-17T23:59:00+07:00',
               taskDesc: 'Slot keterlambatan yang dibuka dosen bagi mahasiswa yang terlewat deadline Praktikum 1 atau 2. Unggah file .java / .zip beserta laporan PDF Anda.',
               attachments: []
             },
