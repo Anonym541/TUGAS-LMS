@@ -1,4 +1,6 @@
-const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:8080'
+  : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const googleIcons = {
@@ -294,9 +296,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const kelasId = params.get('kelasId') || '2';
   const initialMeetingId = params.get('pertemuan') || null;
 
-  // =====================================================================
-  // GABUNGKAN KELAS & KONTEN BUATAN DOSEN (LOCALSTORAGE + SPRING BOOT API)
-  // =====================================================================
   function formatReadableDeadline(isoVal, fallback) {
     if (!isoVal) return fallback || 'Tanpa batas waktu';
     const dt = new Date(isoVal);
@@ -338,7 +337,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       hasDiscussionForm: category === 'diskusi'
     };
 
-    // Konversi soal quiz buatan dosen ke format questionSlots
     if (category === 'quiz') {
       const cfg = it.quizConfig || {};
       const qList = Array.isArray(cfg.questions) ? cfg.questions : [];
@@ -397,11 +395,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    // 1. Gabungkan item dari localStorage dosen (lms_class_items_v1)
     const localDosenItems = Array.isArray(itemsStore[kelasId]) ? itemsStore[kelasId] : [];
     if (localDosenItems.length > 0) {
       const converted = localDosenItems.map((it, idx) => convertDosenItemToMeeting(it, idx));
-      // Jika kelas custom baru atau dosen sudah posting item, tampilkan item dosen di urutan teratas
       const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
       converted.forEach((cm) => {
         if (!existingIds.has(String(cm.id))) {
@@ -410,7 +406,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    // 2. Ambil konten live dari Backend Spring Boot (/api/lms/classes/{kelasId}/content)
     try {
       const res = await fetch(`${API_BASE_URL}/api/lms/classes/${encodeURIComponent(kelasId)}/content`);
       if (res.ok) {
@@ -489,7 +484,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (el.dataset.kelasNav === kelasId) el.classList.add('active');
   });
 
-  // SIDEBAR & IDENTITAS UNIK PER AKUN + DEVICE FINGERPRINT
+  // SIDEBAR & IDENTITAS MAHASISWA
   const sidebar = document.getElementById('sidebar');
   const sidebarOverlay = document.getElementById('sidebarOverlay');
   const menuToggleBtn = document.getElementById('menuToggleBtn');
@@ -499,6 +494,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let userObj = null;
   if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
   const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+  const savedEmail = (userObj && userObj.email) || localStorage.getItem('lms_email') || localStorage.getItem('email') || '';
 
   let deviceNonce = localStorage.getItem('lms_device_quiz_nonce');
   if (!deviceNonce) {
@@ -506,7 +502,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     localStorage.setItem('lms_device_quiz_nonce', deviceNonce);
   }
 
-  const rawAccountId = (userObj && (userObj.email || userObj.nim || userObj.id)) || savedName;
+  const rawAccountId = savedEmail || (userObj && (userObj.nim || userObj.id)) || savedName;
   const uniqueStudentSeed = `${rawAccountId}::${deviceNonce}::${navigator.userAgent.slice(0, 32)}`;
 
   menuToggleBtn?.addEventListener('click', () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); });
@@ -532,7 +528,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const localFileInput = document.getElementById('localFileInput');
   const privacyShieldOverlay = document.getElementById('privacyShieldOverlay');
 
-  // SORT & FILTER STATE
   const sortTriggerBtn = document.getElementById('sortTriggerBtn');
   const sortDropdownMenu = document.getElementById('sortDropdownMenu');
   const sortActiveLabel = document.getElementById('sortActiveLabel');
@@ -604,6 +599,83 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
       renderListPage();
     }
+  }
+
+  // SINKRONISASI PENGUMPULAN KE BACKEND TIDB CLOUD
+  async function syncSubmissionToBackend(meetingId, state) {
+    try {
+      const payload = {
+        classId: String(kelasId),
+        itemId: String(meetingId),
+        studentEmail: savedEmail || rawAccountId,
+        studentName: savedName,
+        status: state.submitted ? 'Diserahkan' : 'Belum Kumpul',
+        submittedAt: new Date().toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }) + ' WIB',
+        answerText: '',
+        attachmentsJson: JSON.stringify(
+          (state.items || []).map((it) => ({
+            title: it.name || 'Lampiran',
+            url: it.url && !it.url.startsWith('blob:') ? it.url : '#',
+            type: String(it.badge || it.type || 'FILE').toUpperCase()
+          }))
+        )
+      };
+
+      const res = await fetch(`${API_BASE_URL}/api/lms/submissions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    } catch (err) {
+      console.warn('Gagal mengirim pengumpulan ke backend TiDB:', err);
+      return false;
+    }
+  }
+
+  async function pullStudentSubmissionFromBackend(meetingId) {
+    if (!savedEmail) return;
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(kelasId)}/${encodeURIComponent(meetingId)}`
+      );
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+
+      const mine = rows.find(
+        (r) => r.studentEmail && r.studentEmail.trim().toLowerCase() === savedEmail.trim().toLowerCase()
+      );
+      if (mine && String(mine.status || '').toLowerCase().includes('serah')) {
+        let items = [];
+        try {
+          const parsed = JSON.parse(mine.attachmentsJson || '[]');
+          if (Array.isArray(parsed)) {
+            items = parsed.map((f) => ({
+              type: String(f.type || 'LINK').toLowerCase(),
+              badge: String(f.type || 'FILE').toUpperCase(),
+              name: f.title || 'Lampiran',
+              subtitle: f.url && f.url !== '#' ? f.url : 'Tersimpan di server',
+              url: f.url || '#'
+            }));
+          }
+        } catch (_) {}
+
+        const localState = getSubmissionState(meetingId);
+        if (!localState.submitted) {
+          localStorage.setItem(
+            getSubStorageKey(meetingId),
+            JSON.stringify({ submitted: true, items: items.length ? items : localState.items })
+          );
+        }
+      }
+    } catch (_) {}
   }
 
   function getQuizStorageKey(meetingId) {
@@ -1235,7 +1307,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // VIEW 2: HALAMAN DETAIL MATERI, TUGAS & DISKUSI
-  function renderDetailPage(meetingId) {
+  async function renderDetailPage(meetingId) {
     const m = (activeCourse.meetings || []).find((item) => String(item.id) === String(meetingId));
     if (!m) {
       renderListPage();
@@ -1266,6 +1338,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderQuizDetail(m, expired);
       return;
     }
+
+    await pullStudentSubmissionFromBackend(m.id);
 
     enableQuizSecurity(false);
     detailClassGrid.classList.remove('single-col-quiz');
@@ -1319,7 +1393,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? `<div class="empty-attach-box">${expired && !subState.submitted ? 'Tidak ada tugas yang dikumpulkan sebelum batas waktu.' : 'Belum ada file atau tautan yang dilampirkan.'}</div>`
       : `<div class="attached-items-list">` + subState.items.map((item, idx) => `
           <div class="attached-item">
-            <a href="${item.url || '#'}" ${item.url ? 'target="_blank" rel="noopener"' : ''} class="attached-item-left" style="text-decoration:none;flex:1;">
+            <a href="${item.url || '#'}" ${item.url && item.url.startsWith('data:') ? `download="${item.name}"` : (item.url && item.url !== '#' ? 'target="_blank" rel="noopener"' : '')} class="attached-item-left" style="text-decoration:none;flex:1;">
               ${renderAttachmentLeading(item)}
               <div class="att-meta">
                 <b>${item.name}</b>
@@ -1477,9 +1551,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const submitWorkBtn = document.getElementById('submitWorkBtn');
     if (submitWorkBtn && !expired) {
-      submitWorkBtn.addEventListener('click', () => {
+      submitWorkBtn.addEventListener('click', async () => {
         const state = getSubmissionState(m.id);
         state.submitted = !state.submitted;
+        submitWorkBtn.disabled = true;
+        submitWorkBtn.textContent = state.submitted ? 'Mengirim ke Server...' : 'Membatalkan...';
+
+        await syncSubmissionToBackend(m.id, state);
         saveSubmissionState(m.id, state);
       });
     }
@@ -1610,24 +1688,42 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   localFileInput?.addEventListener('change', (e) => {
     if (!currentMeetingId) return;
-    const state = getSubmissionState(currentMeetingId);
     const files = Array.from(e.target.files || []);
+    localFileInput.value = '';
+    if (files.length === 0) return;
+
     files.forEach((f) => {
       const sizeKB = Math.max(1, Math.round(f.size / 1024));
       const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
-      state.items.push({
-        type: 'file',
-        badge: ext,
-        name: f.name,
-        subtitle: `File Perangkat · ${sizeKB} KB`,
-        url: URL.createObjectURL(f)
-      });
+
+      if (f.size <= 2 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const state = getSubmissionState(currentMeetingId);
+          state.items.push({
+            type: 'file',
+            badge: ext,
+            name: f.name,
+            subtitle: `File Perangkat · ${sizeKB} KB`,
+            url: reader.result
+          });
+          saveSubmissionState(currentMeetingId, state);
+        };
+        reader.readAsDataURL(f);
+      } else {
+        const state = getSubmissionState(currentMeetingId);
+        state.items.push({
+          type: 'file',
+          badge: ext,
+          name: f.name,
+          subtitle: `File Perangkat · ${sizeKB} KB`,
+          url: URL.createObjectURL(f)
+        });
+        saveSubmissionState(currentMeetingId, state);
+      }
     });
-    localFileInput.value = '';
-    saveSubmissionState(currentMeetingId, state);
   });
 
-  // Auto-refresh jika dosen menambah kelas atau konten di tab lain
   window.addEventListener('storage', async (e) => {
     if (e.key === 'lms_custom_classes_v1' || e.key === 'lms_class_items_v1') {
       activeCourse = await buildActiveCourse();
