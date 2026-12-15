@@ -1,6 +1,12 @@
     const CUSTOM_CLASSES_KEY = 'lms_custom_classes_v1';
     const HIDDEN_CLASSES_KEY = 'lms_hidden_classes_v1';
     const CLASS_ITEMS_KEY = 'lms_class_items_v1';
+    const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:8080'
+      : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+
+    // Daftar mahasiswa asli yang ditarik dari database (tanpa dummy)
+    let REAL_STUDENTS_ROSTER = [];
 
     const DEFAULT_CLASSES = [
       {
@@ -35,22 +41,6 @@
         students: 31,
         teacher: 'Erwin Pebriansyah'
       }
-    ];
-
-    // Daftar mahasiswa kelas untuk memantau status Sudah Kumpul vs Belum Kumpul
-    const DEFAULT_ROSTER = [
-      { nim: '202415001', name: 'Ahmad Fauzi' },
-      { nim: '202415002', name: 'Aisyah Putri Ramadhani' },
-      { nim: '202415003', name: 'Bagas Pratama' },
-      { nim: '202415004', name: 'Cahya Wulandari' },
-      { nim: '202415005', name: 'Dimas Saputra' },
-      { nim: '202415006', name: 'Eka Nurul Hidayah' },
-      { nim: '202415007', name: 'Fajar Nugroho' },
-      { nim: '202415008', name: 'Gita Permata Sari' },
-      { nim: '202415009', name: 'Hendra Wijaya' },
-      { nim: '202415010', name: 'Intan Maharani' },
-      { nim: '202415011', name: 'Joko Susilo' },
-      { nim: '202415012', name: 'Erwin Pebriansyah' }
     ];
 
     function readArr(key) {
@@ -92,6 +82,25 @@
       return `Berakhir: ${tgl} ${bln} ${thn}, ${jam}:${mnt} WIB`;
     }
 
+    async function loadRealStudentsFromBackend() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/lms/students`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            REAL_STUDENTS_ROSTER = data.map((s) => ({
+              id: s.id,
+              name: s.nama || s.email || 'Mahasiswa',
+              email: s.email || '-',
+              nim: s.nim || ''
+            }));
+          }
+        }
+      } catch (err) {
+        console.warn('Backend /api/lms/students belum terjangkau:', err);
+      }
+    }
+
     function getAllClasses() {
       const custom = readArr(CUSTOM_CLASSES_KEY);
       const hidden = new Set(readArr(HIDDEN_CLASSES_KEY).map(String));
@@ -119,7 +128,7 @@
       return null;
     }
 
-    // Pemindai universal semua key localStorage untuk menangkap kiriman mahasiswa dari f-kelas.js
+    // Pemindai data pengumpulan mahasiswa dari localStorage (mendukung semua format key f-kelas.js)
     function collectItemSubmissions(classId, itemId) {
       const results = [];
       const seenSignatures = new Set();
@@ -159,12 +168,18 @@
           });
         }
 
-        const isSubmittedFlag = rawEntry.submitted === true || String(rawEntry.status || '').toLowerCase().includes('serah') || String(rawEntry.status || '').toLowerCase().includes('kumpul');
+        const isSubmittedFlag =
+          rawEntry.submitted === true ||
+          String(rawEntry.status || '').toLowerCase().includes('serah') ||
+          String(rawEntry.status || '').toLowerCase().includes('kumpul');
         if (!isSubmittedFlag && attachments.length === 0 && !rawEntry.answerText && !rawEntry.submittedAt) return;
 
-        const studentName = rawEntry.namaMahasiswa || rawEntry.studentName || rawEntry.mahasiswa || rawEntry.userName || rawEntry.nama || 'Erwin Pebriansyah';
-        const nim = rawEntry.nim || rawEntry.studentNim || '202415012';
-        const sig = `${studentName.toLowerCase()}|${attachments.map((a) => a.url).join(',')}`;
+        const fallbackEmail = localStorage.getItem('lms_email') || localStorage.getItem('email') || '';
+        const fallbackName = localStorage.getItem('lms_user') || 'Mahasiswa';
+        const email = rawEntry.email || rawEntry.studentEmail || rawEntry.userEmail || fallbackEmail || '-';
+        const studentName = rawEntry.namaMahasiswa || rawEntry.studentName || rawEntry.mahasiswa || rawEntry.userName || rawEntry.nama || fallbackName;
+
+        const sig = `${email.toLowerCase()}|${studentName.toLowerCase()}|${attachments.map((a) => a.url).join(',')}`;
         if (seenSignatures.has(sig)) return;
         seenSignatures.add(sig);
 
@@ -172,7 +187,8 @@
           storageKey,
           locator,
           studentName,
-          nim,
+          email,
+          nim: rawEntry.nim || rawEntry.studentNim || '',
           status: 'Sudah Kumpul',
           submittedAt: rawEntry.submittedAt || rawEntry.updatedAt || rawEntry.waktu || 'Hari ini',
           timestamp: rawEntry.timestamp || Date.now(),
@@ -255,18 +271,19 @@
       }
     }
 
-    // Gabungkan daftar mahasiswa kelas dengan data pengumpulan agar terlihat siapa yang Sudah & Belum Kumpul
+    // Gabungkan akun mahasiswa asli dari database dengan status pengumpulan masing-masing
     function buildMergedStudentList(classObj, itemId) {
       const submissions = collectItemSubmissions(classObj.id, itemId);
-      const roster = DEFAULT_ROSTER.map((r) => ({ ...r }));
       const merged = [];
       const matchedSubIndexes = new Set();
 
-      roster.forEach((student) => {
+      REAL_STUDENTS_ROSTER.forEach((student) => {
         const subIdx = submissions.findIndex((s, idx) =>
           !matchedSubIndexes.has(idx) &&
-          (String(s.nim) === String(student.nim) ||
-           String(s.studentName).trim().toLowerCase() === String(student.name).trim().toLowerCase())
+          (
+            (s.email && student.email && s.email.toLowerCase() === student.email.toLowerCase()) ||
+            String(s.studentName).trim().toLowerCase() === String(student.name).trim().toLowerCase()
+          )
         );
 
         if (subIdx >= 0) {
@@ -274,13 +291,13 @@
           merged.push({
             ...submissions[subIdx],
             studentName: student.name,
-            nim: student.nim,
+            email: student.email,
             isSubmitted: true
           });
         } else {
           merged.push({
             studentName: student.name,
-            nim: student.nim,
+            email: student.email,
             status: 'Belum Kumpul',
             isSubmitted: false,
             submittedAt: '',
@@ -291,11 +308,12 @@
         }
       });
 
-      // Tambahkan mahasiswa lain di luar daftar default jika ada yang mengumpulkan
+      // Tetap tampilkan kiriman yang ada di penyimpanan lokal meskipun roster backend sedang offline
       submissions.forEach((sub, idx) => {
         if (!matchedSubIndexes.has(idx)) {
           merged.unshift({
             ...sub,
+            email: sub.email || '-',
             isSubmitted: true
           });
         }
@@ -523,7 +541,7 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const savedTheme = localStorage.getItem('lms_theme');
       if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 
@@ -552,6 +570,9 @@
       const savedName = localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
       document.getElementById('userDisplayName').textContent = savedName;
       document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+
+      // Muat daftar akun mahasiswa asli (email & nama) dari database
+      await loadRealStudentsFromBackend();
 
       const allClasses = getAllClasses();
       const sidebarList = document.getElementById('sidebarClassList');
@@ -672,7 +693,7 @@
       };
 
       // =========================================================================
-      // MODE DETAIL PERTEMUAN (Tampilan 2 Kolom + Tempat Pengumpulan Mahasiswa)
+      // MODE DETAIL PERTEMUAN (2 Kolom + Tempat Pengumpulan Mahasiswa Asli)
       // =========================================================================
       const activePertemuan = pertemuanId
         ? getClassItemsList().find((x) => String(x.id) === String(pertemuanId))
@@ -713,11 +734,11 @@
           const totalSudah = allStudents.filter((s) => s.isSubmitted).length;
           const totalBelum = allStudents.filter((s) => !s.isSubmitted).length;
 
-          // Filter Search & Status
+          // Filter Search (nama / email) & Status
           let displayed = allStudents.filter((s) => {
             const matchSearch = !subSearchQuery ||
               s.studentName.toLowerCase().includes(subSearchQuery) ||
-              String(s.nim).toLowerCase().includes(subSearchQuery);
+              String(s.email || '').toLowerCase().includes(subSearchQuery);
             const matchStatus =
               subStatusFilter === 'Semua' ||
               (subStatusFilter === 'Sudah Kumpul' && s.isSubmitted) ||
@@ -824,7 +845,7 @@
               <div class="class-hero-meta">
                 <small>Dosen Pengampu</small>
                 <strong>${escapeHtml(activeClass.teacher || savedName)}</strong>
-                <small>${activeClass.students || allStudents.length} Mahasiswa Terdaftar</small>
+                <small>${allStudents.length || activeClass.students || 0} Mahasiswa Terdaftar</small>
               </div>
             </section>
 
@@ -854,7 +875,7 @@
                 ${fileInfo}
               </div>
 
-              <!-- KOLOM KANAN: TEMPAT PENGUMPULAN MAHASISWA -->
+              <!-- KOLOM KANAN: TEMPAT PENGUMPULAN MAHASISWA ASLI -->
               <div class="detail-card-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--navy);">Pengumpulan Mahasiswa</h3>
@@ -870,7 +891,7 @@
 
                 <div class="sub-toolbar">
                   <input type="text" id="subSearchInput" class="sub-search-input"
-                         placeholder="🔍 Cari nama atau NIM mahasiswa..."
+                         placeholder="🔍 Cari nama atau email mahasiswa..."
                          value="${escapeHtml(subSearchQuery)}">
 
                   <div class="sub-filter-row">
@@ -892,7 +913,9 @@
                 <div style="display:flex;flex-direction:column;gap:10px;max-height:540px;overflow-y:auto;padding-right:2px;">
                   ${displayed.length === 0 ? `
                     <div style="text-align:center;padding:24px 12px;color:var(--text-muted);font-size:13px;border:1px dashed rgba(148,163,184,0.35);border-radius:12px;">
-                      Tidak ada mahasiswa yang cocok dengan pencarian / filter.
+                      ${allStudents.length === 0
+                        ? 'Belum ada akun mahasiswa yang terdaftar atau mengumpulkan pada item ini.'
+                        : 'Tidak ada mahasiswa yang cocok dengan pencarian / filter.'}
                     </div>
                   ` : displayed.map((mhs, idx) => {
                     const badgeStyle = mhs.isSubmitted
@@ -919,7 +942,7 @@
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                           <div>
                             <div style="font-size:13.5px;font-weight:700;">${escapeHtml(mhs.studentName)}</div>
-                            <div style="font-size:11.5px;color:var(--text-muted);">NIM: ${escapeHtml(mhs.nim)}${mhs.submittedAt ? ` · ${escapeHtml(mhs.submittedAt)}` : ''}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(mhs.email || '-')}${mhs.submittedAt ? ` · ${escapeHtml(mhs.submittedAt)}` : ''}</div>
                           </div>
                           <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;${badgeStyle}">
                             ${mhs.isSubmitted ? 'Diserahkan' : 'Belum Kumpul'}
@@ -952,7 +975,6 @@
             </div>
           `;
 
-          // Bind Search, Filter, Sort & Simpan Nilai
           const searchEl = document.getElementById('subSearchInput');
           searchEl?.addEventListener('input', (e) => {
             subSearchQuery = e.target.value.trim().toLowerCase();
@@ -994,7 +1016,7 @@
       }
 
       // =========================================================================
-      // MODE DAFTAR PERTEMUAN DALAM KELAS (Klik kartu untuk buka detail di atas)
+      // MODE DAFTAR PERTEMUAN DALAM KELAS
       // =========================================================================
       const renderWorkspace = () => {
         const items = getClassItemsList();
@@ -1044,7 +1066,7 @@
             <div class="class-hero-meta">
               <small>Dosen Pengampu</small>
               <strong>${activeClass.teacher || savedName}</strong>
-              <small>${activeClass.students || 0} Mahasiswa Terdaftar</small>
+              <small>${REAL_STUDENTS_ROSTER.length || activeClass.students || 0} Mahasiswa Terdaftar</small>
             </div>
           </section>
 
@@ -1138,7 +1160,6 @@
           </div>
         `;
 
-        // Klik di area kartu langsung masuk ke halaman detail pertemuan
         mainContent.querySelectorAll('.clickable-stream-item').forEach((card) => {
           card.addEventListener('click', (e) => {
             if (e.target.closest('.kebab-wrap') || e.target.closest('a') || e.target.closest('button')) return;
@@ -1170,7 +1191,6 @@
           });
         });
 
-        // Buka modal Tambah (+)
         document.getElementById('openAddItemBtn')?.addEventListener('click', () => {
           document.getElementById('itemModalHeading').textContent = 'Tambah Konten Kelas';
           document.getElementById('editingItemId').value = '';
@@ -1193,7 +1213,6 @@
           document.getElementById('itemTitle')?.focus();
         });
 
-        // Edit Item
         mainContent.querySelectorAll('.btn-edit-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             closeAllDropdowns();
@@ -1238,7 +1257,6 @@
           });
         });
 
-        // Hapus Item
         mainContent.querySelectorAll('.btn-delete-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             closeAllDropdowns();
@@ -1250,7 +1268,6 @@
           });
         });
 
-        // Edit Kelas
         document.getElementById('openEditClassBtn')?.addEventListener('click', () => {
           closeAllDropdowns();
           document.getElementById('editName').value = activeClass.name || '';
@@ -1260,7 +1277,6 @@
           document.getElementById('editModal').classList.add('active');
         });
 
-        // Hapus Kelas
         document.getElementById('deleteThisClassBtn')?.addEventListener('click', () => {
           closeAllDropdowns();
           if (!confirm(`Hapus kelas "${activeClass.name}"?`)) return;
