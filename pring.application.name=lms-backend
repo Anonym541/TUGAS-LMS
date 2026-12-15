@@ -1,0 +1,111 @@
+[33mcommit 2b27b2762a90502c2fa6eb50f699ca9fb3451033[m
+Author: Erwin Pebriansyah <pebriansyaherwin@gmail.com>
+Date:   Tue Dec 15 19:34:44 2026 +0700
+
+    Sinkronisasi kelas dan konten dosen ke dashboard dan kelas mahasiswa
+
+[1mdiff --git a/lms-backend/src/main/resources/application.properties b/lms-backend/src/main/resources/application.properties[m
+[1mindex 8f5445c..2624f80 100644[m
+[1m--- a/lms-backend/src/main/resources/application.properties[m
+[1m+++ b/lms-backend/src/main/resources/application.properties[m
+[36m@@ -1,26 +1,26 @@[m
+[31m-spring.application.name=lms-backend[m
+[31m-server.port=${PORT:8080}[m
+[32m+[m[32m# spring.application.name=lms-backend[m
+[32m+[m[32m# server.port=${PORT:8080}[m
+ [m
+[31m-spring.datasource.url=jdbc:mariadb://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/lms_poltekcwe?sslMode=verify-ca&serverTimezone=Asia/Jakarta[m
+[31m-spring.datasource.username=${DB_USERNAME:4BjXuNnCYSwjrjd.root}[m
+[31m-spring.datasource.password=${DB_PASSWORD:V0xRG0CNGEMlvwpC}[m
+[31m-spring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+[32m+[m[32m# spring.datasource.url=jdbc:mariadb://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/lms_poltekcwe?sslMode=verify-ca&serverTimezone=Asia/Jakarta[m
+[32m+[m[32m# spring.datasource.username=${DB_USERNAME:4BjXuNnCYSwjrjd.root}[m
+[32m+[m[32m# spring.datasource.password=${DB_PASSWORD:V0xRG0CNGEMlvwpC}[m
+[32m+[m[32m# spring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+ [m
+[31m-spring.jpa.hibernate.ddl-auto=update[m
+[31m-spring.jpa.show-sql=true[m
+[32m+[m[32m# spring.jpa.hibernate.ddl-auto=update[m
+[32m+[m[32m# spring.jpa.show-sql=true[m
+ [m
+ [m
+ # ===================================================================================[m
+ # LOCAL DATABASE[m
+ # ===================================================================================[m
+ [m
+[31m-# spring.application.name=lms-backend[m
+[31m-# server.port=${PORT:8080}[m
+[32m+[m[32mspring.application.name=lms-backend[m
+[32m+[m[32mserver.port=${PORT:8080}[m
+ [m
+[31m-# spring.datasource.url=jdbc:mariadb://localhost:3306/db_lms_poltekcwe?serverTimezone=Asia/Jakarta[m
+[31m-# spring.datasource.username=root[m
+[31m-# spring.datasource.password=[m
+[31m-# spring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+[32m+[m[32mspring.datasource.url=jdbc:mariadb://localhost:3306/db_lms_poltekcwe?serverTimezone=Asia/Jakarta[m
+[32m+[m[32mspring.datasource.username=root[m
+[32m+[m[32mspring.datasource.password=[m
+[32m+[m[32mspring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+ [m
+[31m-# spring.jpa.hibernate.ddl-auto=update[m
+[31m-# spring.jpa.show-sql=true[m
+\ No newline at end of file[m
+[32m+[m[32mspring.jpa.hibernate.ddl-auto=update[m
+[32m+[m[32mspring.jpa.show-sql=true[m
+\ No newline at end of file[m
+
+[33mcommit 2ecc769af4bd2d6eb2551f4a2017701f5fffe3eb[m
+Author: Erwin Pebriansyah <pebriansyaherwin@gmail.com>
+Date:   Tue Dec 15 08:28:42 2026 +0700
+
+    Baru
+
+[1mdiff --git a/lms-backend/src/main/resources/application.properties b/lms-backend/src/main/resources/application.properties[m
+[1mindex 2624f80..8f5445c 100644[m
+[1m--- a/lms-backend/src/main/resources/application.properties[m
+[1m+++ b/lms-backend/src/main/resources/application.properties[m
+[36m@@ -1,26 +1,26 @@[m
+[31m-# spring.application.name=lms-backend[m
+[31m-# server.port=${PORT:8080}[m
+[32m+[m[32mspring.application.name=lms-backend[m
+[32m+[m[32mserver.port=${PORT:8080}[m
+ [m
+[31m-# spring.datasource.url=jdbc:mariadb://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/lms_poltekcwe?sslMode=verify-ca&serverTimezone=Asia/Jakarta[m
+[31m-# spring.datasource.username=${DB_USERNAME:4BjXuNnCYSwjrjd.root}[m
+[31m-# spring.datasource.password=${DB_PASSWORD:V0xRG0CNGEMlvwpC}[m
+[31m-# spring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+[32m+[m[32mspring.datasource.url=jdbc:mariadb://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/lms_poltekcwe?sslMode=verify-ca&serverTimezone=Asia/Jakarta[m
+[32m+[m[32mspring.datasource.username=${DB_USERNAME:4BjXuNnCYSwjrjd.root}[m
+[32m+[m[32mspring.datasource.password=${DB_PASSWORD:V0xRG0CNGEMlvwpC}[m
+[32m+[m[32mspring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+ [m
+[31m-# spring.jpa.hibernate.ddl-auto=update[m
+[31m-# spring.jpa.show-sql=true[m
+[32m+[m[32mspring.jpa.hibernate.ddl-auto=update[m
+[32m+[m[32mspring.jpa.show-sql=true[m
+ [m
+ [m
+ # ===================================================================================[m
+ # LOCAL DATABASE[m
+ # ===================================================================================[m
+ [m
+[31m-spring.application.name=lms-backend[m
+[31m-server.port=${PORT:8080}[m
+[32m+[m[32m# spring.application.name=lms-backend[m
+[32m+[m[32m# server.port=${PORT:8080}[m
+ [m
+[31m-spring.datasource.url=jdbc:mariadb://localhost:3306/db_lms_poltekcwe?serverTimezone=Asia/Jakarta[m
+[31m-spring.datasource.username=root[m
+[31m-spring.datasource.password=[m
+[31m-spring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+[32m+[m[32m# spring.datasource.url=jdbc:mariadb://localhost:3306/db_lms_poltekcwe?serverTimezone=Asia/Jakarta[m
+[32m+[m[32m# spring.datasource.username=root[m
+[32m+[m[32m# spring.datasource.password=[m
+[32m+[m[32m# spring.datasource.driver-class-name=org.mariadb.jdbc.Driver[m
+ [m
+[31m-spring.jpa.hibernate.ddl-auto=update[m
+[31m-spring.jpa.show-sql=true[m
+\ No newline at end of file[m
+[32m+[m[32m# spring.jpa.hibernate.ddl-auto=update[m
+[32m+[m[32m# spring.jpa.show-sql=true[m
+\ No newline at end of file[m

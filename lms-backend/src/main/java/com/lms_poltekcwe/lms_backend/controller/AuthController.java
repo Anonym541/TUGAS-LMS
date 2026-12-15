@@ -270,7 +270,7 @@ public class AuthController {
             String detectedRole;
             if (email.endsWith("@mhs.cwe.ac.id") || email.endsWith("@student.poltekcwe.ac.id")) {
                 detectedRole = "MAHASISWA";
-            } else if (email.endsWith("@dosen.cwe.ac.id") || email.endsWith("@cwe.ac.id") 
+            } else if (email.endsWith("@dosen.cwe.ac.id") || email.endsWith("@cwe.ac.id")
                     || email.endsWith("@poltekcwe.ac.id") || email.equals("pebriansyaherwin@gmail.com")) {
                 detectedRole = "DOSEN";
             } else {
@@ -289,6 +289,11 @@ public class AuthController {
                 newUser.setIsActive(true);
                 return userRepository.save(newUser);
             });
+
+            if (!finalRole.equals(user.getRole())) {
+                user.setRole(finalRole);
+                user = userRepository.save(user);
+            }
 
             return ResponseEntity.ok(user);
 
