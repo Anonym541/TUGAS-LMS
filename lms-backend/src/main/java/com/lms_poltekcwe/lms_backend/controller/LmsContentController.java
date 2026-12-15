@@ -1,48 +1,81 @@
 package com.lms_poltekcwe.lms_backend.controller;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.lms_poltekcwe.lms_backend.entity.*;
-import com.lms_poltekcwe.lms_backend.repository.*;
+import com.lms_poltekcwe.lms_backend.entity.Assignment;
+import com.lms_poltekcwe.lms_backend.entity.ClassEnrollment;
+import com.lms_poltekcwe.lms_backend.entity.Discussion;
+import com.lms_poltekcwe.lms_backend.entity.LmsClass;
+import com.lms_poltekcwe.lms_backend.entity.Quiz;
+import com.lms_poltekcwe.lms_backend.entity.User;
+import com.lms_poltekcwe.lms_backend.entity.WeeklyModule;
+import com.lms_poltekcwe.lms_backend.repository.AssignmentRepository;
+import com.lms_poltekcwe.lms_backend.repository.ClassEnrollmentRepository;
+import com.lms_poltekcwe.lms_backend.repository.DiscussionRepository;
+import com.lms_poltekcwe.lms_backend.repository.LmsClassRepository;
+import com.lms_poltekcwe.lms_backend.repository.QuizRepository;
+import com.lms_poltekcwe.lms_backend.repository.UserRepository;
+import com.lms_poltekcwe.lms_backend.repository.WeeklyModuleRepository;
 
 @RestController
 @RequestMapping("/api/lms")
 @CrossOrigin(origins = "*")
 public class LmsContentController {
 
-    @Autowired private LmsClassRepository classRepo;
-    @Autowired private ClassEnrollmentRepository enrollmentRepo;
-    @Autowired private WeeklyModuleRepository moduleRepo;
-    @Autowired private AssignmentRepository assignmentRepo;
-    @Autowired private QuizRepository quizRepo;
-    @Autowired private DiscussionRepository discussionRepo;
-    @Autowired private UserRepository userRepo;
+    @Autowired
+    private LmsClassRepository classRepo;
+
+    @Autowired
+    private ClassEnrollmentRepository enrollmentRepo;
+
+    @Autowired
+    private WeeklyModuleRepository moduleRepo;
+
+    @Autowired
+    private AssignmentRepository assignmentRepo;
+
+    @Autowired
+    private QuizRepository quizRepo;
+
+    @Autowired
+    private DiscussionRepository discussionRepo;
+
+    @Autowired
+    private UserRepository userRepo;
 
     // 1. DOSEN MEMBUAT KELAS BARU
     @PostMapping("/classes")
     public ResponseEntity<?> createClass(@RequestBody LmsClass newClass) {
         if (newClass.getKodeKelas() == null || newClass.getKodeKelas().isBlank()) {
-            newClass.setKodeKelas("KLS-" + System.currentTimeMillis() % 100000);
+            newClass.setKodeKelas("KLS-" + (System.currentTimeMillis() % 100000));
         }
         LmsClass saved = classRepo.save(newClass);
 
-        // Otomatis daftarkan mahasiswa aktif agar kelas langsung tampil di dashboard mahasiswa
-        userRepo.findAll().stream()
-                .filter(u -> "MAHASISWA".equalsIgnoreCase(u.getRole()))
-                .forEach(mhs -> {
-                    if (!enrollmentRepo.existsByClassIdAndMahasiswaId(saved.getId(), mhs.getId())) {
-                        ClassEnrollment en = new ClassEnrollment();
-                        en.setClassId(saved.getId());
-                        en.setMahasiswaId(mhs.getId());
-                        enrollmentRepo.save(en);
-                    }
-                });
+        List<User> allUsers = userRepo.findAll();
+        for (User mhs : allUsers) {
+            if ("MAHASISWA".equalsIgnoreCase(mhs.getRole())) {
+                if (!enrollmentRepo.existsByClassIdAndMahasiswaId(saved.getId(), mhs.getId())) {
+                    ClassEnrollment en = new ClassEnrollment();
+                    en.setClassId(saved.getId());
+                    en.setMahasiswaId(mhs.getId());
+                    enrollmentRepo.save(en);
+                }
+            }
+        }
 
         return ResponseEntity.ok(saved);
     }
@@ -55,9 +88,11 @@ public class LmsContentController {
 
     // 3. AMBIL DAFTAR KELAS MAHASISWA
     @GetMapping("/classes/mahasiswa/{mahasiswaId}")
-    public List> getMahasiswaClasses(@PathVariable Long mahasiswaId) {
+    public List<Map<String, Object>> getMahasiswaClasses(@PathVariable Long mahasiswaId) {
         List<Long> classIds = enrollmentRepo.findByMahasiswaId(mahasiswaId)
-                .stream().map(ClassEnrollment::getClassId).collect(Collectors.toList());
+                .stream()
+                .map(ClassEnrollment::getClassId)
+                .collect(Collectors.toList());
 
         return classRepo.findAllById(classIds).stream().map(cls -> {
             Map<String, Object> item = new HashMap<>();
@@ -67,7 +102,8 @@ public class LmsContentController {
             item.put("semester", cls.getSemester());
             item.put("status", cls.getStatus());
             String namaDosen = userRepo.findById(cls.getDosenId())
-                    .map(User::getNamaLengkap).orElse("Dosen Pengampu");
+                    .map(User::getNamaLengkap)
+                    .orElse("Dosen Pengampu");
             item.put("namaDosen", namaDosen);
             return item;
         }).collect(Collectors.toList());
@@ -82,24 +118,24 @@ public class LmsContentController {
     // 5. UPLOAD TUGAS BARU
     @PostMapping("/assignments")
     public ResponseEntity<Assignment> createAssignment(@RequestBody Map<String, Object> payload) {
-        Assignment a = new Assignment();
-        a.setClassId(Long.valueOf(payload.get("classId").toString()));
-        a.setJudul(payload.get("judul").toString());
-        a.setInstruksi(payload.getOrDefault("instruksi", "").toString());
-        a.setDeadline(LocalDateTime.parse(payload.get("deadline").toString()));
-        return ResponseEntity.ok(assignmentRepo.save(a));
+        Assignment assignment = new Assignment();
+        assignment.setClassId(Long.valueOf(payload.get("classId").toString()));
+        assignment.setJudul(payload.get("judul").toString());
+        assignment.setInstruksi(payload.getOrDefault("instruksi", "").toString());
+        assignment.setDeadline(LocalDateTime.parse(payload.get("deadline").toString()));
+        return ResponseEntity.ok(assignmentRepo.save(assignment));
     }
 
     // 6. UPLOAD QUIZ BARU
     @PostMapping("/quizzes")
     public ResponseEntity<Quiz> createQuiz(@RequestBody Map<String, Object> payload) {
-        Quiz q = new Quiz();
-        q.setClassId(Long.valueOf(payload.get("classId").toString()));
-        q.setJudul(payload.get("judul").toString());
-        q.setDurasiMenit(Integer.valueOf(payload.getOrDefault("durasiMenit", 60).toString()));
-        q.setOpenAt(LocalDateTime.parse(payload.get("openAt").toString()));
-        q.setCloseAt(LocalDateTime.parse(payload.get("closeAt").toString()));
-        return ResponseEntity.ok(quizRepo.save(q));
+        Quiz quiz = new Quiz();
+        quiz.setClassId(Long.valueOf(payload.get("classId").toString()));
+        quiz.setJudul(payload.get("judul").toString());
+        quiz.setDurasiMenit(Integer.valueOf(payload.getOrDefault("durasiMenit", 60).toString()));
+        quiz.setOpenAt(LocalDateTime.parse(payload.get("openAt").toString()));
+        quiz.setCloseAt(LocalDateTime.parse(payload.get("closeAt").toString()));
+        return ResponseEntity.ok(quizRepo.save(quiz));
     }
 
     // 7. BUAT TOPIK DISKUSI BARU
@@ -108,9 +144,9 @@ public class LmsContentController {
         return ResponseEntity.ok(discussionRepo.save(discussion));
     }
 
-    // 8. AMBIL SEMUA ISI KELAS (MATERI, TUGAS, QUIZ, DISKUSI) UNTUK MAHASISWA & DOSEN
+    // 8. AMBIL SEMUA ISI KELAS (MATERI, TUGAS, QUIZ, DISKUSI)
     @GetMapping("/classes/{classId}/content")
-    public ResponseEntity> getClassContent(@PathVariable Long classId) {
+    public ResponseEntity<Map<String, Object>> getClassContent(@PathVariable Long classId) {
         Map<String, Object> data = new HashMap<>();
         data.put("kelas", classRepo.findById(classId).orElse(null));
         data.put("materi", moduleRepo.findByClassIdOrderByWeekNumberAsc(classId));
