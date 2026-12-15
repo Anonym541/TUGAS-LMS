@@ -88,14 +88,14 @@ public class LmsContentController {
 
     // 3. AMBIL DAFTAR KELAS MAHASISWA
     @GetMapping("/classes/mahasiswa/{mahasiswaId}")
-    public List<Map<String, Object>> getMahasiswaClasses(@PathVariable Long mahasiswaId) {
-        List<Long> classIds = enrollmentRepo.findByMahasiswaId(mahasiswaId)
+    public ResponseEntity<?> getMahasiswaClasses(@PathVariable Long mahasiswaId) {
+        var classIds = enrollmentRepo.findByMahasiswaId(mahasiswaId)
                 .stream()
                 .map(ClassEnrollment::getClassId)
                 .collect(Collectors.toList());
 
-        return classRepo.findAllById(classIds).stream().map(cls -> {
-            Map<String, Object> item = new HashMap<>();
+        var result = classRepo.findAllById(classIds).stream().map(cls -> {
+            var item = new HashMap<String, Object>();
             item.put("id", cls.getId());
             item.put("kodeKelas", cls.getKodeKelas());
             item.put("namaKelas", cls.getNamaKelas());
@@ -107,6 +107,8 @@ public class LmsContentController {
             item.put("namaDosen", namaDosen);
             return item;
         }).collect(Collectors.toList());
+
+        return ResponseEntity.ok(result);
     }
 
     // 4. UPLOAD MATERI / MODUL BARU
@@ -146,13 +148,29 @@ public class LmsContentController {
 
     // 8. AMBIL SEMUA ISI KELAS (MATERI, TUGAS, QUIZ, DISKUSI)
     @GetMapping("/classes/{classId}/content")
-    public ResponseEntity<Map<String, Object>> getClassContent(@PathVariable Long classId) {
-        Map<String, Object> data = new HashMap<>();
+    public ResponseEntity<?> getClassContent(@PathVariable Long classId) {
+        var data = new HashMap<String, Object>();
         data.put("kelas", classRepo.findById(classId).orElse(null));
         data.put("materi", moduleRepo.findByClassIdOrderByWeekNumberAsc(classId));
         data.put("tugas", assignmentRepo.findByClassIdOrderByDeadlineAsc(classId));
         data.put("quiz", quizRepo.findByClassIdOrderByOpenAtAsc(classId));
         data.put("diskusi", discussionRepo.findByClassIdOrderByCreatedAtDesc(classId));
         return ResponseEntity.ok(data);
+    }
+
+    // 9. AMBIL DAFTAR AKUN MAHASISWA ASLI (EMAIL & NAMA) DARI DATABASE
+    @GetMapping("/students")
+    public ResponseEntity<?> getAllStudents() {
+        var students = userRepo.findAll().stream()
+                .filter(u -> "MAHASISWA".equalsIgnoreCase(u.getRole()))
+                .map(u -> {
+                    var m = new HashMap<String, Object>();
+                    m.put("id", u.getId());
+                    m.put("nama", u.getNamaLengkap() != null ? u.getNamaLengkap() : u.getEmail());
+                    m.put("email", u.getEmail());
+                    return m;
+                })
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(students);
     }
 }
