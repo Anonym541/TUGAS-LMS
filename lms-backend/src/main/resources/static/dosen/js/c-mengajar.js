@@ -766,6 +766,8 @@
         let subStatusFilter = 'Semua';
         let subSortBy = 'sudah_dulu';
         const expandedStudents = new Set();
+        const editingGradeKeys = new Set();
+
 
         const renderPertemuanDetail = () => {
           const typeNormalized = String(activePertemuan.type || 'Modul');
@@ -1037,18 +1039,30 @@
                             </div>
                           `}
 
-                          <div class="grade-row-box">
-                            <span style="font-size:12px;font-weight:700;color:var(--navy);">Form Penilaian</span>
+                                                    <div class="grade-row-box" style="${mhs.grade && !editingGradeKeys.has(studentKey) ? 'background:#f1f5f9;border-color:#cbd5e1;' : ''}">
+                            <span style="font-size:12px;font-weight:700;color:${mhs.grade && !editingGradeKeys.has(studentKey) ? '#475569' : 'var(--navy)'};">
+                              ${mhs.grade && !editingGradeKeys.has(studentKey) ? 'Nilai Tersimpan' : 'Form Penilaian'}
+                            </span>
                             <div style="display:flex;align-items:center;gap:6px;">
-                              <input type="number" min="0" max="100" value="${escapeHtml(mhs.grade)}" placeholder="0-100"
-                                     class="detail-grade-input" data-idx="${idx}"
-                                     style="width:70px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.45);font-size:12.5px;font-weight:600;">
-                              <button type="button" class="btn-primary btn-save-detail-grade" data-idx="${idx}"
-                                      style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;">
-                                Simpan
-                              </button>
+                              ${mhs.grade && !editingGradeKeys.has(studentKey) ? `
+                                <input type="number" value="${escapeHtml(mhs.grade)}" disabled
+                                       style="width:70px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#e2e8f0;color:#475569;font-size:12.5px;font-weight:700;cursor:not-allowed;">
+                                <button type="button" class="btn-secondary btn-edit-detail-grade" data-key="${escapeHtml(studentKey)}"
+                                        style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;background:#ffffff;border:1px solid #cbd5e1;color:#334155;cursor:pointer;">
+                                  Edit
+                                </button>
+                              ` : `
+                                <input type="number" min="0" max="100" value="${escapeHtml(mhs.grade)}" placeholder="0-100"
+                                       class="detail-grade-input" data-idx="${idx}"
+                                       style="width:70px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.45);background:#ffffff;font-size:12.5px;font-weight:600;">
+                                <button type="button" class="btn-primary btn-save-detail-grade" data-idx="${idx}" data-key="${escapeHtml(studentKey)}"
+                                        style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;">
+                                  Simpan
+                                </button>
+                              `}
                             </div>
                           </div>
+
                         </div>
                       </div>
                     `;
@@ -1095,21 +1109,38 @@
             renderPertemuanDetail();
           });
 
-          mainContent.querySelectorAll('.btn-save-detail-grade').forEach((btn) => {
+                    mainContent.querySelectorAll('.btn-save-detail-grade').forEach((btn) => {
             btn.addEventListener('click', async () => {
               const idx = parseInt(btn.getAttribute('data-idx'), 10);
+              const key = btn.getAttribute('data-key');
               const targetMhs = displayed[idx];
               const inputEl = mainContent.querySelector(`.detail-grade-input[data-idx="${idx}"]`);
               const gradeVal = inputEl ? inputEl.value.trim() : '';
+
+              if (!gradeVal) return;
+
+              btn.disabled = true;
+              btn.textContent = 'Menyimpan...';
+
               if (targetMhs && await saveSubmissionGrade(targetMhs, gradeVal)) {
                 targetMhs.grade = gradeVal;
-                btn.textContent = 'Tersimpan ✓';
-                setTimeout(() => {
-                  renderPertemuanDetail();
-                }, 600);
+                if (key) editingGradeKeys.delete(key);
+                renderPertemuanDetail();
+              } else {
+                btn.disabled = false;
+                btn.textContent = 'Simpan';
               }
             });
           });
+
+          mainContent.querySelectorAll('.btn-edit-detail-grade').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.getAttribute('data-key');
+              if (key) editingGradeKeys.add(key);
+              renderPertemuanDetail();
+            });
+          });
+
 
         };
 
