@@ -455,74 +455,77 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/lms/classes/${encodeURIComponent(kelasId)}/content`);
-      if (res.ok) {
-        const apiData = await res.json();
-        if (apiData.kelas && apiData.kelas.namaKelas) {
-          baseCourse.name = apiData.kelas.namaKelas;
+    // Hanya panggil endpoint legacy jika kelasId berupa angka murni (cegah error MethodArgumentTypeMismatchException)
+    if (/^\d+$/.test(String(kelasId))) {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/lms/classes/${encodeURIComponent(kelasId)}/content`);
+        if (res.ok) {
+          const apiData = await res.json();
+          if (apiData.kelas && apiData.kelas.namaKelas) {
+            baseCourse.name = apiData.kelas.namaKelas;
+          }
+          const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
+
+          (apiData.materi || []).forEach((m) => {
+            const mid = `api_mod_${m.id}`;
+            if (!existingIds.has(mid)) {
+              baseCourse.meetings.unshift({
+                id: mid,
+                category: 'pertemuan',
+                badgeLabel: `Pertemuan ${m.weekNumber || 1}`,
+                title: m.judul,
+                taskTitle: `Modul — ${m.judul}`,
+                uploadedDate: 'Terbaru',
+                uploadedTimestamp: Date.now(),
+                deadline: 'Sesuai Jadwal Perkuliahan',
+                deadlineISO: '',
+                taskDesc: m.deskripsiMateri || 'Materi perkuliahan dari dosen.',
+                attachments: m.attachmentUrl ? [{ type: 'drive', name: 'Lampiran Materi', sub: m.attachmentUrl, url: m.attachmentUrl }] : []
+              });
+            }
+          });
+
+          (apiData.tugas || []).forEach((t) => {
+            const tid = `api_tgs_${t.id}`;
+            if (!existingIds.has(tid)) {
+              baseCourse.meetings.unshift({
+                id: tid,
+                category: 'pertemuan',
+                badgeLabel: 'Tugas',
+                title: t.judul,
+                taskTitle: `Tugas — ${t.judul}`,
+                uploadedDate: 'Terbaru',
+                uploadedTimestamp: Date.now(),
+                deadline: formatReadableDeadline(t.deadline, 'Lihat Instruksi'),
+                deadlineISO: t.deadline || '',
+                taskDesc: t.instruksi || 'Kerjakan dan kumpulkan tugas Anda sebelum batas waktu.',
+                attachments: []
+              });
+            }
+          });
+
+          (apiData.diskusi || []).forEach((d) => {
+            const did = `api_dsk_${d.id}`;
+            if (!existingIds.has(did)) {
+              baseCourse.meetings.unshift({
+                id: did,
+                category: 'diskusi',
+                badgeLabel: 'Diskusi',
+                title: d.judul,
+                taskTitle: `Forum Diskusi — ${d.judul}`,
+                uploadedDate: 'Terbaru',
+                uploadedTimestamp: Date.now(),
+                deadline: 'Forum Terbuka',
+                deadlineISO: '',
+                taskDesc: d.konten || '',
+                attachments: [],
+                hasDiscussionForm: true
+              });
+            }
+          });
         }
-        const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
-
-        (apiData.materi || []).forEach((m) => {
-          const mid = `api_mod_${m.id}`;
-          if (!existingIds.has(mid)) {
-            baseCourse.meetings.unshift({
-              id: mid,
-              category: 'pertemuan',
-              badgeLabel: `Pertemuan ${m.weekNumber || 1}`,
-              title: m.judul,
-              taskTitle: `Modul — ${m.judul}`,
-              uploadedDate: 'Terbaru',
-              uploadedTimestamp: Date.now(),
-              deadline: 'Sesuai Jadwal Perkuliahan',
-              deadlineISO: '',
-              taskDesc: m.deskripsiMateri || 'Materi perkuliahan dari dosen.',
-              attachments: m.attachmentUrl ? [{ type: 'drive', name: 'Lampiran Materi', sub: m.attachmentUrl, url: m.attachmentUrl }] : []
-            });
-          }
-        });
-
-        (apiData.tugas || []).forEach((t) => {
-          const tid = `api_tgs_${t.id}`;
-          if (!existingIds.has(tid)) {
-            baseCourse.meetings.unshift({
-              id: tid,
-              category: 'pertemuan',
-              badgeLabel: 'Tugas',
-              title: t.judul,
-              taskTitle: `Tugas — ${t.judul}`,
-              uploadedDate: 'Terbaru',
-              uploadedTimestamp: Date.now(),
-              deadline: formatReadableDeadline(t.deadline, 'Lihat Instruksi'),
-              deadlineISO: t.deadline || '',
-              taskDesc: t.instruksi || 'Kerjakan dan kumpulkan tugas Anda sebelum batas waktu.',
-              attachments: []
-            });
-          }
-        });
-
-        (apiData.diskusi || []).forEach((d) => {
-          const did = `api_dsk_${d.id}`;
-          if (!existingIds.has(did)) {
-            baseCourse.meetings.unshift({
-              id: did,
-              category: 'diskusi',
-              badgeLabel: 'Diskusi',
-              title: d.judul,
-              taskTitle: `Forum Diskusi — ${d.judul}`,
-              uploadedDate: 'Terbaru',
-              uploadedTimestamp: Date.now(),
-              deadline: 'Forum Terbuka',
-              deadlineISO: '',
-              taskDesc: d.konten || '',
-              attachments: [],
-              hasDiscussionForm: true
-            });
-          }
-        });
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
     return baseCourse;
   }
@@ -688,7 +691,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // SINKRONISASI STATUS & LAMPIRAN DARI TIDB CLOUD (CEK EMAIL MAUPUN NAMA)
+  // SINKRONISASI STATUS & LAMPIRAN DARI TIDB CLOUD
   async function pullStudentSubmissionFromBackend(meetingId) {
     try {
       const res = await fetch(
@@ -718,7 +721,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             type: String(f.type || 'LINK').toLowerCase(),
             badge: String(f.type || 'FILE').toUpperCase(),
             name: f.title || 'Lampiran',
-            subtitle: f.url && f.url !== '#' ? f.url : 'Tersimpan di server',
+            subtitle: f.url && f.url !== '#' ? (f.url.startsWith('data:') ? 'Tersimpan di server' : f.url) : 'File terlalu besar / belum terunggah',
             url: f.url || '#'
           }));
         }
@@ -741,6 +744,224 @@ document.addEventListener('DOMContentLoaded', async () => {
         .filter((m) => m.category !== 'quiz')
         .map((m) => pullStudentSubmissionFromBackend(m.id))
     );
+  }
+
+  // KOMPRES FOTO OTOMATIS (AGAR FOTO GALERI HP/LAPTOP 5MB+ PASTI BISA MASUK TIDB CLOUD)
+  function compressImageToDataUrl(file, maxWidth = 1280, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve(dataUrl);
+        };
+        img.onerror = () => reject(new Error('Gagal membaca gambar'));
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Gagal membaca file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // PROSES UPLOAD FILE (DRAG & DROP MAUPUN CHOOSE FILE / GALERI)
+  async function processAndAttachFiles(fileList) {
+    if (!currentMeetingId) return;
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const state = getSubmissionState(currentMeetingId);
+    let addedCount = 0;
+
+    for (const f of files) {
+      const isImage = String(f.type || '').startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name);
+      const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+
+      try {
+        let dataUrl = '';
+        let subtitle = '';
+
+        if (isImage) {
+          // Kompres semua gambar agar selalu ringan & pasti masuk TiDB Cloud
+          dataUrl = await compressImageToDataUrl(f, 1280, 0.78);
+          const approxKB = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+          subtitle = `Foto · ${approxKB} KB (terkompres)`;
+        } else if (f.size <= 3.5 * 1024 * 1024) {
+          // PDF / dokumen <= 3.5 MB langsung disimpan sebagai base64 ke TiDB
+          dataUrl = await fileToDataUrl(f);
+          const sizeKB = Math.max(1, Math.round(f.size / 1024));
+          subtitle = `File Perangkat · ${sizeKB} KB`;
+        } else {
+          alert(`File "${f.name}" terlalu besar (${(f.size / 1024 / 1024).toFixed(1)} MB). Maksimal 3.5 MB untuk dokumen PDF/Office.`);
+          continue;
+        }
+
+        state.items.push({
+          type: 'file',
+          badge: isImage ? 'JPG' : ext,
+          name: f.name,
+          subtitle,
+          url: dataUrl
+        });
+        addedCount++;
+      } catch (err) {
+        alert(`Gagal memproses file "${f.name}": ${err.message}`);
+      }
+    }
+
+    if (addedCount > 0) {
+      localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
+      await syncSubmissionToBackend(currentMeetingId, state);
+      renderDetailPage(currentMeetingId);
+    }
+  }
+
+  // MODAL DRAG & DROP + CHOOSE FILE (OTOMATIS DIBUAT OLEH JS, TIDAK PERLU EDIT HTML)
+  function ensureUploadDropzoneModal() {
+    if (document.getElementById('lmsDropzoneModal')) return;
+
+    const style = document.createElement('style');
+    style.textContent = `
+      .lms-dz-overlay {
+        position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+        display: none; align-items: center; justify-content: center;
+        z-index: 9999; padding: 16px; backdrop-filter: blur(3px);
+      }
+      .lms-dz-overlay.open { display: flex; }
+      .lms-dz-card {
+        background: #fff; color: #0f172a; width: 100%; max-width: 460px;
+        border-radius: 18px; padding: 24px; box-shadow: 0 20px 50px rgba(15,23,42,0.25);
+        font-family: inherit;
+      }
+      .lms-dz-header {
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+      }
+      .lms-dz-header h3 { margin: 0; font-size: 17px; font-weight: 700; }
+      .lms-dz-close {
+        background: #f1f5f9; border: none; width: 32px; height: 32px;
+        border-radius: 50%; cursor: pointer; font-size: 15px; color: #475569;
+      }
+      .lms-dz-area {
+        border: 2px dashed #94a3b8; border-radius: 14px; padding: 34px 20px;
+        text-align: center; background: #f8fafc; transition: all 0.2s ease; cursor: pointer;
+      }
+      .lms-dz-area.dragover {
+        border-color: #2563eb; background: #eff6ff; transform: scale(1.01);
+      }
+      .lms-dz-icon { font-size: 36px; margin-bottom: 10px; }
+      .lms-dz-title { font-size: 14.5px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+      .lms-dz-sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+      .lms-dz-btn {
+        display: inline-block; padding: 9px 18px; border-radius: 10px;
+        background: #2563eb; color: #fff; font-size: 13px; font-weight: 600;
+        border: none; cursor: pointer;
+      }
+      .lms-dz-btn:hover { background: #1d4ed8; }
+      .lms-dz-status {
+        margin-top: 12px; font-size: 12.5px; color: #2563eb; text-align: center;
+        font-weight: 600; min-height: 18px;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const overlay = document.createElement('div');
+    overlay.id = 'lmsDropzoneModal';
+    overlay.className = 'lms-dz-overlay';
+    overlay.innerHTML = `
+      <div class="lms-dz-card">
+        <div class="lms-dz-header">
+          <h3>Upload File / Foto</h3>
+          <button type="button" class="lms-dz-close" id="lmsDzCloseBtn">✕</button>
+        </div>
+        <div class="lms-dz-area" id="lmsDzArea">
+          <div class="lms-dz-icon">📁</div>
+          <div class="lms-dz-title">Drag & Drop file di sini</div>
+          <div class="lms-dz-sub">Foto dari galeri (otomatis dikompres) atau PDF/dokumen (maks 3.5 MB)</div>
+          <button type="button" class="lms-dz-btn" id="lmsDzChooseBtn">Choose File</button>
+          <input type="file" id="lmsDzFileInput" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.java,.py" style="display:none;">
+        </div>
+        <div class="lms-dz-status" id="lmsDzStatus"></div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const area = document.getElementById('lmsDzArea');
+    const fileInputDz = document.getElementById('lmsDzFileInput');
+    const statusEl = document.getElementById('lmsDzStatus');
+
+    const closeDz = () => {
+      overlay.classList.remove('open');
+      if (statusEl) statusEl.textContent = '';
+    };
+
+    document.getElementById('lmsDzCloseBtn')?.addEventListener('click', closeDz);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeDz();
+    });
+
+    document.getElementById('lmsDzChooseBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInputDz.click();
+    });
+
+    area.addEventListener('click', () => fileInputDz.click());
+
+    const handleFiles = async (files) => {
+      if (!files || files.length === 0) return;
+      statusEl.textContent = 'Mengompres & mengunggah ke server...';
+      await processAndAttachFiles(files);
+      closeDz();
+    };
+
+    fileInputDz.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      fileInputDz.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      area.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        area.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evt) => {
+      area.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        area.classList.remove('dragover');
+      });
+    });
+
+    area.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      if (dt && dt.files) handleFiles(dt.files);
+    });
+  }
+
+  function openUploadDropzoneModal() {
+    ensureUploadDropzoneModal();
+    document.getElementById('lmsDropzoneModal')?.classList.add('open');
   }
 
   function getQuizStorageKey(meetingId) {
@@ -1526,7 +1747,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </button>
             <button type="button" class="menu-option" data-action="file">
               <span class="menu-tag">FILE</span>
-              <span>Upload File dari Perangkat</span>
+              <span>Upload File / Foto (Drag & Drop)</span>
             </button>
 
             <div class="menu-divider"></div>
@@ -1566,9 +1787,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    // FIX: HAPUS FILE LANGSUNG DISINKRONKAN KE TIDB CLOUD AGAR TIDAK MUNCUL LAGI
+    // HAPUS FILE -> LANGSUNG SYNC KE TIDB CLOUD (BAIK DI HP MAUPUN LAPTOP)
     detailSubmissionPanel.querySelectorAll('[data-remove-idx]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         if (expired) return;
         const idx = Number(btn.dataset.removeIdx);
         const state = getSubmissionState(m.id);
@@ -1598,7 +1821,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (addCreateMenu) addCreateMenu.classList.remove('open');
 
         if (action === 'file') {
-          localFileInput.click();
+          openUploadDropzoneModal();
         } else if (action === 'link') {
           openModal('link');
         } else if (action === 'drive') {
@@ -1732,7 +1955,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('closeModalBtn')?.addEventListener('click', () => modal.classList.remove('open'));
 
   document.querySelectorAll('.drive-item-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       if (!currentMeetingId) return;
       const state = getSubmissionState(currentMeetingId);
       state.items.push({
@@ -1742,11 +1965,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         url: btn.dataset.driveUrl
       });
       modal.classList.remove('open');
-      saveSubmissionState(currentMeetingId, state);
+      localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
+      await syncSubmissionToBackend(currentMeetingId, state);
+      renderDetailPage(currentMeetingId);
     });
   });
 
-  document.getElementById('confirmModalBtn')?.addEventListener('click', () => {
+  document.getElementById('confirmModalBtn')?.addEventListener('click', async () => {
     if (!currentMeetingId) return;
     const state = getSubmissionState(currentMeetingId);
     if (currentModalMode === 'link') {
@@ -1760,45 +1985,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.items.push({ type: 'drive', name: 'Lampiran Google Drive', subtitle: driveUrl, url: driveUrl });
     }
     modal.classList.remove('open');
-    saveSubmissionState(currentMeetingId, state);
+    localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
+    await syncSubmissionToBackend(currentMeetingId, state);
+    renderDetailPage(currentMeetingId);
   });
 
+  // Fallback jika input lama masih terpanggil
   localFileInput?.addEventListener('change', (e) => {
-    if (!currentMeetingId) return;
-    const files = Array.from(e.target.files || []);
+    processAndAttachFiles(e.target.files);
     localFileInput.value = '';
-    if (files.length === 0) return;
-
-    files.forEach((f) => {
-      const sizeKB = Math.max(1, Math.round(f.size / 1024));
-      const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
-
-      if (f.size <= 2 * 1024 * 1024) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const state = getSubmissionState(currentMeetingId);
-          state.items.push({
-            type: 'file',
-            badge: ext,
-            name: f.name,
-            subtitle: `File Perangkat · ${sizeKB} KB`,
-            url: reader.result
-          });
-          saveSubmissionState(currentMeetingId, state);
-        };
-        reader.readAsDataURL(f);
-      } else {
-        const state = getSubmissionState(currentMeetingId);
-        state.items.push({
-          type: 'file',
-          badge: ext,
-          name: f.name,
-          subtitle: `File Perangkat · ${sizeKB} KB`,
-          url: URL.createObjectURL(f)
-        });
-        saveSubmissionState(currentMeetingId, state);
-      }
-    });
   });
 
   window.addEventListener('storage', async (e) => {
