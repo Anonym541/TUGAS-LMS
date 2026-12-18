@@ -415,6 +415,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
     async function pullStudentSubmissionFromBackend(meetingId) {
+      
     // Ambil email dari userObj, lms_email, atau email
     const storedUser = (() => {
       try { return JSON.parse(localStorage.getItem('lms_user') || localStorage.getItem('user') || '{}'); }
@@ -454,7 +455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // Prioritaskan baris yang sudah diberi nilai, jika belum ada ambil yang paling baru
       const mine = myRows.find((r) => String(r.grade || '').trim() !== '') || myRows[myRows.length - 1];
-
+      alert(`DEBUG HP:\nEmail: ${targetEmail}\nNama: ${targetName}\nTotal baris: ${rows.length}\nCocok: ${myRows.length}\nGrade: ${mine ? mine.grade : 'KOSONG'}`);
 
 
          if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
