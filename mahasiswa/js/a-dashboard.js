@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const res = await fetch(`${API_BASE_URL}/api/lms/classes/mahasiswa/${userObj.id}`);
         if (res.ok) {
           const dbList = await res.json();
-          if (Array.isArray(dbList)) {
+         if (Array.isArray(dbList) && dbList.length > 0) {
             mergedClasses = dbList.map((item) => ({
               id: String(item.id),
               name: item.namaKelas,
