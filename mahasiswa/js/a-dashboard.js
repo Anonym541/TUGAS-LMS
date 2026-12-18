@@ -123,7 +123,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     } catch (_) {}
 
-    // Jika belum ada kelas sama sekali
     if (!mergedClasses.length) {
       gridEl.innerHTML = `
         <div style="grid-column:1 / -1;background:#ffffff;border:1px dashed #cbd5e1;border-radius:16px;padding:32px;text-align:center;color:#64748b;font-size:13.5px;">
