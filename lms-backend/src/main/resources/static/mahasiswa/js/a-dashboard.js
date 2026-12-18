@@ -91,37 +91,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sidebarEl) sidebarEl.innerHTML = '';
 
     let mergedClasses = [];
+    let fetchedFromBackend = false;
 
-    // Ambil dari localStorage
-    try {
-      const parsed = JSON.parse(localStorage.getItem('lms_custom_classes_v1') || '[]');
-      if (Array.isArray(parsed)) mergedClasses = [...parsed];
-    } catch (_) {}
-
-    // Ambil dari backend Spring Boot jika aktif
+    // 1. Ambil langsung dari backend Spring Boot sebagai sumber utama
     try {
       if (userObj && userObj.id) {
         const res = await fetch(`${API_BASE_URL}/api/lms/classes/mahasiswa/${userObj.id}`);
         if (res.ok) {
           const dbList = await res.json();
           if (Array.isArray(dbList)) {
-            const seenIds = new Set(mergedClasses.map((c) => String(c.id)));
-            dbList.forEach((item) => {
-              if (!seenIds.has(String(item.id))) {
-                mergedClasses.push({
-                  id: String(item.id),
-                  name: item.namaKelas,
-                  code: item.semester || 'TRPL 2024',
-                  teacher: item.namaDosen || 'Dosen Pengampu',
-                  students: 35,
-                  bannerTheme: 'variant-2'
-                });
-              }
-            });
+            mergedClasses = dbList.map((item) => ({
+              id: String(item.id),
+              name: item.namaKelas,
+              code: item.semester || 'TRPL 2024',
+              teacher: item.namaDosen || 'Dosen Pengampu',
+              students: item.jumlahMahasiswa || 35,
+              bannerTheme: item.bannerTheme || 'variant-2'
+            }));
+            fetchedFromBackend = true;
+            // Timpa localStorage lama dengan data terbaru dari backend
+            localStorage.setItem('lms_custom_classes_v1', JSON.stringify(mergedClasses));
           }
         }
       }
     } catch (_) {}
+
+    // 2. Fallback ke localStorage HANYA jika backend sedang tidak aktif / offline
+    if (!fetchedFromBackend) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('lms_custom_classes_v1') || '[]');
+        if (Array.isArray(parsed)) mergedClasses = [...parsed];
+      } catch (_) {}
+    }
 
     if (!mergedClasses.length) {
       gridEl.innerHTML = `
