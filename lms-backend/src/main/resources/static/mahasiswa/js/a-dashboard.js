@@ -1,6 +1,4 @@
-const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:8080'
-  : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const sidebar = document.getElementById('sidebar');
@@ -60,11 +58,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // 4. Navigasi Langsung ke Kelas Tugas Belum Dikerjakan
-  let targetCourseUrl = 'f-kelas.html?kelasId=2&tab=tugas';
-  let targetCourseId = '2';
+  let targetCourseUrl = 'f-kelas.html?kelasId=&tab=tugas';
+  let targetCourseId = '';
 
   function goToPendingTaskCourse() {
-    localStorage.setItem('selected_kelas_id', targetCourseId);
+    if (targetCourseId) {
+      localStorage.setItem('selected_kelas_id', targetCourseId);
+    }
     localStorage.setItem('open_tab', 'tugas');
     window.location.href = targetCourseUrl;
   }
@@ -79,11 +79,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   cardTugasBelum?.addEventListener('click', goToPendingTaskCourse);
 
-  // 5. Sinkronkan Kelas Baru Buatan Dosen (TiDB Cloud + localStorage)
+  // 5. Hapus Kartu Default HTML & Tampilkan HANYA Kelas Asli (Backend API + localStorage)
   async function syncDosenClassesToMahasiswa() {
     const gridEl = document.getElementById('coursesGrid');
     const sidebarEl = document.getElementById('sidebarCourses');
+    const statKelasEl = document.getElementById('statKelas');
     if (!gridEl) return;
+
+    // Bersihkan kartu kelas default bawaan HTML di grid dan sidebar
+    gridEl.innerHTML = '';
+    if (sidebarEl) sidebarEl.innerHTML = '';
 
     let mergedClasses = [];
 
@@ -93,32 +98,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (Array.isArray(parsed)) mergedClasses = [...parsed];
     } catch (_) {}
 
-    // Ambil semua custom-classes dari TiDB Cloud (tanpa syarat userObj.id agar tampil di HP & semua akun)
-    try {
-      const resCustom = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
-      if (resCustom.ok) {
-        const dbCustom = await resCustom.json();
-        if (Array.isArray(dbCustom)) {
-          const seenIds = new Set(mergedClasses.map((c) => String(c.id)));
-          dbCustom.forEach((item) => {
-            if (!seenIds.has(String(item.id))) {
-              seenIds.add(String(item.id));
-              mergedClasses.push({
-                id: String(item.id),
-                name: item.name,
-                code: item.code || 'TRPL 2024',
-                teacher: item.teacher || 'Dosen Pengampu',
-                students: item.students || 35,
-                bannerTheme: item.bannerTheme || 'variant-2'
-              });
-            }
-          });
-          localStorage.setItem('lms_custom_classes_v1', JSON.stringify(mergedClasses));
-        }
-      }
-    } catch (_) {}
-
-    // Ambil juga dari relasi kelas mahasiswa jika ada userObj.id
+    // Ambil dari backend Spring Boot jika aktif
     try {
       if (userObj && userObj.id) {
         const res = await fetch(`${API_BASE_URL}/api/lms/classes/mahasiswa/${userObj.id}`);
@@ -143,19 +123,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     } catch (_) {}
 
-    if (!mergedClasses.length) return;
+    if (!mergedClasses.length) {
+      gridEl.innerHTML = `
+        <div style="grid-column:1 / -1;background:#ffffff;border:1px dashed #cbd5e1;border-radius:16px;padding:32px;text-align:center;color:#64748b;font-size:13.5px;">
+          Belum ada kelas yang dibuat atau diikuti.
+        </div>
+      `;
+      if (statKelasEl) statKelasEl.textContent = '0';
+      return;
+    }
 
-    const existingNames = new Set(
-      Array.from(gridEl.querySelectorAll('.course-card h3')).map((h) => h.textContent.trim().toLowerCase())
-    );
+    const seenNames = new Set();
+    let count = 0;
 
-    let added = 0;
-
-    [...mergedClasses].reverse().forEach((cls, idx) => {
+    mergedClasses.forEach((cls, idx) => {
       const cleanName = String(cls.name || '').trim();
-      if (!cleanName || existingNames.has(cleanName.toLowerCase())) return;
-      existingNames.add(cleanName.toLowerCase());
-      added += 1;
+      if (!cleanName || seenNames.has(cleanName.toLowerCase())) return;
+      seenNames.add(cleanName.toLowerCase());
+      count += 1;
 
       const variantClass = cls.bannerTheme || (idx % 2 === 0 ? 'variant-2' : 'variant-3');
       const card = document.createElement('article');
@@ -173,7 +158,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
       `;
-      gridEl.prepend(card);
+      gridEl.appendChild(card);
 
       if (sidebarEl) {
         const navItem = document.createElement('a');
@@ -186,15 +171,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             <small>${cls.code || 'TRPL 2024'}</small>
           </div>
         `;
-        sidebarEl.prepend(navItem);
+        sidebarEl.appendChild(navItem);
       }
     });
 
-    if (added > 0) {
-      const statKelasEl = document.getElementById('statKelas');
-      if (statKelasEl) {
-        statKelasEl.textContent = String((parseInt(statKelasEl.textContent, 10) || 0) + added);
-      }
+    if (statKelasEl) {
+      statKelasEl.textContent = String(count);
     }
   }
 
@@ -216,7 +198,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (res.ok) {
         const dashData = await res.json();
 
-        if (dashData.totalKelas !== undefined) document.getElementById('statKelas').textContent = dashData.totalKelas;
         if (dashData.tugasBelumSelesai !== undefined) {
           document.getElementById('statBelum').textContent = dashData.tugasBelumSelesai;
 
