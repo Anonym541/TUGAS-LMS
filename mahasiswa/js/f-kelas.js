@@ -11,286 +11,286 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   // DATA DEFAULT MATA KULIAH
-  const coursesData = {
-    '1': {
-      name: 'Matematika Terapan',
-      lecturer: 'Laksmi Anindyati',
-      students: '40 Mahasiswa Terdaftar',
-      meetings: [
-        {
-          id: 'p1',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 1',
-          title: 'Konsep Dasar Matriks & Operasi Aljabar Linear',
-          taskTitle: 'Tugas 1 — Operasi Dasar & Determinan Matriks',
-          uploadedDate: '08 Nov 2026',
-          uploadedTimestamp: 1762560000000,
-          deadline: '15 Nov 2026, 23:59 WIB',
-          deadlineISO: '2026-11-15T23:59:00+07:00',
-          taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda.',
-          attachments: [
-            { type: 'drive', name: 'Modul_Pertemuan_01_Matriks.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
-          ]
-        },
-        {
-          id: 'p2',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 2',
-          title: 'Aplikasi Matriks & Transformasi Linear',
-          taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
-          uploadedDate: '22 Nov 2026',
-          uploadedTimestamp: 1763769600000,
-          deadline: '20 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-20T23:59:00+07:00',
-          taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
-          attachments: [
-            { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
-            { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
-          ]
-        },
-        {
-          id: 'late-1',
-          category: 'keterlambatan',
-          badgeLabel: 'Keterlambatan',
-          title: 'Susulan Pengumpulan Tugas 1 & 2 (Perpanjangan Waktu)',
-          taskTitle: 'Slot Keterlambatan — Pengumpulan Susulan Matriks',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764547200000,
-          deadline: '25 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-25T23:59:00+07:00',
-          taskDesc: 'Slot khusus dibuka oleh dosen bagi mahasiswa yang terlambat mengumpulkan atau melewati batas waktu pada Tugas 1 dan Tugas 2. Silakan unggah berkas susulan Anda sebelum masa berakhir.',
-          attachments: [
-            { type: 'docs', name: 'Format_Surat_Keterangan_Susulan.docx', sub: 'Google Docs · Lampiran Opsional', url: 'https://docs.google.com/document/u/0/' }
-          ]
-        },
-        {
-          id: 'diskusi-1',
-          category: 'diskusi',
-          badgeLabel: 'Diskusi',
-          title: 'Penerapan Eigenvalue pada Pengolahan Citra Digital',
-          taskTitle: 'Forum Diskusi Kelas — 100 Poin Keaktifan',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764558000000,
-          deadline: '25 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-25T23:59:00+07:00',
-          taskDesc: 'Bagaimana konsep matriks transformasi dan eigenvalue digunakan untuk melakukan rotasi serta penskalaan objek pada grafika komputer? Tuliskan analisis singkat Anda di kolom diskusi di bawah.',
-          attachments: [],
-          hasDiscussionForm: true
-        },
-        {
-          id: 'quiz-1',
-          category: 'quiz',
-          badgeLabel: 'Quiz 1',
-          title: 'Evaluasi Tengah Modul: Determinan, Invers & SPL',
-          taskTitle: 'Quiz 1 — Aljabar Linear & Eliminasi Gauss-Jordan',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764568800000,
-          deadline: '25 Des 2026, 21:00 WIB',
-          deadlineISO: '2026-12-25T21:00:00+07:00',
-          durationMinutes: 15,
-          taskDesc: 'Soal ditampilkan 1 per 1 dengan urutan acak unik per akun. Jika Anda keluar halaman atau mengambil screenshot, soal akan otomatis diganti & dipindahkan.',
-          questionSlots: [
-            {
-              slotId: 'mtk_s1',
-              variants: [
-                {
-                  question: 'Diketahui matriks A = [[4, 3], [2, 5]]. Berapakah nilai determinan matriks A (det(A))?',
-                  options: [
-                    { key: 'a', text: '14' },
-                    { key: 'b', text: '26' },
-                    { key: 'c', text: '12' },
-                    { key: 'd', text: '20' }
-                  ],
-                  correctKey: 'a'
-                },
-                {
-                  question: 'Diketahui matriks B = [[6, 2], [4, 3]]. Berapakah nilai determinan matriks B (det(B))?',
-                  options: [
-                    { key: 'a', text: '10' },
-                    { key: 'b', text: '26' },
-                    { key: 'c', text: '18' },
-                    { key: 'd', text: '8' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            },
-            {
-              slotId: 'mtk_s2',
-              variants: [
-                {
-                  question: 'Jika matriks A berordo 3 × 4 dan matriks B berordo 4 × 2, maka ordo hasil perkalian matriks A × B adalah...',
-                  options: [
-                    { key: 'a', text: '3 × 2' },
-                    { key: 'b', text: '4 × 4' },
-                    { key: 'c', text: '2 × 3' },
-                    { key: 'd', text: '3 × 4' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    '2': {
-      name: 'Pemrograman Dasar',
-      lecturer: 'Laksmi Anindyati',
-      students: '38 Mahasiswa Terdaftar',
-      meetings: [
-        {
-          id: 'p1',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 1',
-          title: 'Pengenalan Algoritma, Tipe Data & Struktur Kontrol',
-          taskTitle: 'Praktikum 1 — Percabangan & Perulangan Java',
-          uploadedDate: '09 Nov 2026',
-          uploadedTimestamp: 1762646400000,
-          deadline: '22 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-22T23:59:00+07:00',
-          taskDesc: 'Buat program Java berbasis konsol untuk menghitung indeks prestasi mahasiswa menggunakan percabangan dan perulangan.',
-          attachments: [
-            { type: 'drive', name: 'Modul_01_Dasar_Java.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
-          ]
-        },
-        {
-          id: 'p2',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 2',
-          title: 'Modularisasi Fungsi & Struktur Data Array',
-          taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
-          uploadedDate: '23 Nov 2026',
-          uploadedTimestamp: 1763856000000,
-          deadline: '24 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-24T23:59:00+07:00',
-          taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
-          attachments: [
-            { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
-            { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
-          ]
-        },
-        {
-          id: 'late-1',
-          category: 'keterlambatan',
-          badgeLabel: 'Keterlambatan',
-          title: 'Susulan Praktikum 1 & 2 (Perpanjangan Waktu)',
-          taskTitle: 'Slot Keterlambatan — Susulan Kode Program Java',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764547200000,
-          deadline: '26 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-26T23:59:00+07:00',
-          taskDesc: 'Slot keterlambatan yang dibuka dosen bagi mahasiswa yang terlewat deadline Praktikum 1 atau 2. Unggah file .java / .zip beserta laporan PDF Anda.',
-          attachments: []
-        },
-        {
-          id: 'diskusi-1',
-          category: 'diskusi',
-          badgeLabel: 'Diskusi',
-          title: 'Efisiensi Pencarian Linear vs Biner pada Dataset Besar',
-          taskTitle: 'Diskusi Kelas — Analisis Kompleksitas Waktu',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764558000000,
-          deadline: '26 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-26T23:59:00+07:00',
-          taskDesc: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner, serta berikan contoh penerapannya pada aplikasi kampus!',
-          attachments: [],
-          hasDiscussionForm: true
-        },
-        {
-          id: 'quiz-1',
-          category: 'quiz',
-          badgeLabel: 'Quiz 1',
-          title: 'Quiz Logika Pemrograman, Array & Method Java',
-          taskTitle: 'Quiz 1 — Pemrograman Dasar Java',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764568800000,
-          deadline: '26 Des 2026, 20:00 WIB',
-          deadlineISO: '2026-12-26T20:00:00+07:00',
-          durationMinutes: 15,
-          taskDesc: 'Kerjakan soal pilihan ganda satu per satu. Jika Anda keluar atau screenshot layar, soal otomatis berpindah & diganti varian lain.',
-          questionSlots: [
-            {
-              slotId: 'pd_s1',
-              variants: [
-                {
-                  question: 'Berapakah output dari ekspresi Java: System.out.println(17 % 5 + 2 * 3); ?',
-                  options: [
-                    { key: 'a', text: '8' },
-                    { key: 'b', text: '12' },
-                    { key: 'c', text: '9' },
-                    { key: 'd', text: '15' }
-                  ],
-                  correctKey: 'a'
-                },
-                {
-                  question: 'Berapakah output dari ekspresi Java: System.out.println(23 % 4 + 3 * 2); ?',
-                  options: [
-                    { key: 'a', text: '9' },
-                    { key: 'b', text: '12' },
-                    { key: 'c', text: '11' },
-                    { key: 'd', text: '6' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            },
-            {
-              slotId: 'pd_s2',
-              variants: [
-                {
-                  question: 'Diketahui int[] data = {14, 27, 35, 42, 59};. Nilai dari data[3] adalah...',
-                  options: [
-                    { key: 'a', text: '42' },
-                    { key: 'b', text: '35' },
-                    { key: 'c', text: '59' },
-                    { key: 'd', text: '27' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    '3': {
-      name: 'Rekayasa Perangkat Lunak',
-      lecturer: 'Dwi Prasetyo',
-      students: '36 Mahasiswa Terdaftar',
-      meetings: [
-        {
-          id: 'p1',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 1',
-          title: 'Software Development Life Cycle (SDLC) & Agile',
-          taskTitle: 'Tugas 1 — Perbandingan Model Waterfall dan Scrum',
-          uploadedDate: '10 Nov 2026',
-          uploadedTimestamp: 1762732800000,
-          deadline: '22 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-22T23:59:00+07:00',
-          taskDesc: 'Analisis studi kasus pengembangan sistem akademik dan tentukan metodologi SDLC yang paling sesuai beserta alasannya.',
-          attachments: [
-            { type: 'slides', name: 'Materi_01_SDLC_Agile.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
-          ]
-        },
-        {
-          id: 'diskusi-1',
-          category: 'diskusi',
-          badgeLabel: 'Diskusi',
-          title: 'Kebutuhan Fungsional vs Non-Fungsional Sistem Akademik',
-          taskTitle: 'Diskusi Kelas — Spesifikasi Kebutuhan Sistem',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764558000000,
-          deadline: '25 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-25T23:59:00+07:00',
-          taskDesc: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!',
-          attachments: [],
-          hasDiscussionForm: true
-        }
-      ]
-    }
-  };
+  // const coursesData = {
+  //   '1': {
+  //     name: 'Matematika Terapan',
+  //     lecturer: 'Laksmi Anindyati',
+  //     students: '40 Mahasiswa Terdaftar',
+  //     meetings: [
+  //       {
+  //         id: 'p1',
+  //         category: 'pertemuan',
+  //         badgeLabel: 'Pertemuan 1',
+  //         title: 'Konsep Dasar Matriks & Operasi Aljabar Linear',
+  //         taskTitle: 'Tugas 1 — Operasi Dasar & Determinan Matriks',
+  //         uploadedDate: '08 Nov 2026',
+  //         uploadedTimestamp: 1762560000000,
+  //         deadline: '15 Nov 2026, 23:59 WIB',
+  //         deadlineISO: '2026-11-15T23:59:00+07:00',
+  //         taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda.',
+  //         attachments: [
+  //           { type: 'drive', name: 'Modul_Pertemuan_01_Matriks.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
+  //         ]
+  //       },
+  //       {
+  //         id: 'p2',
+  //         category: 'pertemuan',
+  //         badgeLabel: 'Pertemuan 2',
+  //         title: 'Aplikasi Matriks & Transformasi Linear',
+  //         taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
+  //         uploadedDate: '22 Nov 2026',
+  //         uploadedTimestamp: 1763769600000,
+  //         deadline: '20 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-20T23:59:00+07:00',
+  //         taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
+  //         attachments: [
+  //           { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
+  //           { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
+  //         ]
+  //       },
+  //       {
+  //         id: 'late-1',
+  //         category: 'keterlambatan',
+  //         badgeLabel: 'Keterlambatan',
+  //         title: 'Susulan Pengumpulan Tugas 1 & 2 (Perpanjangan Waktu)',
+  //         taskTitle: 'Slot Keterlambatan — Pengumpulan Susulan Matriks',
+  //         uploadedDate: '01 Des 2026',
+  //         uploadedTimestamp: 1764547200000,
+  //         deadline: '25 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-25T23:59:00+07:00',
+  //         taskDesc: 'Slot khusus dibuka oleh dosen bagi mahasiswa yang terlambat mengumpulkan atau melewati batas waktu pada Tugas 1 dan Tugas 2. Silakan unggah berkas susulan Anda sebelum masa berakhir.',
+  //         attachments: [
+  //           { type: 'docs', name: 'Format_Surat_Keterangan_Susulan.docx', sub: 'Google Docs · Lampiran Opsional', url: 'https://docs.google.com/document/u/0/' }
+  //         ]
+  //       },
+  //       {
+  //         id: 'diskusi-1',
+  //         category: 'diskusi',
+  //         badgeLabel: 'Diskusi',
+  //         title: 'Penerapan Eigenvalue pada Pengolahan Citra Digital',
+  //         taskTitle: 'Forum Diskusi Kelas — 100 Poin Keaktifan',
+  //         uploadedDate: '01 Des 2026',
+  //         uploadedTimestamp: 1764558000000,
+  //         deadline: '25 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-25T23:59:00+07:00',
+  //         taskDesc: 'Bagaimana konsep matriks transformasi dan eigenvalue digunakan untuk melakukan rotasi serta penskalaan objek pada grafika komputer? Tuliskan analisis singkat Anda di kolom diskusi di bawah.',
+  //         attachments: [],
+  //         hasDiscussionForm: true
+  //       },
+  //       {
+  //         id: 'quiz-1',
+  //         category: 'quiz',
+  //         badgeLabel: 'Quiz 1',
+  //         title: 'Evaluasi Tengah Modul: Determinan, Invers & SPL',
+  //         taskTitle: 'Quiz 1 — Aljabar Linear & Eliminasi Gauss-Jordan',
+  //         uploadedDate: '01 Des 2026',
+  //         uploadedTimestamp: 1764568800000,
+  //         deadline: '25 Des 2026, 21:00 WIB',
+  //         deadlineISO: '2026-12-25T21:00:00+07:00',
+  //         durationMinutes: 15,
+  //         taskDesc: 'Soal ditampilkan 1 per 1 dengan urutan acak unik per akun. Jika Anda keluar halaman atau mengambil screenshot, soal akan otomatis diganti & dipindahkan.',
+  //         questionSlots: [
+  //           {
+  //             slotId: 'mtk_s1',
+  //             variants: [
+  //               {
+  //                 question: 'Diketahui matriks A = [[4, 3], [2, 5]]. Berapakah nilai determinan matriks A (det(A))?',
+  //                 options: [
+  //                   { key: 'a', text: '14' },
+  //                   { key: 'b', text: '26' },
+  //                   { key: 'c', text: '12' },
+  //                   { key: 'd', text: '20' }
+  //                 ],
+  //                 correctKey: 'a'
+  //               },
+  //               {
+  //                 question: 'Diketahui matriks B = [[6, 2], [4, 3]]. Berapakah nilai determinan matriks B (det(B))?',
+  //                 options: [
+  //                   { key: 'a', text: '10' },
+  //                   { key: 'b', text: '26' },
+  //                   { key: 'c', text: '18' },
+  //                   { key: 'd', text: '8' }
+  //                 ],
+  //                 correctKey: 'a'
+  //               }
+  //             ]
+  //           },
+  //           {
+  //             slotId: 'mtk_s2',
+  //             variants: [
+  //               {
+  //                 question: 'Jika matriks A berordo 3 × 4 dan matriks B berordo 4 × 2, maka ordo hasil perkalian matriks A × B adalah...',
+  //                 options: [
+  //                   { key: 'a', text: '3 × 2' },
+  //                   { key: 'b', text: '4 × 4' },
+  //                   { key: 'c', text: '2 × 3' },
+  //                   { key: 'd', text: '3 × 4' }
+  //                 ],
+  //                 correctKey: 'a'
+  //               }
+  //             ]
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   '2': {
+  //     name: 'Pemrograman Dasar',
+  //     lecturer: 'Laksmi Anindyati',
+  //     students: '38 Mahasiswa Terdaftar',
+  //     meetings: [
+  //       {
+  //         id: 'p1',
+  //         category: 'pertemuan',
+  //         badgeLabel: 'Pertemuan 1',
+  //         title: 'Pengenalan Algoritma, Tipe Data & Struktur Kontrol',
+  //         taskTitle: 'Praktikum 1 — Percabangan & Perulangan Java',
+  //         uploadedDate: '09 Nov 2026',
+  //         uploadedTimestamp: 1762646400000,
+  //         deadline: '22 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-22T23:59:00+07:00',
+  //         taskDesc: 'Buat program Java berbasis konsol untuk menghitung indeks prestasi mahasiswa menggunakan percabangan dan perulangan.',
+  //         attachments: [
+  //           { type: 'drive', name: 'Modul_01_Dasar_Java.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
+  //         ]
+  //       },
+  //       {
+  //         id: 'p2',
+  //         category: 'pertemuan',
+  //         badgeLabel: 'Pertemuan 2',
+  //         title: 'Modularisasi Fungsi & Struktur Data Array',
+  //         taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
+  //         uploadedDate: '23 Nov 2026',
+  //         uploadedTimestamp: 1763856000000,
+  //         deadline: '24 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-24T23:59:00+07:00',
+  //         taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
+  //         attachments: [
+  //           { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
+  //           { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
+  //         ]
+  //       },
+  //       {
+  //         id: 'late-1',
+  //         category: 'keterlambatan',
+  //         badgeLabel: 'Keterlambatan',
+  //         title: 'Susulan Praktikum 1 & 2 (Perpanjangan Waktu)',
+  //         taskTitle: 'Slot Keterlambatan — Susulan Kode Program Java',
+  //         uploadedDate: '01 Des 2026',
+  //         uploadedTimestamp: 1764547200000,
+  //         deadline: '26 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-26T23:59:00+07:00',
+  //         taskDesc: 'Slot keterlambatan yang dibuka dosen bagi mahasiswa yang terlewat deadline Praktikum 1 atau 2. Unggah file .java / .zip beserta laporan PDF Anda.',
+  //         attachments: []
+  //       },
+  //       {
+  //         id: 'diskusi-1',
+  //         category: 'diskusi',
+  //         badgeLabel: 'Diskusi',
+  //         title: 'Efisiensi Pencarian Linear vs Biner pada Dataset Besar',
+  //         taskTitle: 'Diskusi Kelas — Analisis Kompleksitas Waktu',
+  //         uploadedDate: '01 Des 2026',
+  //         uploadedTimestamp: 1764558000000,
+  //         deadline: '26 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-26T23:59:00+07:00',
+  //         taskDesc: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner, serta berikan contoh penerapannya pada aplikasi kampus!',
+  //         attachments: [],
+  //         hasDiscussionForm: true
+  //       },
+  //       {
+  //         id: 'quiz-1',
+  //         category: 'quiz',
+  //         badgeLabel: 'Quiz 1',
+  //         title: 'Quiz Logika Pemrograman, Array & Method Java',
+  //         taskTitle: 'Quiz 1 — Pemrograman Dasar Java',
+  //         uploadedDate: '01 Des 2026',
+  //         uploadedTimestamp: 1764568800000,
+  //         deadline: '26 Des 2026, 20:00 WIB',
+  //         deadlineISO: '2026-12-26T20:00:00+07:00',
+  //         durationMinutes: 15,
+  //         taskDesc: 'Kerjakan soal pilihan ganda satu per satu. Jika Anda keluar atau screenshot layar, soal otomatis berpindah & diganti varian lain.',
+  //         questionSlots: [
+  //           {
+  //             slotId: 'pd_s1',
+  //             variants: [
+  //               {
+  //                 question: 'Berapakah output dari ekspresi Java: System.out.println(17 % 5 + 2 * 3); ?',
+  //                 options: [
+  //                   { key: 'a', text: '8' },
+  //                   { key: 'b', text: '12' },
+  //                   { key: 'c', text: '9' },
+  //                   { key: 'd', text: '15' }
+  //                 ],
+  //                 correctKey: 'a'
+  //               },
+  //               {
+  //                 question: 'Berapakah output dari ekspresi Java: System.out.println(23 % 4 + 3 * 2); ?',
+  //                 options: [
+  //                   { key: 'a', text: '9' },
+  //                   { key: 'b', text: '12' },
+  //                   { key: 'c', text: '11' },
+  //                   { key: 'd', text: '6' }
+  //                 ],
+  //                 correctKey: 'a'
+  //               }
+  //             ]
+  //           },
+  //           {
+  //             slotId: 'pd_s2',
+  //             variants: [
+  //               {
+  //                 question: 'Diketahui int[] data = {14, 27, 35, 42, 59};. Nilai dari data[3] adalah...',
+  //                 options: [
+  //                   { key: 'a', text: '42' },
+  //                   { key: 'b', text: '35' },
+  //                   { key: 'c', text: '59' },
+  //                   { key: 'd', text: '27' }
+  //                 ],
+  //                 correctKey: 'a'
+  //               }
+  //             ]
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   '3': {
+  //     name: 'Rekayasa Perangkat Lunak',
+  //     lecturer: 'Dwi Prasetyo',
+  //     students: '36 Mahasiswa Terdaftar',
+  //     meetings: [
+  //       {
+  //         id: 'p1',
+  //         category: 'pertemuan',
+  //         badgeLabel: 'Pertemuan 1',
+  //         title: 'Software Development Life Cycle (SDLC) & Agile',
+  //         taskTitle: 'Tugas 1 — Perbandingan Model Waterfall dan Scrum',
+  //         uploadedDate: '10 Nov 2026',
+  //         uploadedTimestamp: 1762732800000,
+  //         deadline: '22 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-22T23:59:00+07:00',
+  //         taskDesc: 'Analisis studi kasus pengembangan sistem akademik dan tentukan metodologi SDLC yang paling sesuai beserta alasannya.',
+  //         attachments: [
+  //           { type: 'slides', name: 'Materi_01_SDLC_Agile.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
+  //         ]
+  //       },
+  //       {
+  //         id: 'diskusi-1',
+  //         category: 'diskusi',
+  //         badgeLabel: 'Diskusi',
+  //         title: 'Kebutuhan Fungsional vs Non-Fungsional Sistem Akademik',
+  //         taskTitle: 'Diskusi Kelas — Spesifikasi Kebutuhan Sistem',
+  //         uploadedDate: '01 Des 2026',
+  //         uploadedTimestamp: 1764558000000,
+  //         deadline: '25 Des 2026, 23:59 WIB',
+  //         deadlineISO: '2026-12-25T23:59:00+07:00',
+  //         taskDesc: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!',
+  //         attachments: [],
+  //         hasDiscussionForm: true
+  //       }
+  //     ]
+  //   }
+  // };
 
   const params = new URLSearchParams(window.location.search);
   const kelasId = params.get('kelasId') || '2';
