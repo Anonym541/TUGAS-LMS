@@ -704,17 +704,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(kelasId)}/${encodeURIComponent(meetingId)}`
       );
       if (!res.ok) return;
-      const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0) return;
-
-      const myEmail = (savedEmail || '').trim().toLowerCase();
-      const myName = (savedName || '').trim().toLowerCase();
-
-      const mine = rows.find((r) => {
+            const myRows = rows.filter((r) => {
         const rowEmail = String(r.studentEmail || '').trim().toLowerCase();
         const rowName = String(r.studentName || '').trim().toLowerCase();
         return (myEmail && rowEmail === myEmail) || (myName && rowName === myName);
       });
+
+      if (myRows.length === 0) return;
+
+      // Ambil baris dengan ID paling besar (data paling baru di TiDB Cloud)
+      const mine = myRows.reduce((latest, cur) =>
+        Number(cur.id || 0) >= Number(latest.id || 0) ? cur : latest
+      );
+
 
       if (!mine) return;
 
