@@ -859,6 +859,8 @@
                 border-radius: 16px;
                 padding: 22px;
                 box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+                min-width: 0;
+                overflow: hidden;
               }
               .detail-left-accent {
                 border-left: 4px solid var(--blue-primary, #2563eb);
@@ -907,6 +909,8 @@
                 flex-direction: column;
                 gap: 8px;
                 transition: border-color 0.15s ease;
+                min-width: 0;
+                overflow: hidden;
               }
               .student-sub-card:hover {
                 border-color: var(--blue-primary, #2563eb);
@@ -1016,28 +1020,32 @@
                     const hasGrade = mhs.grade !== null && mhs.grade !== undefined && String(mhs.grade).trim() !== '';
 
                     const attHtml = mhs.attachments.length > 0
-                      ? mhs.attachments.map((att) => `
-                          <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"
-                             style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);">
-                            <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;">
-                              ${escapeHtml(att.type)}
-                            </span>
-                            <div style="min-width:0;flex:1;">
-                              <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
-                              <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.url)}</div>
-                            </div>
-                          </a>
-                        `).join('')
+                      ? mhs.attachments.map((att) => {
+                          const isBase64 = String(att.url || '').startsWith('data:');
+                          const subText = isBase64 ? 'Klik untuk membuka / pratinjau file' : att.url;
+                          return `
+                            <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"
+                               style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);min-width:0;max-width:100%;">
+                              <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;flex-shrink:0;">
+                                ${escapeHtml(att.type)}
+                              </span>
+                              <div style="min-width:0;flex:1;overflow:hidden;">
+                                <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
+                                <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(subText)}</div>
+                              </div>
+                            </a>
+                          `;
+                        }).join('')
                       : '';
 
                     return `
                       <div class="student-sub-card">
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                          <div>
+                          <div style="min-width:0;">
                             <div style="font-size:13.5px;font-weight:700;">${escapeHtml(mhs.studentName)}</div>
-                            <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(mhs.email || '-')}${mhs.submittedAt ? ` · ${escapeHtml(mhs.submittedAt)}` : ''}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(mhs.email || '-')}${mhs.submittedAt ? ` · ${escapeHtml(mhs.submittedAt)}` : ''}</div>
                           </div>
-                          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;${badgeStyle}">
+                          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;${badgeStyle}">
                             ${mhs.isSubmitted ? 'Diserahkan' : 'Belum Kumpul'}
                           </span>
                         </div>
@@ -1103,7 +1111,6 @@
 
               const mode = btn.getAttribute('data-mode') || 'save';
 
-              // Jika sedang mode Edit (abu-abu), buka kunci input & ubah tombol ke biru "Simpan"
               if (mode === 'edit') {
                 inputEl.disabled = false;
                 inputEl.focus();
@@ -1114,7 +1121,6 @@
                 return;
               }
 
-              // Mode Simpan: kirim nilai ke database TiDB Cloud
               const gradeVal = inputEl.value.trim();
               btn.disabled = true;
               btn.textContent = 'Menyimpan...';
