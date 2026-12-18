@@ -434,9 +434,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       const rows = await res.json();
       if (!Array.isArray(rows)) return;
 
-      const mine = rows.find(
+      const myRows = rows.filter(
         (r) => String(r.studentEmail || '').trim().toLowerCase() === targetEmail
       );
+      if (myRows.length === 0) return null;
+
+      // Prioritaskan baris yang sudah diberi nilai, jika belum ada ambil yang paling baru
+      const mine = myRows.find((r) => String(r.grade || '').trim() !== '') || myRows[myRows.length - 1];
+
 
          if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
      let items = [];
