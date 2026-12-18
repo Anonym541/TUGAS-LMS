@@ -635,9 +635,22 @@
         window.location.href = '../../index.html';
       });
 
-      const savedName = localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (_) {} }
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
       document.getElementById('userDisplayName').textContent = savedName;
-      document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
+
+      const userInitialEl = document.getElementById('userInitial');
+      const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
+      if (userInitialEl) {
+        if (avatarUrl) {
+          userInitialEl.innerHTML = `<img src="${avatarUrl}" alt="Foto Profil" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">`;
+        } else {
+          userInitialEl.textContent = savedName.charAt(0).toUpperCase();
+        }
+      }
+
 
       await loadRealStudentsFromBackend();
 
