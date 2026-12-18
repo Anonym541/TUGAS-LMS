@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
- <link rel="stylesheet" href="../css/a-dashboard.css">
+  <link rel="stylesheet" href="../css/a-dashboard.css">
   <script src="../js/a-dashboard.js"></script>
   <!-- Animasi Transisi Antar Halaman & Staggered Card Reveal -->
   <script src="../../shared/js/page-transition.js"></script>
@@ -74,6 +74,11 @@
             </div>
           </div>
 
+          <!-- KOSONGKAN: diisi otomatis oleh a-dashboard.js dari localStorage & backend -->
+          <div class="real-content" id="sidebarCourses"></div>
+        </div>
+      </div>
+
       <div class="sidebar-footer">
         <button type="button" class="logout-btn" id="logoutBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -130,17 +135,15 @@
           </div>
         </div>
 
-        <!-- =======================================================
-             BANNER PERINGATAN TUGAS BELUM DIKERJAKAN (TEMA BIRU)
-             ======================================================= -->
-        <a href="f-kelas.html?kelasId=2&tab=tugas" class="pending-alert real-content reveal reveal-1" id="pendingTaskBanner">
+        <!-- BANNER PERINGATAN TUGAS BELUM DIKERJAKAN -->
+        <a href="f-kelas.html" class="pending-alert hidden real-content reveal reveal-1" id="pendingTaskBanner">
           <div class="alert-left">
             <div class="alert-icon-box">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             </div>
             <div class="alert-text">
-              <span class="alert-badge" id="alertBadgeText">1 Tugas Belum Dikerjakan</span>
-              <b id="alertTaskTitle">Pemrograman Dasar — Pengambilan Nilai Praktikum</b>
+              <span class="alert-badge" id="alertBadgeText">0 Tugas Belum Dikerjakan</span>
+              <b id="alertTaskTitle">Tidak ada tugas mendesak</b>
               <small id="alertTaskDeadline">Ketuk untuk langsung masuk ke kelas dan kerjakan tugas</small>
             </div>
           </div>
@@ -192,19 +195,19 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               </div>
             </div>
-            <div class="stat-value" id="statKelas">3</div>
+            <div class="stat-value" id="statKelas">0</div>
             <div class="stat-sub">Semester berjalan</div>
           </div>
 
-          <div class="stat-card clickable-warning" id="cardTugasBelum" title="Klik untuk langsung ke kelas tugas yang belum selesai">
+          <div class="stat-card" id="cardTugasBelum" title="Klik untuk langsung ke kelas tugas yang belum selesai">
             <div class="stat-top">
               <span class="stat-label">Tugas Belum Selesai</span>
               <div class="stat-icon">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
             </div>
-            <div class="stat-value" id="statBelum">1</div>
-            <div class="stat-sub" id="statBelumSub">Klik untuk kerjakan →</div>
+            <div class="stat-value" id="statBelum">0</div>
+            <div class="stat-sub" id="statBelumSub">Semua tugas selesai</div>
           </div>
 
           <div class="stat-card">
@@ -214,7 +217,7 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
               </div>
             </div>
-            <div class="stat-value" id="statSelesai">3</div>
+            <div class="stat-value" id="statSelesai">0</div>
             <div class="stat-sub">Pengumpulan selesai</div>
           </div>
 
@@ -225,7 +228,7 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </div>
             </div>
-            <div class="stat-value" id="statNilai">90</div>
+            <div class="stat-value" id="statNilai">-</div>
             <div class="stat-sub">Rata-rata praktik</div>
           </div>
         </section>
@@ -284,57 +287,14 @@
             <a href="f-kelas.html" class="outline-btn">Lihat Semua</a>
           </div>
 
-          <div class="courses-grid" id="coursesGrid">
-            <article class="course-card">
-              <div class="course-banner">
-                <h3>Matematika Terapan</h3>
-                <span>TRPL 2024</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">Laksmi Anindyati · 40 mahasiswa</p>
-                <div class="course-footer">
-                  <a href="f-kelas.html?kelasId=1" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip">Aktif</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card">
-              <div class="course-banner variant-2">
-                <h3>Pemrograman Dasar</h3>
-                <span>TRPL 2024</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">Laksmi Anindyati · 38 mahasiswa</p>
-                <div class="course-footer">
-                  <a href="f-kelas.html?kelasId=2" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip has-task">1 Tugas</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="course-card">
-              <div class="course-banner variant-3">
-                <h3>Rekayasa Perangkat Lunak</h3>
-                <span>TRPL 2024</span>
-              </div>
-              <div class="course-body">
-                <p class="course-lecturer">Dwi Prasetyo · 35 mahasiswa</p>
-                <div class="course-footer">
-                  <a href="f-kelas.html?kelasId=3" class="open-course-link">BUKA KELAS →</a>
-                  <span class="tag-chip">Aktif</span>
-                </div>
-              </div>
-            </article>
-          </div>
+          <!-- KOSONGKAN: diisi otomatis oleh a-dashboard.js dari localStorage & backend -->
+          <div class="courses-grid" id="coursesGrid"></div>
         </section>
       </main>
     </div>
   </div>
 
-  <!-- =======================================================
-       FLOATING BOTTOM TAB BAR (MUNCUL HANYA SAAT TAMPILAN HP)
-       ======================================================= -->
+  <!-- FLOATING BOTTOM TAB BAR (MUNCUL HANYA SAAT TAMPILAN HP) -->
   <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah HP">
     <div class="bottom-nav-bar">
       <!-- 1. Kalender -->
