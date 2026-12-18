@@ -1232,6 +1232,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     stopQuizTimer();
     quizCountdownInterval = setInterval(tickTimer, 1000);
   }
+  window.openDataUrlInNewTab = function (dataUrl, fileName) {
+    try {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const byteStr = atob(parts[1] || '');
+      const u8 = new Uint8Array(byteStr.length);
+      for (let i = 0; i < byteStr.length; i++) u8[i] = byteStr.charCodeAt(i);
+      const blob = new Blob([u8], { type: mime });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+    } catch (_) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName || 'lampiran';
+      a.click();
+    }
+  };
 
   // VIEW 2: HALAMAN DETAIL MATERI, TUGAS & DISKUSI
   async function renderDetailPage(meetingId) {
@@ -1321,7 +1339,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? `<div class="empty-attach-box">${expired && !subState.submitted ? 'Tidak ada tugas yang dikumpulkan sebelum batas waktu.' : 'Belum ada file atau tautan yang dilampirkan.'}</div>`
       : `<div class="attached-items-list">` + subState.items.map((item, idx) => `
           <div class="attached-item">
-            <a href="${item.url || '#'}" ${item.url && item.url.startsWith('data:') ? `download="${item.name}"` : (item.url && item.url !== '#' ? 'target="_blank" rel="noopener"' : '')} class="attached-item-left" style="text-decoration:none;flex:1;">
+            <a href="${item.url || '#'}" ${item.url && item.url.startsWith('data:') ? `onclick="event.preventDefault();window.openDataUrlInNewTab(this.getAttribute('href'), '${String(item.name || 'lampiran').replace(/'/g, '')}');"` : (item.url && item.url !== '#' ? 'target="_blank" rel="noopener"' : '')} style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0;">
               ${renderAttachmentLeading(item)}
               <div class="att-meta">
                 <b>${item.name}</b>
