@@ -174,119 +174,6 @@
       return null;
     }
 
-    // Fallback pemindai pengumpulan mahasiswa di localStorage (jika browser sama / offline)
-    function collectItemSubmissions(classId, itemId) {
-      const results = [];
-      const seenSignatures = new Set();
-      const ignoreKeys = new Set([CUSTOM_CLASSES_KEY, HIDDEN_CLASSES_KEY, CLASS_ITEMS_KEY, 'lms_theme']);
-
-      const pushNormalized = (rawEntry, storageKey, locator) => {
-        if (!rawEntry || typeof rawEntry !== 'object') return;
-
-        const entryItemId = rawEntry.pertemuanId || rawEntry.itemId || rawEntry.taskId || rawEntry.modulId || locator.itemId;
-        const entryClassId = rawEntry.kelasId || rawEntry.classId || locator.classId;
-
-        if (!entryItemId || String(entryItemId) !== String(itemId)) return;
-        if (entryClassId && String(entryClassId) !== String(classId)) return;
-
-        const attachments = [];
-        const rawList = rawEntry.files || rawEntry.attachments || rawEntry.items || rawEntry.lampiran || rawEntry.links;
-        if (Array.isArray(rawList)) {
-          rawList.forEach((f) => {
-            if (!f) return;
-            if (typeof f === 'string') {
-              attachments.push({ title: f, url: f, type: 'LINK' });
-            } else {
-              attachments.push({
-                title: f.title || f.name || f.label || f.url || 'Lampiran',
-                url: f.url || f.dataUrl || f.href || '#',
-                type: (f.type || f.kind || 'LINK').toUpperCase()
-              });
-            }
-          });
-        }
-
-        if (attachments.length === 0 && (rawEntry.url || rawEntry.link || rawEntry.dataUrl || rawEntry.fileName)) {
-          attachments.push({
-            title: rawEntry.fileTitle || rawEntry.title || rawEntry.fileName || rawEntry.url || rawEntry.link || 'Lampiran',
-            url: rawEntry.url || rawEntry.link || rawEntry.dataUrl || '#',
-            type: (rawEntry.fileType || (rawEntry.url || rawEntry.link ? 'LINK' : 'FILE')).toUpperCase()
-          });
-        }
-
-        const isSubmittedFlag =
-          rawEntry.submitted === true ||
-          String(rawEntry.status || '').toLowerCase().includes('serah') ||
-          String(rawEntry.status || '').toLowerCase().includes('kumpul');
-        if (!isSubmittedFlag && attachments.length === 0 && !rawEntry.answerText && !rawEntry.submittedAt) return;
-
-        const fallbackEmail = localStorage.getItem('lms_email') || localStorage.getItem('email') || '';
-        const fallbackName = localStorage.getItem('lms_user') || 'Mahasiswa';
-        const email = rawEntry.email || rawEntry.studentEmail || rawEntry.userEmail || fallbackEmail || '-';
-        const studentName = rawEntry.namaMahasiswa || rawEntry.studentName || rawEntry.mahasiswa || rawEntry.userName || rawEntry.nama || fallbackName;
-
-        const sig = `${email.toLowerCase()}|${studentName.toLowerCase()}|${attachments.map((a) => a.url).join(',')}`;
-        if (seenSignatures.has(sig)) return;
-        seenSignatures.add(sig);
-
-        results.push({
-          storageKey,
-          locator,
-          studentName,
-          email,
-          nim: rawEntry.nim || rawEntry.studentNim || '',
-          status: 'Sudah Kumpul',
-          submittedAt: rawEntry.submittedAt || rawEntry.updatedAt || rawEntry.waktu || 'Hari ini',
-          timestamp: rawEntry.timestamp || Date.now(),
-          answerText: rawEntry.answerText || rawEntry.catatan || rawEntry.jawaban || '',
-          attachments,
-          grade: rawEntry.grade ?? rawEntry.nilai ?? ''
-        });
-      };
-
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (!key || ignoreKeys.has(key)) continue;
-
-        let parsed;
-        try {
-          parsed = JSON.parse(localStorage.getItem(key) || 'null');
-        } catch (_) {
-          continue;
-        }
-        if (!parsed || typeof parsed !== 'object') continue;
-
-        if (Array.isArray(parsed)) {
-          parsed.forEach((entry, idx) => {
-            pushNormalized(entry, key, { mode: 'array', index: idx });
-          });
-        } else {
-          Object.entries(parsed).forEach(([k1, v1]) => {
-            if (!v1 || typeof v1 !== 'object') return;
-            if (String(k1) === String(itemId) || k1.endsWith(`_${itemId}`) || k1.endsWith(`:${itemId}`)) {
-              if (Array.isArray(v1)) {
-                v1.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-array', k1, index: idx, itemId }));
-              } else {
-                pushNormalized(v1, key, { mode: 'map-1', k1, itemId });
-              }
-            } else if (String(k1) === String(classId) && !Array.isArray(v1)) {
-              Object.entries(v1).forEach(([k2, v2]) => {
-                if ((String(k2) === String(itemId) || k2.endsWith(`_${itemId}`)) && v2 && typeof v2 === 'object') {
-                  if (Array.isArray(v2)) {
-                    v2.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-2-array', k1, k2, index: idx, classId, itemId }));
-                  } else {
-                    pushNormalized(v2, key, { mode: 'map-2', k1, k2, classId, itemId });
-                  }
-                }
-              });
-            }
-          });
-        }
-      }
-
-      return results;
-    }
-
     async function saveSubmissionGrade(subRecord, newGrade) {
       if (subRecord.backendId) {
         try {
@@ -303,51 +190,13 @@
           console.warn('Gagal menyimpan nilai ke backend:', err);
         }
       }
-
-      const { storageKey, locator } = subRecord;
-      if (!storageKey || !locator) return false;
-      try {
-        const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
-        if (!parsed) return false;
-
-        if (locator.mode === 'array' && Array.isArray(parsed) && parsed[locator.index]) {
-          parsed[locator.index].nilai = newGrade;
-          parsed[locator.index].grade = newGrade;
-        } else if (locator.mode === 'nested-array' && Array.isArray(parsed[locator.k1])) {
-          parsed[locator.k1][locator.index].nilai = newGrade;
-          parsed[locator.k1][locator.index].grade = newGrade;
-        } else if (locator.mode === 'map-1' && parsed[locator.k1]) {
-          parsed[locator.k1].nilai = newGrade;
-          parsed[locator.k1].grade = newGrade;
-        } else if (locator.mode === 'nested-2-array' && parsed[locator.k1] && Array.isArray(parsed[locator.k1][locator.k2])) {
-          parsed[locator.k1][locator.k2][locator.index].nilai = newGrade;
-          parsed[locator.k1][locator.k2][locator.index].grade = newGrade;
-        } else if (locator.mode === 'map-2' && parsed[locator.k1] && parsed[locator.k1][locator.k2]) {
-          parsed[locator.k1][locator.k2].nilai = newGrade;
-          parsed[locator.k1][locator.k2].grade = newGrade;
-        }
-
-        localStorage.setItem(storageKey, JSON.stringify(parsed));
-        return true;
-      } catch (_) {
-        return false;
-      }
+      return false;
     }
 
-    // Gabungkan daftar akun mahasiswa asli dengan kiriman dari backend + fallback localStorage
-    function buildMergedStudentList(classObj, itemId) {
-      const localSubs = collectItemSubmissions(classObj.id, itemId);
+    // Gabungkan daftar akun mahasiswa asli dengan kiriman MURNI dari backend TiDB Cloud
+    // (fallback localStorage dimatikan agar akun dosen tidak ikut masuk ke daftar pengumpulan)
+    function buildMergedStudentList() {
       const allSubmissions = [...BACKEND_SUBMISSIONS_CACHE];
-
-      localSubs.forEach((loc) => {
-        const alreadyInBackend = allSubmissions.some(
-          (b) => b.email && loc.email && b.email.trim().toLowerCase() === loc.email.trim().toLowerCase()
-        );
-        if (!alreadyInBackend) {
-          allSubmissions.push(loc);
-        }
-      });
-
       const merged = [];
       const matchedSubIndexes = new Set();
 
@@ -366,7 +215,7 @@
             ...allSubmissions[subIdx],
             studentName: student.name,
             email: student.email,
-            isSubmitted: true
+            isSubmitted: String(allSubmissions[subIdx].status || '').toLowerCase().includes('serah')
           });
         } else {
           merged.push({
@@ -384,10 +233,11 @@
 
       allSubmissions.forEach((sub, idx) => {
         if (!matchedSubIndexes.has(idx)) {
+          const isSub = String(sub.status || '').toLowerCase().includes('serah');
           merged.unshift({
             ...sub,
             email: sub.email || '-',
-            isSubmitted: true
+            isSubmitted: isSub
           });
         }
       });
@@ -644,7 +494,6 @@
       document.getElementById('userDisplayName').textContent = savedName;
       document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
 
-      // Muat daftar akun mahasiswa asli (email & nama) dari database
       await loadRealStudentsFromBackend();
 
       const allClasses = getAllClasses();
@@ -805,7 +654,7 @@
                 : `<span class="file-badge" style="margin-top:14px;display:inline-flex;">📎 ${escapeHtml(activePertemuan.attachment.name)}</span>`)
             : '';
 
-          const allStudents = buildMergedStudentList(activeClass, activePertemuan.id);
+          const allStudents = buildMergedStudentList();
           const totalSudah = allStudents.filter((s) => s.isSubmitted).length;
           const totalBelum = allStudents.filter((s) => !s.isSubmitted).length;
 

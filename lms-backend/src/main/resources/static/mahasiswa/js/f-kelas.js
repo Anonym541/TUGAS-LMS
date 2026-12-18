@@ -371,7 +371,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (Array.isArray(parsed)) customClasses = parsed;
     } catch (_) {}
 
-    // Ambil semua custom-classes dari TiDB Cloud agar HP & laptop selalu sinkron
     try {
       const resCls = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
       if (resCls.ok) {
@@ -400,7 +399,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (parsed && typeof parsed === 'object') itemsStore = parsed;
     } catch (_) {}
 
-    // Ambil konten pertemuan/modul/quiz/diskusi kelas ini dari TiDB Cloud
     try {
       const resItems = await fetch(`${API_BASE_URL}/api/lms/class-items/${encodeURIComponent(kelasId)}`);
       if (resItems.ok) {
@@ -652,7 +650,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // SINKRONISASI PENGUMPULAN KE BACKEND TIDB CLOUD
+  // SINKRONISASI PENGUMPULAN & PENGHAPUSAN FILE KE BACKEND TIDB CLOUD
   async function syncSubmissionToBackend(meetingId, state) {
     try {
       const payload = {
@@ -1543,7 +1541,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               <span>Google Spreadsheet</span>
             </button>
             <button type="button" class="menu-option" data-action="create-slides">
-              <img src="${googleIcons.slides}" alt="Google Slides">
+              <img src="${googleIcons.slides}" alt="Google Slide">
               <span>Google Slide</span>
             </button>
           </div>
@@ -1568,13 +1566,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
+    // FIX: HAPUS FILE LANGSUNG DISINKRONKAN KE TIDB CLOUD AGAR TIDAK MUNCUL LAGI
     detailSubmissionPanel.querySelectorAll('[data-remove-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         if (expired) return;
         const idx = Number(btn.dataset.removeIdx);
         const state = getSubmissionState(m.id);
         state.items.splice(idx, 1);
-        saveSubmissionState(m.id, state);
+
+        btn.disabled = true;
+        btn.textContent = '...';
+        localStorage.setItem(getSubStorageKey(m.id), JSON.stringify(state));
+        await syncSubmissionToBackend(m.id, state);
+        renderDetailPage(m.id);
       });
     });
 
