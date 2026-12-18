@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           e.stopPropagation();
           const pinKey = `lms_class_pin_${cls.id}`;
           let currentPin = cls.pin || localStorage.getItem(pinKey) || '';
-          const joinUrl = `${window.location.origin}/mahasiswa/html/a-dashboard.html?joinClass=${encodeURIComponent(cls.id)}`;
+          const joinUrl = `${window.location.origin}/mahasiswa/html/a-dashboard.html?joinClass=${encodeURIComponent(cls.id)}&name=${encodeURIComponent(cls.name || 'Kelas')}&teacher=${encodeURIComponent(cls.teacher || 'Erwin Pebriansyah')}`;
 
           const oldModal = document.getElementById('classPinModal');
           if (oldModal) oldModal.remove();

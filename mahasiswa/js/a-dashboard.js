@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             id: String(joinClassId),
             name: urlParams.get('name') || `Kelas ${joinClassId}`,
             code: 'TRPL 2024',
-            teacher: 'Dosen Pengampu',
+            teacher: urlParams.get('teacher') || 'Dosen Pengampu',
             students: 35,
             bannerTheme: 'variant-2'
           });
