@@ -1500,15 +1500,37 @@
         const list = getClassItemsList();
         const payload = { type, title, description, attachment: currentAttachment, deadlineRaw, note: formattedDeadline, quizConfig };
 
+        const newItem = editingId
+          ? { ...list.find((it) => String(it.id) === String(editingId)), ...payload, id: editingId }
+          : { id: 'itm-' + Date.now(), ...payload };
+
         if (editingId) {
-          store[activeClass.id] = list.map((it) => String(it.id) === String(editingId) ? { ...it, ...payload } : it);
+          store[activeClass.id] = list.map((it) => String(it.id) === String(editingId) ? newItem : it);
         } else {
-          store[activeClass.id] = [{ id: 'itm-' + Date.now(), ...payload }, ...list];
+          store[activeClass.id] = [newItem, ...list];
         }
 
         localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+
+        // Sinkronkan juga ke database backend agar muncul di HP & browser mahasiswa
+        fetch(`${API_BASE_URL}/api/lms/class-items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: String(newItem.id),
+            classId: String(activeClass.id),
+            type: newItem.type || 'Modul',
+            title: newItem.title || '',
+            description: newItem.description || '',
+            deadlineRaw: newItem.deadlineRaw || '',
+            note: newItem.note || 'Tanpa batas waktu',
+            attachmentJson: newItem.attachment ? JSON.stringify(newItem.attachment) : ''
+          })
+        }).catch(() => {});
+
         document.getElementById('itemModal').classList.remove('active');
         renderWorkspace();
+
       });
 
       document.getElementById('closeEditModal')?.addEventListener('click', () => { document.getElementById('editModal').classList.remove('active'); });
