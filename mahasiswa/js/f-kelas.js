@@ -443,19 +443,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!Array.isArray(rows)) return;
 
       const targetName = String((userObj && userObj.name) || storedUser.name || '').trim().toLowerCase();
+            const emailPrefix = targetEmail.split('@')[0];
       let myRows = rows.filter(
         (r) => String(r.studentEmail || '').trim().toLowerCase() === targetEmail
       );
-      if (myRows.length === 0 && targetName) {
-        myRows = rows.filter(
-          (r) => String(r.studentName || '').trim().toLowerCase() === targetName
-        );
+      if (myRows.length === 0 || !myRows.some((r) => String(r.grade || '').trim() !== '')) {
+        const fuzzyRows = rows.filter((r) => {
+          const rEmail = String(r.studentEmail || '').trim().toLowerCase();
+          const rName = String(r.studentName || '').trim().toLowerCase().replace(/\s+/g, '');
+          return (
+            (emailPrefix && rEmail.startsWith(emailPrefix)) ||
+            (emailPrefix && rName.includes(emailPrefix)) ||
+            (targetName && String(r.studentName || '').trim().toLowerCase() === targetName)
+          );
+        });
+        if (fuzzyRows.length > 0) myRows = fuzzyRows;
       }
       if (myRows.length === 0) return null;
 
       // Prioritaskan baris yang sudah diberi nilai, jika belum ada ambil yang paling baru
       const mine = myRows.find((r) => String(r.grade || '').trim() !== '') || myRows[myRows.length - 1];
-      alert(`DEBUG HP:\nEmail: ${targetEmail}\nNama: ${targetName}\nTotal baris: ${rows.length}\nCocok: ${myRows.length}\nGrade: ${mine ? mine.grade : 'KOSONG'}`);
 
 
          if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
