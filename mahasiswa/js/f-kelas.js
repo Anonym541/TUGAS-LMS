@@ -1232,24 +1232,65 @@ document.addEventListener('DOMContentLoaded', async () => {
     stopQuizTimer();
     quizCountdownInterval = setInterval(tickTimer, 1000);
   }
-  window.openDataUrlInNewTab = function (dataUrl, fileName) {
-    try {
-      const parts = dataUrl.split(',');
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
-      const byteStr = atob(parts[1] || '');
-      const u8 = new Uint8Array(byteStr.length);
-      for (let i = 0; i < byteStr.length; i++) u8[i] = byteStr.charCodeAt(i);
-      const blob = new Blob([u8], { type: mime });
-      const blobUrl = URL.createObjectURL(blob);
-      window.open(blobUrl, '_blank', 'noopener,noreferrer');
-    } catch (_) {
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = fileName || 'lampiran';
-      a.click();
+  window.openFilePreviewModal = function (rawUrl, fileName) {
+    const safeName = fileName || 'lampiran';
+    let displayUrl = rawUrl || '#';
+    let isData = String(rawUrl || '').startsWith('data:');
+    let isImage = /^data:image\//i.test(rawUrl) || /\.(png|jpe?g|gif|webp)$/i.test(safeName);
+    let isPdf = /^data:application\/pdf/i.test(rawUrl) || /\.pdf$/i.test(safeName);
+
+    // Konversi data: URL ke Blob URL agar tidak diblokir iframe Chrome
+    if (isData) {
+      try {
+        const parts = rawUrl.split(',');
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+        const byteStr = atob(parts[1] || '');
+        const u8 = new Uint8Array(byteStr.length);
+        for (let i = 0; i < byteStr.length; i++) u8[i] = byteStr.charCodeAt(i);
+        const blob = new Blob([u8], { type: mime });
+        displayUrl = URL.createObjectURL(blob);
+      } catch (_) {}
     }
+
+    // Hapus modal lama jika masih ada
+    const oldModal = document.getElementById('lmsFilePreviewModal');
+    if (oldModal) oldModal.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'lmsFilePreviewModal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+    let contentHtml = '';
+    if (isImage) {
+      contentHtml = `<div style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#1e293b;padding:12px;">
+        <img src="${displayUrl}" alt="${safeName}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;">
+      </div>`;
+    } else if (isPdf) {
+      contentHtml = `<iframe src="${displayUrl}" style="flex:1;width:100%;border:0;background:#334155;"></iframe>`;
+    } else {
+      contentHtml = `<iframe src="${displayUrl}" style="flex:1;width:100%;border:0;background:#fff;"></iframe>`;
+    }
+
+    modal.innerHTML = `
+      <div style="width:100%;max-width:1200px;height:90vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#fff;">
+          <b style="font-size:15px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:12px;">${safeName}</b>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            <a href="${rawUrl}" download="${safeName}" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">Unduh File</a>
+            <button type="button" id="closeLmsPreviewBtn" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Tutup</button>
+          </div>
+        </div>
+        ${contentHtml}
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    const closeModal = () => modal.remove();
+    modal.querySelector('#closeLmsPreviewBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   };
+
 
   // VIEW 2: HALAMAN DETAIL MATERI, TUGAS & DISKUSI
   async function renderDetailPage(meetingId) {
@@ -1339,8 +1380,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? `<div class="empty-attach-box">${expired && !subState.submitted ? 'Tidak ada tugas yang dikumpulkan sebelum batas waktu.' : 'Belum ada file atau tautan yang dilampirkan.'}</div>`
       : `<div class="attached-items-list">` + subState.items.map((item, idx) => `
           <div class="attached-item">
-            <a href="${item.url || '#'}" ${item.url && item.url.startsWith('data:') ? `onclick="event.preventDefault();window.openDataUrlInNewTab(this.getAttribute('href'), '${String(item.name || 'lampiran').replace(/'/g, '')}');"` : (item.url && item.url !== '#' ? 'target="_blank" rel="noopener"' : '')} style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0;">
-              ${renderAttachmentLeading(item)}
+           <a href="${item.url || '#'}" ${item.url && item.url.startsWith('data:') ? `onclick="event.preventDefault();window.openFilePreviewModal(this.getAttribute('href'), '${String(item.name || 'lampiran').replace(/'/g, '')}');"` : (item.url && item.url !== '#' ? 'target="_blank" rel="noopener"' : '')} style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0;">
+            ${renderAttachmentLeading(item)}
               <div class="att-meta">
                 <b>${item.name}</b>
                 <small>${item.subtitle}</small>
