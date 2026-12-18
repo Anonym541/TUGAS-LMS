@@ -371,10 +371,61 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (Array.isArray(parsed)) customClasses = parsed;
     } catch (_) {}
 
+    // Ambil semua custom-classes dari TiDB Cloud agar HP & laptop selalu sinkron
+    try {
+      const resCls = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
+      if (resCls.ok) {
+        const dbCustom = await resCls.json();
+        if (Array.isArray(dbCustom)) {
+          const mapCls = new Map(customClasses.map((c) => [String(c.id), c]));
+          dbCustom.forEach((c) => {
+            mapCls.set(String(c.id), {
+              id: String(c.id),
+              name: c.name,
+              code: c.code || 'TRPL 2024',
+              teacher: c.teacher || 'Erwin Pebriansyah',
+              students: c.students || 35,
+              bannerTheme: c.bannerTheme || ''
+            });
+          });
+          customClasses = Array.from(mapCls.values());
+          localStorage.setItem('lms_custom_classes_v1', JSON.stringify(customClasses));
+        }
+      }
+    } catch (_) {}
+
     let itemsStore = {};
     try {
       const parsed = JSON.parse(localStorage.getItem('lms_class_items_v1') || '{}');
       if (parsed && typeof parsed === 'object') itemsStore = parsed;
+    } catch (_) {}
+
+    // Ambil konten pertemuan/modul/quiz/diskusi kelas ini dari TiDB Cloud
+    try {
+      const resItems = await fetch(`${API_BASE_URL}/api/lms/class-items/${encodeURIComponent(kelasId)}`);
+      if (resItems.ok) {
+        const dbItems = await resItems.json();
+        if (Array.isArray(dbItems) && dbItems.length > 0) {
+          const mappedItems = dbItems.map((it) => {
+            let attachment = null;
+            let quizConfig = null;
+            try { if (it.attachmentJson) attachment = JSON.parse(it.attachmentJson); } catch (_) {}
+            try { if (it.quizConfigJson) quizConfig = JSON.parse(it.quizConfigJson); } catch (_) {}
+            return {
+              id: String(it.id),
+              type: it.type || 'Modul',
+              title: it.title || '',
+              description: it.description || '',
+              deadlineRaw: it.deadlineRaw || '',
+              note: it.note || 'Tanpa batas waktu',
+              attachment,
+              quizConfig
+            };
+          });
+          itemsStore[kelasId] = mappedItems;
+          localStorage.setItem('lms_class_items_v1', JSON.stringify(itemsStore));
+        }
+      }
     } catch (_) {}
 
     const matchedCustomClass = customClasses.find((c) => String(c.id) === String(kelasId));

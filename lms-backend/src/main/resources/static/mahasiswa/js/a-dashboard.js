@@ -1,4 +1,6 @@
-const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:8080'
+  : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const sidebar = document.getElementById('sidebar');
@@ -77,7 +79,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   cardTugasBelum?.addEventListener('click', goToPendingTaskCourse);
 
-  // 5. Sinkronkan Kelas Baru Buatan Dosen (Backend API + localStorage)
+  // 5. Sinkronkan Kelas Baru Buatan Dosen (TiDB Cloud + localStorage)
   async function syncDosenClassesToMahasiswa() {
     const gridEl = document.getElementById('coursesGrid');
     const sidebarEl = document.getElementById('sidebarCourses');
@@ -91,7 +93,32 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (Array.isArray(parsed)) mergedClasses = [...parsed];
     } catch (_) {}
 
-    // Ambil dari backend Spring Boot jika aktif
+    // Ambil semua custom-classes dari TiDB Cloud (tanpa syarat userObj.id agar tampil di HP & semua akun)
+    try {
+      const resCustom = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
+      if (resCustom.ok) {
+        const dbCustom = await resCustom.json();
+        if (Array.isArray(dbCustom)) {
+          const seenIds = new Set(mergedClasses.map((c) => String(c.id)));
+          dbCustom.forEach((item) => {
+            if (!seenIds.has(String(item.id))) {
+              seenIds.add(String(item.id));
+              mergedClasses.push({
+                id: String(item.id),
+                name: item.name,
+                code: item.code || 'TRPL 2024',
+                teacher: item.teacher || 'Dosen Pengampu',
+                students: item.students || 35,
+                bannerTheme: item.bannerTheme || 'variant-2'
+              });
+            }
+          });
+          localStorage.setItem('lms_custom_classes_v1', JSON.stringify(mergedClasses));
+        }
+      }
+    } catch (_) {}
+
+    // Ambil juga dari relasi kelas mahasiswa jika ada userObj.id
     try {
       if (userObj && userObj.id) {
         const res = await fetch(`${API_BASE_URL}/api/lms/classes/mahasiswa/${userObj.id}`);

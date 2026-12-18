@@ -103,7 +103,7 @@
       }
     }
 
-    // 2. Ambil daftar pengumpulan mahasiswa dari database pada pertemuan yang dibuka
+    // 2. Ambil daftar pengumpulan mahasiswa dari database (dengan deduplikasi ID terbaru)
     async function loadSubmissionsFromBackend(classId, itemId) {
       BACKEND_SUBMISSIONS_CACHE = [];
       try {
@@ -115,7 +115,16 @@
         const rows = await res.json();
         if (!Array.isArray(rows)) return;
 
-        BACKEND_SUBMISSIONS_CACHE = rows.map((row) => {
+        const dedupMap = new Map();
+        rows.forEach((row) => {
+          const emailKey = String(row.studentEmail || row.studentName || row.id).trim().toLowerCase();
+          const prev = dedupMap.get(emailKey);
+          if (!prev || Number(row.id) > Number(prev.id)) {
+            dedupMap.set(emailKey, row);
+          }
+        });
+
+        BACKEND_SUBMISSIONS_CACHE = Array.from(dedupMap.values()).map((row) => {
           let parsedAtts = [];
           try {
             const rawArr = JSON.parse(row.attachmentsJson || '[]');
@@ -145,6 +154,62 @@
       } catch (err) {
         console.warn('Gagal memuat daftar pengumpulan dari backend:', err);
       }
+    }
+
+    // 3. Muat custom classes dari TiDB Cloud agar tersedia di semua perangkat
+    async function loadCustomClassesFromBackend() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
+        if (res.ok) {
+          const dbCustom = await res.json();
+          if (Array.isArray(dbCustom)) {
+            const localMap = new Map(readArr(CUSTOM_CLASSES_KEY).map((c) => [String(c.id), c]));
+            dbCustom.forEach((c) => {
+              localMap.set(String(c.id), {
+                id: String(c.id),
+                name: c.name,
+                code: c.code || 'TRPL 2024 A',
+                courseCode: c.courseCode || 'TRPL-315 · 3 SKS',
+                students: c.students || 35,
+                teacher: c.teacher || 'Erwin Pebriansyah',
+                bannerTheme: c.bannerTheme || ''
+              });
+            });
+            localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(Array.from(localMap.values())));
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 4. Muat konten pertemuan/modul/quiz/diskusi dari TiDB Cloud per kelas
+    async function loadClassItemsFromBackend(classId) {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/lms/class-items/${encodeURIComponent(classId)}`);
+        if (res.ok) {
+          const dbItems = await res.json();
+          if (Array.isArray(dbItems) && dbItems.length > 0) {
+            const store = readObj(CLASS_ITEMS_KEY);
+            const mapped = dbItems.map((it) => {
+              let attachment = null;
+              let quizConfig = null;
+              try { if (it.attachmentJson) attachment = JSON.parse(it.attachmentJson); } catch (_) {}
+              try { if (it.quizConfigJson) quizConfig = JSON.parse(it.quizConfigJson); } catch (_) {}
+              return {
+                id: String(it.id),
+                type: it.type || 'Modul',
+                title: it.title || '',
+                description: it.description || '',
+                deadlineRaw: it.deadlineRaw || '',
+                note: it.note || 'Tanpa batas waktu',
+                attachment,
+                quizConfig
+              };
+            });
+            store[classId] = mapped;
+            localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+          }
+        }
+      } catch (_) {}
     }
 
     function getAllClasses() {
@@ -644,8 +709,9 @@
       document.getElementById('userDisplayName').textContent = savedName;
       document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
 
-      // Muat daftar akun mahasiswa asli (email & nama) dari database
+      // Muat daftar akun mahasiswa & kelas custom dari TiDB Cloud
       await loadRealStudentsFromBackend();
+      await loadCustomClassesFromBackend();
 
       const allClasses = getAllClasses();
       const sidebarList = document.getElementById('sidebarClassList');
@@ -742,6 +808,9 @@
         return;
       }
 
+      // Sinkronkan konten kelas aktif dari TiDB Cloud
+      await loadClassItemsFromBackend(activeClass.id);
+
       document.getElementById('breadcrumbClassName').textContent = activeClass.name;
       document.title = `${activeClass.name} | Ruang Kelas Dosen`;
 
@@ -765,9 +834,7 @@
         return store[activeClass.id];
       };
 
-      // =========================================================================
-      // MODE DETAIL PERTEMUAN (2 Kolom + Tempat Pengumpulan Mahasiswa Real-Time)
-      // =========================================================================
+      // MODE DETAIL PERTEMUAN
       const activePertemuan = pertemuanId
         ? getClassItemsList().find((x) => String(x.id) === String(pertemuanId))
         : null;
@@ -929,7 +996,6 @@
             </div>
 
             <div class="detail-split-grid">
-              <!-- KOLOM KIRI: DETAIL PERTEMUAN / MODUL -->
               <div class="detail-card-box detail-left-accent">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
                   <div>
@@ -948,7 +1014,6 @@
                 ${fileInfo}
               </div>
 
-              <!-- KOLOM KANAN: PENGUMPULAN MAHASISWA -->
               <div class="detail-card-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--navy);">Pengumpulan Mahasiswa</h3>
@@ -964,7 +1029,7 @@
 
                 <div class="sub-toolbar">
                   <input type="text" id="subSearchInput" class="sub-search-input"
-                         placeholder="🔍 Cari nama atau email mahasiswa..."
+                         placeholder="Cari nama atau email mahasiswa..."
                          value="${escapeHtml(subSearchQuery)}">
 
                   <div class="sub-filter-row">
@@ -1088,9 +1153,7 @@
         return;
       }
 
-      // =========================================================================
       // MODE DAFTAR PERTEMUAN DALAM KELAS
-      // =========================================================================
       const renderWorkspace = () => {
         const items = getClassItemsList();
         const filtered = currentFilter === 'Semua'
@@ -1331,11 +1394,16 @@
           });
         });
 
-        // Hapus Item
+        // Hapus Item (TiDB Cloud + localStorage)
         mainContent.querySelectorAll('.btn-delete-item').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             closeAllDropdowns();
             const itemId = btn.getAttribute('data-item-id');
+            try {
+              await fetch(`${API_BASE_URL}/api/lms/class-items/${encodeURIComponent(itemId)}`, {
+                method: 'DELETE'
+              });
+            } catch (_) {}
             const store = readObj(CLASS_ITEMS_KEY);
             store[activeClass.id] = getClassItemsList().filter((x) => String(x.id) !== String(itemId));
             localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
@@ -1353,10 +1421,16 @@
           document.getElementById('editModal').classList.add('active');
         });
 
-        // Hapus Kelas
-        document.getElementById('deleteThisClassBtn')?.addEventListener('click', () => {
+        // Hapus Kelas (TiDB Cloud + localStorage)
+        document.getElementById('deleteThisClassBtn')?.addEventListener('click', async () => {
           closeAllDropdowns();
           if (!confirm(`Hapus kelas "${activeClass.name}"?`)) return;
+
+          try {
+            await fetch(`${API_BASE_URL}/api/lms/custom-classes/${encodeURIComponent(activeClass.id)}`, {
+              method: 'DELETE'
+            });
+          } catch (_) {}
 
           const hidden = readArr(HIDDEN_CLASSES_KEY);
           if (!hidden.map(String).includes(String(activeClass.id))) {
@@ -1374,7 +1448,7 @@
         document.getElementById('itemModal').classList.remove('active');
       });
 
-      document.getElementById('saveItemBtn')?.addEventListener('click', () => {
+      document.getElementById('saveItemBtn')?.addEventListener('click', async () => {
         const editingId = document.getElementById('editingItemId').value;
         const type = document.getElementById('itemType').value;
         const title = document.getElementById('itemTitle').value.trim();
@@ -1404,6 +1478,7 @@
         const formattedDeadline = deadlineRaw ? formatIndonesianDate(deadlineRaw) : 'Tanpa batas waktu';
         const store = readObj(CLASS_ITEMS_KEY);
         const list = getClassItemsList();
+        const itemId = editingId || ('itm-' + Date.now());
 
         const payload = {
           type,
@@ -1415,13 +1490,32 @@
           quizConfig
         };
 
+        // Simpan ke TiDB Cloud via /api/lms/class-items
+        try {
+          await fetch(`${API_BASE_URL}/api/lms/class-items`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: itemId,
+              classId: String(activeClass.id),
+              type,
+              title,
+              description,
+              deadlineRaw,
+              note: formattedDeadline,
+              attachmentJson: currentAttachment ? JSON.stringify(currentAttachment) : '',
+              quizConfigJson: quizConfig ? JSON.stringify(quizConfig) : ''
+            })
+          });
+        } catch (_) {}
+
         if (editingId) {
           store[activeClass.id] = list.map((it) =>
             String(it.id) === String(editingId) ? { ...it, ...payload } : it
           );
         } else {
           store[activeClass.id] = [
-            { id: 'itm-' + Date.now(), ...payload },
+            { id: itemId, ...payload },
             ...list
           ];
         }
@@ -1435,7 +1529,7 @@
         document.getElementById('editModal').classList.remove('active');
       });
 
-      document.getElementById('saveEditBtn')?.addEventListener('click', () => {
+      document.getElementById('saveEditBtn')?.addEventListener('click', async () => {
         const name = document.getElementById('editName').value.trim();
         const courseCode = document.getElementById('editCourseCode').value.trim();
         const code = document.getElementById('editCode').value.trim();
@@ -1450,6 +1544,14 @@
         activeClass.courseCode = courseCode;
         activeClass.code = code;
         activeClass.students = students;
+
+        try {
+          await fetch(`${API_BASE_URL}/api/lms/custom-classes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(activeClass)
+          });
+        } catch (_) {}
 
         const custom = readArr(CUSTOM_CLASSES_KEY);
         const idx = custom.findIndex((c) => String(c.id) === String(activeClass.id));

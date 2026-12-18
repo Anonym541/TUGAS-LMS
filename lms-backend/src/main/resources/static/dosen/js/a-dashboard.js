@@ -1,4 +1,6 @@
-const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:8080'
+  : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
 const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
 const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';
@@ -189,8 +191,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('editNamaKelas')?.focus();
   };
 
-  const handleDeleteClass = (cls) => {
+  const handleDeleteClass = async (cls) => {
     if (!confirm(`Hapus kelas "${cls.name}"?`)) return;
+
+    // Hapus juga dari TiDB Cloud
+    try {
+      await fetch(`${API_BASE_URL}/api/lms/custom-classes/${encodeURIComponent(cls.id)}`, {
+        method: 'DELETE'
+      });
+    } catch (_) {}
 
     if (cls.isDefault) {
       const hiddenList = readJsonArray(HIDDEN_CLASSES_STORAGE_KEY);
@@ -288,32 +297,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateStats(allClasses);
   };
 
-  // Sinkronkan kelas dari database Spring Boot (jika backend aktif)
+  // Sinkronkan kelas custom langsung dari TiDB Cloud
   try {
-    if (userObj && userObj.id) {
-      const res = await fetch(`${API_BASE_URL}/api/lms/classes/dosen/${userObj.id}`);
-      if (res.ok) {
-        const dbClasses = await res.json();
-        if (Array.isArray(dbClasses) && dbClasses.length > 0) {
-          const existingLocal = readJsonArray(CUSTOM_CLASSES_STORAGE_KEY);
-          const localMap = new Map(existingLocal.map((c) => [String(c.id), c]));
-
-          dbClasses.forEach((dbCls) => {
-            const strId = String(dbCls.id);
-            if (!localMap.has(strId)) {
-              localMap.set(strId, {
-                id: strId,
-                name: dbCls.namaKelas,
-                code: dbCls.semester || 'TRPL 2024',
-                courseCode: dbCls.kodeKelas || 'TRPL-315',
-                teacher: savedName,
-                students: 35,
-                bannerTheme: 'variant-2'
-              });
-            }
+    const res = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
+    if (res.ok) {
+      const dbCustom = await res.json();
+      if (Array.isArray(dbCustom)) {
+        const localMap = new Map(readJsonArray(CUSTOM_CLASSES_STORAGE_KEY).map((c) => [String(c.id), c]));
+        dbCustom.forEach((dbCls) => {
+          localMap.set(String(dbCls.id), {
+            id: String(dbCls.id),
+            name: dbCls.name,
+            code: dbCls.code || 'TRPL 2024 A',
+            courseCode: dbCls.courseCode || 'TRPL-315 · 3 SKS',
+            students: dbCls.students || 35,
+            teacher: dbCls.teacher || savedName,
+            bannerTheme: dbCls.bannerTheme || ''
           });
-          writeCustomClasses(Array.from(localMap.values()));
-        }
+        });
+        writeCustomClasses(Array.from(localMap.values()));
       }
     }
   } catch (_) {}
@@ -340,30 +342,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    let generatedId = 'cls-' + Date.now();
-
-    // Kirim ke backend Spring Boot agar langsung masuk database & akun mahasiswa
-    try {
-      if (userObj && userObj.id) {
-        const res = await fetch(`${API_BASE_URL}/api/lms/classes`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            kodeKelas: `${kode.split('·')[0].trim()}-${Date.now() % 1000}`,
-            namaKelas: nama,
-            dosenId: userObj.id,
-            semester: rombel
-          })
-        });
-        if (res.ok) {
-          const savedDb = await res.json();
-          if (savedDb && savedDb.id) generatedId = String(savedDb.id);
-        }
-      }
-    } catch (_) {}
-
     const newClassObj = {
-      id: generatedId,
+      id: 'cls-' + Date.now(),
       name: nama,
       code: rombel,
       courseCode: kode,
@@ -371,6 +351,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       students: mhs,
       bannerTheme: tema
     };
+
+    // Simpan ke TiDB Cloud via /api/lms/custom-classes
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/lms/custom-classes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newClassObj)
+      });
+      if (res.ok) {
+        const savedDb = await res.json();
+        if (savedDb && savedDb.id) newClassObj.id = String(savedDb.id);
+      }
+    } catch (_) {}
 
     const nextCustom = [newClassObj, ...readJsonArray(CUSTOM_CLASSES_STORAGE_KEY)];
     writeCustomClasses(nextCustom);
@@ -385,7 +378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (e.target === editModal) editModal.classList.remove('active');
   });
 
-  saveEditBtn?.addEventListener('click', () => {
+  saveEditBtn?.addEventListener('click', async () => {
     const targetId = document.getElementById('editClassId').value;
     const nama = document.getElementById('editNamaKelas').value.trim();
     const kode = document.getElementById('editKodeMk').value.trim() || 'TRPL-315 · 3 SKS';
@@ -414,6 +407,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       subtitle: `${mhs} Mahasiswa · Pertemuan 1: Pengenalan Modul`,
       bannerTheme: tema
     };
+
+    // Sinkronkan update kelas ke TiDB Cloud
+    try {
+      await fetch(`${API_BASE_URL}/api/lms/custom-classes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedObj)
+      });
+    } catch (_) {}
 
     if (foundIndex >= 0) {
       existingCustom[foundIndex] = updatedObj;

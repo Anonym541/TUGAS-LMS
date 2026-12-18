@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,21 +19,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.lms_poltekcwe.lms_backend.entity.Assignment;
 import com.lms_poltekcwe.lms_backend.entity.ClassEnrollment;
+import com.lms_poltekcwe.lms_backend.entity.ClassItem;
+import com.lms_poltekcwe.lms_backend.entity.CustomClass;
 import com.lms_poltekcwe.lms_backend.entity.Discussion;
 import com.lms_poltekcwe.lms_backend.entity.LmsClass;
 import com.lms_poltekcwe.lms_backend.entity.Quiz;
+import com.lms_poltekcwe.lms_backend.entity.Submission;
 import com.lms_poltekcwe.lms_backend.entity.User;
 import com.lms_poltekcwe.lms_backend.entity.WeeklyModule;
 import com.lms_poltekcwe.lms_backend.repository.AssignmentRepository;
 import com.lms_poltekcwe.lms_backend.repository.ClassEnrollmentRepository;
+import com.lms_poltekcwe.lms_backend.repository.ClassItemRepository;
+import com.lms_poltekcwe.lms_backend.repository.CustomClassRepository;
 import com.lms_poltekcwe.lms_backend.repository.DiscussionRepository;
 import com.lms_poltekcwe.lms_backend.repository.LmsClassRepository;
 import com.lms_poltekcwe.lms_backend.repository.QuizRepository;
+import com.lms_poltekcwe.lms_backend.repository.SubmissionRepository;
 import com.lms_poltekcwe.lms_backend.repository.UserRepository;
 import com.lms_poltekcwe.lms_backend.repository.WeeklyModuleRepository;
-import com.lms_poltekcwe.lms_backend.entity.Submission;
-import com.lms_poltekcwe.lms_backend.repository.SubmissionRepository;
-
 
 @RestController
 @RequestMapping("/api/lms")
@@ -59,9 +63,15 @@ public class LmsContentController {
 
     @Autowired
     private UserRepository userRepo;
-        @Autowired
+
+    @Autowired
     private SubmissionRepository submissionRepo;
 
+    @Autowired
+    private CustomClassRepository customClassRepo;
+
+    @Autowired
+    private ClassItemRepository classItemRepo;
 
     // 1. DOSEN MEMBUAT KELAS BARU
     @PostMapping("/classes")
@@ -180,23 +190,29 @@ public class LmsContentController {
         return ResponseEntity.ok(students);
     }
 
-        // 10. MAHASISWA MENGUMPULKAN TUGAS (SIMPAN / UPDATE KE TIDB)
+    // 10. MAHASISWA MENGUMPULKAN TUGAS (SIMPAN / UPDATE KE TIDB + HAPUS DUPLIKAT)
     @PostMapping("/submissions")
     public ResponseEntity<?> submitWork(@RequestBody Map<String, Object> payload) {
         String classId = String.valueOf(payload.getOrDefault("classId", ""));
         String itemId = String.valueOf(payload.getOrDefault("itemId", ""));
         String email = String.valueOf(payload.getOrDefault("studentEmail", "")).trim();
         String name = String.valueOf(payload.getOrDefault("studentName", email)).trim();
+        String status = String.valueOf(payload.getOrDefault("status", "Diserahkan")).trim();
 
-        Submission sub = submissionRepo
-                .findByClassIdAndItemIdAndStudentEmailIgnoreCase(classId, itemId, email)
-                .orElse(new Submission());
+        List<Submission> existingList = submissionRepo.findByClassIdAndItemId(classId, itemId).stream()
+                .filter(s -> s.getStudentEmail() != null && s.getStudentEmail().trim().equalsIgnoreCase(email))
+                .toList();
+
+        Submission sub = existingList.isEmpty() ? new Submission() : existingList.get(0);
+        if (existingList.size() > 1) {
+            submissionRepo.deleteAll(existingList.subList(1, existingList.size()));
+        }
 
         sub.setClassId(classId);
         sub.setItemId(itemId);
         sub.setStudentEmail(email);
         sub.setStudentName(name);
-        sub.setStatus("Diserahkan");
+        sub.setStatus(status);
         sub.setSubmittedAt(String.valueOf(payload.getOrDefault("submittedAt", "Baru saja")));
         sub.setAnswerText(String.valueOf(payload.getOrDefault("answerText", "")));
         sub.setAttachmentsJson(String.valueOf(payload.getOrDefault("attachmentsJson", "[]")));
@@ -219,4 +235,55 @@ public class LmsContentController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    // =========================================================================
+    // 13. SINKRONISASI KELAS CUSTOM (HP <-> LAPTOP <-> DOSEN <-> MAHASISWA)
+    // =========================================================================
+    @GetMapping("/custom-classes")
+    public ResponseEntity<List<CustomClass>> getAllCustomClasses() {
+        return ResponseEntity.ok(customClassRepo.findAll());
+    }
+
+    @PostMapping("/custom-classes")
+    public ResponseEntity<CustomClass> saveCustomClass(@RequestBody CustomClass customClass) {
+        if (customClass.getId() == null || customClass.getId().isBlank()) {
+            customClass.setId("cls-" + System.currentTimeMillis());
+        }
+        return ResponseEntity.ok(customClassRepo.save(customClass));
+    }
+
+    @DeleteMapping("/custom-classes/{id}")
+    public ResponseEntity<?> deleteCustomClass(@PathVariable String id) {
+        if (customClassRepo.existsById(id)) {
+            customClassRepo.deleteById(id);
+        }
+        List<ClassItem> items = classItemRepo.findByClassId(id);
+        if (!items.isEmpty()) {
+            classItemRepo.deleteAll(items);
+        }
+        return ResponseEntity.ok(Map.of("deleted", true, "id", id));
+    }
+
+    // =========================================================================
+    // 14. SINKRONISASI KONTEN PERTEMUAN / MODUL / QUIZ / DISKUSI PER KELAS
+    // =========================================================================
+    @GetMapping("/class-items/{classId}")
+    public ResponseEntity<List<ClassItem>> getClassItems(@PathVariable String classId) {
+        return ResponseEntity.ok(classItemRepo.findByClassId(classId));
+    }
+
+    @PostMapping("/class-items")
+    public ResponseEntity<ClassItem> saveClassItem(@RequestBody ClassItem item) {
+        if (item.getId() == null || item.getId().isBlank()) {
+            item.setId("itm-" + System.currentTimeMillis());
+        }
+        return ResponseEntity.ok(classItemRepo.save(item));
+    }
+
+    @DeleteMapping("/class-items/{id}")
+    public ResponseEntity<?> deleteClassItem(@PathVariable String id) {
+        if (classItemRepo.existsById(id)) {
+            classItemRepo.deleteById(id);
+        }
+        return ResponseEntity.ok(Map.of("deleted", true, "id", id));
+    }
 }
