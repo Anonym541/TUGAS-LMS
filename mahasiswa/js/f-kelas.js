@@ -1273,7 +1273,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     modal.innerHTML = `
-      <div style="width:100%;max-width:1200px;height:90vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
+      <div style="width:100%;width:100%;height:90vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#fff;">
           <b style="font-size:15px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:12px;">${safeName}</b>
           <div style="display:flex;gap:8px;flex-shrink:0;">
@@ -1286,9 +1286,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
 
     document.body.appendChild(modal);
-    const closeModal = () => modal.remove();
+    const closeModal = (e) => {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      modal.remove();
+      if (detailView) detailView.style.display = 'block';
+    };
     modal.querySelector('#closeLmsPreviewBtn').addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal(e);
+    });
+
   };
 
 
