@@ -455,7 +455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    // Hanya panggil endpoint legacy jika kelasId berupa angka murni (cegah error MethodArgumentTypeMismatchException)
+    // Hanya panggil endpoint legacy jika kelasId berupa angka murni
     if (/^\d+$/.test(String(kelasId))) {
       try {
         const res = await fetch(`${API_BASE_URL}/api/lms/classes/${encodeURIComponent(kelasId)}/content`);
@@ -684,9 +684,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      return res.ok;
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        alert(`Gagal simpan ke server (HTTP ${res.status}):\n${errText.slice(0, 200)}`);
+        return false;
+      }
+      return true;
     } catch (err) {
-      console.warn('Gagal mengirim pengumpulan ke backend TiDB:', err);
+      alert(`Koneksi ke backend gagal: ${err.message}`);
       return false;
     }
   }
@@ -746,7 +752,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     );
   }
 
-  // KOMPRES FOTO OTOMATIS (AGAR FOTO GALERI HP/LAPTOP 5MB+ PASTI BISA MASUK TIDB CLOUD)
+  // KOMPRES FOTO OTOMATIS (HANYA UNTUK GAMBAR > 500 KB)
   function compressImageToDataUrl(file, maxWidth = 1280, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -800,18 +806,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         let dataUrl = '';
         let subtitle = '';
 
-        if (isImage) {
-          // Kompres semua gambar agar selalu ringan & pasti masuk TiDB Cloud
-          dataUrl = await compressImageToDataUrl(f, 1280, 0.78);
-          const approxKB = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
-          subtitle = `Foto · ${approxKB} KB (terkompres)`;
+        if (isImage && f.size > 500 * 1024) {
+          // Kompres otomatis HANYA jika ukuran gambar > 500 KB
+          try {
+            dataUrl = await compressImageToDataUrl(f, 1280, 0.78);
+            const approxKB = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+            subtitle = `Foto · ${approxKB} KB (terkompres)`;
+          } catch (_) {
+            // Fallback langsung baca file asli jika canvas gagal
+            dataUrl = await fileToDataUrl(f);
+            subtitle = `Foto · ${Math.max(1, Math.round(f.size / 1024))} KB`;
+          }
         } else if (f.size <= 3.5 * 1024 * 1024) {
-          // PDF / dokumen <= 3.5 MB langsung disimpan sebagai base64 ke TiDB
+          // Gambar <= 500 KB & dokumen <= 3.5 MB langsung dibaca apa adanya
           dataUrl = await fileToDataUrl(f);
           const sizeKB = Math.max(1, Math.round(f.size / 1024));
-          subtitle = `File Perangkat · ${sizeKB} KB`;
+          subtitle = isImage ? `Foto · ${sizeKB} KB` : `File Perangkat · ${sizeKB} KB`;
         } else {
-          alert(`File "${f.name}" terlalu besar (${(f.size / 1024 / 1024).toFixed(1)} MB). Maksimal 3.5 MB untuk dokumen PDF/Office.`);
+          alert(`File "${f.name}" terlalu besar (${(f.size / 1024 / 1024).toFixed(1)} MB). Maksimal 3.5 MB.`);
           continue;
         }
 
@@ -829,9 +841,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (addedCount > 0) {
-      localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
-      await syncSubmissionToBackend(currentMeetingId, state);
-      renderDetailPage(currentMeetingId);
+      const ok = await syncSubmissionToBackend(currentMeetingId, state);
+      if (ok) {
+        localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
+        renderDetailPage(currentMeetingId);
+      }
     }
   }
 
@@ -895,7 +909,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="lms-dz-area" id="lmsDzArea">
           <div class="lms-dz-icon">📁</div>
           <div class="lms-dz-title">Drag & Drop file di sini</div>
-          <div class="lms-dz-sub">Foto dari galeri (otomatis dikompres) atau PDF/dokumen (maks 3.5 MB)</div>
+          <div class="lms-dz-sub">Foto dari galeri atau PDF/dokumen (maks 3.5 MB)</div>
           <button type="button" class="lms-dz-btn" id="lmsDzChooseBtn">Choose File</button>
           <input type="file" id="lmsDzFileInput" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.java,.py" style="display:none;">
         </div>
@@ -927,7 +941,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const handleFiles = async (files) => {
       if (!files || files.length === 0) return;
-      statusEl.textContent = 'Mengompres & mengunggah ke server...';
+      statusEl.textContent = 'Mengunggah ke server...';
       await processAndAttachFiles(files);
       closeDz();
     };
@@ -1799,8 +1813,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         btn.disabled = true;
         btn.textContent = '...';
-        localStorage.setItem(getSubStorageKey(m.id), JSON.stringify(state));
-        await syncSubmissionToBackend(m.id, state);
+        const ok = await syncSubmissionToBackend(m.id, state);
+        if (ok) {
+          localStorage.setItem(getSubStorageKey(m.id), JSON.stringify(state));
+        }
         renderDetailPage(m.id);
       });
     });
@@ -1853,8 +1869,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         submitWorkBtn.disabled = true;
         submitWorkBtn.textContent = state.submitted ? 'Mengirim ke Server...' : 'Membatalkan...';
 
-        await syncSubmissionToBackend(m.id, state);
-        saveSubmissionState(m.id, state);
+        const ok = await syncSubmissionToBackend(m.id, state);
+        if (ok) {
+          saveSubmissionState(m.id, state);
+        } else {
+          renderDetailPage(m.id);
+        }
       });
     }
   }
@@ -1965,8 +1985,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         url: btn.dataset.driveUrl
       });
       modal.classList.remove('open');
-      localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
-      await syncSubmissionToBackend(currentMeetingId, state);
+      const ok = await syncSubmissionToBackend(currentMeetingId, state);
+      if (ok) {
+        localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
+      }
       renderDetailPage(currentMeetingId);
     });
   });
@@ -1985,8 +2007,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.items.push({ type: 'drive', name: 'Lampiran Google Drive', subtitle: driveUrl, url: driveUrl });
     }
     modal.classList.remove('open');
-    localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
-    await syncSubmissionToBackend(currentMeetingId, state);
+    const ok = await syncSubmissionToBackend(currentMeetingId, state);
+    if (ok) {
+      localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
+    }
     renderDetailPage(currentMeetingId);
   });
 
