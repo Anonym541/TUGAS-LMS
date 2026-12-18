@@ -242,9 +242,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </svg>
               </button>
               <div class="kebab-menu">
+                <button type="button" class="kebab-item btn-share-class">Link & PIN Kelas</button>
                 <button type="button" class="kebab-item btn-edit-class">Edit Kelas</button>
                 <button type="button" class="kebab-item danger btn-delete-class">Hapus Kelas</button>
               </div>
+
             </div>
           </div>
           <span>${cls.courseCode || 'TRPL-315 · 3 SKS'} · ${cls.code || 'TRPL 2024 A'}</span>
@@ -266,6 +268,66 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.querySelectorAll('.kebab-menu.open').forEach((m) => m.classList.remove('open'));
         if (!isOpen) kebabMenu.classList.add('open');
       });
+
+            const shareBtn = article.querySelector('.btn-share-class');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const pinKey = `lms_class_pin_${cls.id}`;
+          let currentPin = cls.pin || localStorage.getItem(pinKey) || '';
+          const joinUrl = `${window.location.origin}/mahasiswa/html/f-kelas.html?kelasId=${encodeURIComponent(cls.id)}`;
+
+          const oldModal = document.getElementById('classPinModal');
+          if (oldModal) oldModal.remove();
+
+          const modal = document.createElement('div');
+          modal.id = 'classPinModal';
+          modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+          modal.innerHTML = `
+            <div style="width:100%;max-width:440px;background:#fff;border-radius:14px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);font-family:inherit;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <b style="font-size:16px;color:#0f172a;">Link & PIN — ${cls.name}</b>
+                <button type="button" id="closePinModalBtn" style="border:0;background:#f1f5f9;color:#0f172a;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">×</button>
+              </div>
+              <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;">Link Gabung Kelas</label>
+              <div style="display:flex;gap:8px;margin-bottom:14px;">
+                <input type="text" id="joinClassUrlInput" readonly value="${joinUrl}" style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;background:#f8fafc;color:#0f172a;">
+                <button type="button" id="copyJoinUrlBtn" style="background:#2563eb;color:#fff;border:0;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">Salin</button>
+              </div>
+              <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;">PIN Kelas (kosongkan jika tanpa PIN)</label>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="classPinInput" maxlength="10" placeholder="Contoh: 123456" value="${currentPin}" style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#0f172a;">
+                <button type="button" id="saveClassPinBtn" style="background:#16a34a;color:#fff;border:0;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">Simpan PIN</button>
+              </div>
+              <div id="pinModalMsg" style="margin-top:10px;font-size:12px;color:#16a34a;min-height:16px;"></div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+
+          const msg = modal.querySelector('#pinModalMsg');
+          modal.querySelector('#copyJoinUrlBtn').addEventListener('click', () => {
+            navigator.clipboard?.writeText(joinUrl);
+            msg.textContent = 'Link kelas berhasil disalin!';
+          });
+          modal.querySelector('#saveClassPinBtn').addEventListener('click', () => {
+            const val = modal.querySelector('#classPinInput').value.trim();
+            if (val) {
+              localStorage.setItem(pinKey, val);
+              cls.pin = val;
+              msg.textContent = `PIN "${val}" berhasil disimpan!`;
+            } else {
+              localStorage.removeItem(pinKey);
+              delete cls.pin;
+              msg.textContent = 'PIN dihapus (kelas terbuka tanpa PIN).';
+            }
+          });
+          const close = () => modal.remove();
+          modal.querySelector('#closePinModalBtn').addEventListener('click', close);
+          modal.addEventListener('click', (ev) => { if (ev.target === modal) close(); });
+        });
+      }
+
 
       article.querySelector('.btn-edit-class')?.addEventListener('click', () => {
         kebabMenu.classList.remove('open');

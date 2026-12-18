@@ -1,4 +1,6 @@
-const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:8080'
+  : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
 const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
 const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';
@@ -189,8 +191,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('editNamaKelas')?.focus();
   };
 
-  const handleDeleteClass = (cls) => {
+  const handleDeleteClass = async (cls) => {
     if (!confirm(`Hapus kelas "${cls.name}"?`)) return;
+
+    // Hapus juga dari TiDB Cloud
+    try {
+      await fetch(`${API_BASE_URL}/api/lms/custom-classes/${encodeURIComponent(cls.id)}`, {
+        method: 'DELETE'
+      });
+    } catch (_) {}
 
     if (cls.isDefault) {
       const hiddenList = readJsonArray(HIDDEN_CLASSES_STORAGE_KEY);
@@ -233,9 +242,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </svg>
               </button>
               <div class="kebab-menu">
+                <button type="button" class="kebab-item btn-share-class">Link & PIN Kelas</button>
                 <button type="button" class="kebab-item btn-edit-class">Edit Kelas</button>
                 <button type="button" class="kebab-item danger btn-delete-class">Hapus Kelas</button>
               </div>
+
             </div>
           </div>
           <span>${cls.courseCode || 'TRPL-315 · 3 SKS'} · ${cls.code || 'TRPL 2024 A'}</span>
@@ -257,6 +268,66 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.querySelectorAll('.kebab-menu.open').forEach((m) => m.classList.remove('open'));
         if (!isOpen) kebabMenu.classList.add('open');
       });
+
+            const shareBtn = article.querySelector('.btn-share-class');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const pinKey = `lms_class_pin_${cls.id}`;
+          let currentPin = cls.pin || localStorage.getItem(pinKey) || '';
+          const joinUrl = `${window.location.origin}/mahasiswa/html/f-kelas.html?kelasId=${encodeURIComponent(cls.id)}`;
+
+          const oldModal = document.getElementById('classPinModal');
+          if (oldModal) oldModal.remove();
+
+          const modal = document.createElement('div');
+          modal.id = 'classPinModal';
+          modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+          modal.innerHTML = `
+            <div style="width:100%;max-width:440px;background:#fff;border-radius:14px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);font-family:inherit;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <b style="font-size:16px;color:#0f172a;">Link & PIN — ${cls.name}</b>
+                <button type="button" id="closePinModalBtn" style="border:0;background:#f1f5f9;color:#0f172a;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">×</button>
+              </div>
+              <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;">Link Gabung Kelas</label>
+              <div style="display:flex;gap:8px;margin-bottom:14px;">
+                <input type="text" id="joinClassUrlInput" readonly value="${joinUrl}" style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;background:#f8fafc;color:#0f172a;">
+                <button type="button" id="copyJoinUrlBtn" style="background:#2563eb;color:#fff;border:0;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">Salin</button>
+              </div>
+              <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;">PIN Kelas (kosongkan jika tanpa PIN)</label>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="classPinInput" maxlength="10" placeholder="Contoh: 123456" value="${currentPin}" style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#0f172a;">
+                <button type="button" id="saveClassPinBtn" style="background:#16a34a;color:#fff;border:0;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">Simpan PIN</button>
+              </div>
+              <div id="pinModalMsg" style="margin-top:10px;font-size:12px;color:#16a34a;min-height:16px;"></div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+
+          const msg = modal.querySelector('#pinModalMsg');
+          modal.querySelector('#copyJoinUrlBtn').addEventListener('click', () => {
+            navigator.clipboard?.writeText(joinUrl);
+            msg.textContent = 'Link kelas berhasil disalin!';
+          });
+          modal.querySelector('#saveClassPinBtn').addEventListener('click', () => {
+            const val = modal.querySelector('#classPinInput').value.trim();
+            if (val) {
+              localStorage.setItem(pinKey, val);
+              cls.pin = val;
+              msg.textContent = `PIN "${val}" berhasil disimpan!`;
+            } else {
+              localStorage.removeItem(pinKey);
+              delete cls.pin;
+              msg.textContent = 'PIN dihapus (kelas terbuka tanpa PIN).';
+            }
+          });
+          const close = () => modal.remove();
+          modal.querySelector('#closePinModalBtn').addEventListener('click', close);
+          modal.addEventListener('click', (ev) => { if (ev.target === modal) close(); });
+        });
+      }
+
 
       article.querySelector('.btn-edit-class')?.addEventListener('click', () => {
         kebabMenu.classList.remove('open');
@@ -288,32 +359,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateStats(allClasses);
   };
 
-  // Sinkronkan kelas dari database Spring Boot (jika backend aktif)
+  // Sinkronkan kelas custom langsung dari TiDB Cloud
   try {
-    if (userObj && userObj.id) {
-      const res = await fetch(`${API_BASE_URL}/api/lms/classes/dosen/${userObj.id}`);
-      if (res.ok) {
-        const dbClasses = await res.json();
-        if (Array.isArray(dbClasses) && dbClasses.length > 0) {
-          const existingLocal = readJsonArray(CUSTOM_CLASSES_STORAGE_KEY);
-          const localMap = new Map(existingLocal.map((c) => [String(c.id), c]));
-
-          dbClasses.forEach((dbCls) => {
-            const strId = String(dbCls.id);
-            if (!localMap.has(strId)) {
-              localMap.set(strId, {
-                id: strId,
-                name: dbCls.namaKelas,
-                code: dbCls.semester || 'TRPL 2024',
-                courseCode: dbCls.kodeKelas || 'TRPL-315',
-                teacher: savedName,
-                students: 35,
-                bannerTheme: 'variant-2'
-              });
-            }
+    const res = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
+    if (res.ok) {
+      const dbCustom = await res.json();
+      if (Array.isArray(dbCustom)) {
+        const localMap = new Map(readJsonArray(CUSTOM_CLASSES_STORAGE_KEY).map((c) => [String(c.id), c]));
+        dbCustom.forEach((dbCls) => {
+          localMap.set(String(dbCls.id), {
+            id: String(dbCls.id),
+            name: dbCls.name,
+            code: dbCls.code || 'TRPL 2024 A',
+            courseCode: dbCls.courseCode || 'TRPL-315 · 3 SKS',
+            students: dbCls.students || 35,
+            teacher: dbCls.teacher || savedName,
+            bannerTheme: dbCls.bannerTheme || ''
           });
-          writeCustomClasses(Array.from(localMap.values()));
-        }
+        });
+        writeCustomClasses(Array.from(localMap.values()));
       }
     }
   } catch (_) {}
@@ -340,30 +404,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    let generatedId = 'cls-' + Date.now();
-
-    // Kirim ke backend Spring Boot agar langsung masuk database & akun mahasiswa
-    try {
-      if (userObj && userObj.id) {
-        const res = await fetch(`${API_BASE_URL}/api/lms/classes`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            kodeKelas: `${kode.split('·')[0].trim()}-${Date.now() % 1000}`,
-            namaKelas: nama,
-            dosenId: userObj.id,
-            semester: rombel
-          })
-        });
-        if (res.ok) {
-          const savedDb = await res.json();
-          if (savedDb && savedDb.id) generatedId = String(savedDb.id);
-        }
-      }
-    } catch (_) {}
-
     const newClassObj = {
-      id: generatedId,
+      id: 'cls-' + Date.now(),
       name: nama,
       code: rombel,
       courseCode: kode,
@@ -371,6 +413,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       students: mhs,
       bannerTheme: tema
     };
+
+    // Simpan ke TiDB Cloud via /api/lms/custom-classes
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/lms/custom-classes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newClassObj)
+      });
+      if (res.ok) {
+        const savedDb = await res.json();
+        if (savedDb && savedDb.id) newClassObj.id = String(savedDb.id);
+      }
+    } catch (_) {}
 
     const nextCustom = [newClassObj, ...readJsonArray(CUSTOM_CLASSES_STORAGE_KEY)];
     writeCustomClasses(nextCustom);
@@ -385,7 +440,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (e.target === editModal) editModal.classList.remove('active');
   });
 
-  saveEditBtn?.addEventListener('click', () => {
+  saveEditBtn?.addEventListener('click', async () => {
     const targetId = document.getElementById('editClassId').value;
     const nama = document.getElementById('editNamaKelas').value.trim();
     const kode = document.getElementById('editKodeMk').value.trim() || 'TRPL-315 · 3 SKS';
@@ -414,6 +469,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       subtitle: `${mhs} Mahasiswa · Pertemuan 1: Pengenalan Modul`,
       bannerTheme: tema
     };
+
+    // Sinkronkan update kelas ke TiDB Cloud
+    try {
+      await fetch(`${API_BASE_URL}/api/lms/custom-classes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedObj)
+      });
+    } catch (_) {}
 
     if (foundIndex >= 0) {
       existingCustom[foundIndex] = updatedObj;
