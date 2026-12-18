@@ -296,14 +296,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const kelasId = params.get('kelasId') || '2';
   const initialMeetingId = params.get('pertemuan') || null;
 
-  function formatBytes(bytes) {
-    if (!bytes || bytes <= 0) return '0 KB';
-    if (bytes < 1024 * 1024) {
-      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-    }
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  }
-
   function formatReadableDeadline(isoVal, fallback) {
     if (!isoVal) return fallback || 'Tanpa batas waktu';
     const dt = new Date(isoVal);
@@ -463,6 +455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
+    // Hanya panggil endpoint legacy jika kelasId berupa angka murni
     if (/^\d+$/.test(String(kelasId))) {
       try {
         const res = await fetch(`${API_BASE_URL}/api/lms/classes/${encodeURIComponent(kelasId)}/content`);
@@ -660,84 +653,58 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // SINKRONISASI PENGUMPULAN KE BACKEND DENGAN PROGRESS BAR REAL-TIME (XHR)
-  function syncSubmissionToBackend(meetingId, state, onProgress) {
-    return new Promise((resolve) => {
-      try {
-        const payloadObj = {
-          classId: String(kelasId),
-          itemId: String(meetingId),
-          studentEmail: savedEmail || rawAccountId,
-          studentName: savedName,
-          status: state.submitted ? 'Diserahkan' : 'Belum Kumpul',
-          submittedAt: new Date().toLocaleString('id-ID', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          }) + ' WIB',
-          answerText: '',
-          attachmentsJson: JSON.stringify(
-            (state.items || []).map((it) => ({
-              title: it.name || 'Lampiran',
-              url: it.url && !it.url.startsWith('blob:') ? it.url : '#',
-              type: String(it.badge || it.type || 'FILE').toUpperCase()
-            }))
-          )
-        };
+  // SINKRONISASI PENGUMPULAN & PENGHAPUSAN FILE KE BACKEND TIDB CLOUD
+  async function syncSubmissionToBackend(meetingId, state) {
+    try {
+      const payload = {
+        classId: String(kelasId),
+        itemId: String(meetingId),
+        studentEmail: savedEmail || rawAccountId,
+        studentName: savedName,
+        status: state.submitted ? 'Diserahkan' : 'Belum Kumpul',
+        submittedAt: new Date().toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }) + ' WIB',
+        answerText: '',
+        attachmentsJson: JSON.stringify(
+          (state.items || []).map((it) => ({
+            title: it.name || 'Lampiran',
+            url: it.url && !it.url.startsWith('blob:') ? it.url : '#',
+            type: String(it.badge || it.type || 'FILE').toUpperCase()
+          }))
+        )
+      };
 
-        const bodyStr = JSON.stringify(payloadObj);
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `${API_BASE_URL}/api/lms/submissions`, true);
-        xhr.setRequestHeader('Content-Type', 'application/json');
+      const res = await fetch(`${API_BASE_URL}/api/lms/submissions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
 
-        xhr.upload.onprogress = (e) => {
-          if (typeof onProgress === 'function' && e.lengthComputable && e.total > 0) {
-            const percent = Math.min(99, Math.round((e.loaded / e.total) * 100));
-            onProgress(percent, e.loaded, e.total);
-          }
-        };
-
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            if (typeof onProgress === 'function') {
-              onProgress(100, bodyStr.length, bodyStr.length);
-            }
-            resolve(true);
-          } else {
-            alert(`Gagal simpan ke server (HTTP ${xhr.status}):\n${(xhr.responseText || '').slice(0, 200)}`);
-            resolve(false);
-          }
-        };
-
-        xhr.onerror = () => {
-          alert('Koneksi ke backend gagal. Pastikan Spring Boot di Codespaces menyala dan Port 8080 berstatus Public.');
-          resolve(false);
-        };
-
-        xhr.send(bodyStr);
-      } catch (err) {
-        alert(`Koneksi ke backend gagal: ${err.message}`);
-        resolve(false);
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        alert(`Gagal simpan ke server (HTTP ${res.status}):\n${errText.slice(0, 200)}`);
+        return false;
       }
-    });
+      return true;
+    } catch (err) {
+      alert(`Koneksi ke backend gagal: ${err.message}`);
+      return false;
+    }
   }
 
-  // SINKRONISASI STATUS & LAMPIRAN DARI TIDB CLOUD (SELALU AMBIL ID TERBARU)
+  // SINKRONISASI STATUS & LAMPIRAN DARI TIDB CLOUD
   async function pullStudentSubmissionFromBackend(meetingId) {
     try {
       const res = await fetch(
         `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(kelasId)}/${encodeURIComponent(meetingId)}`
       );
       if (!res.ok) return;
-      const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0) return;
-
-      const myEmail = (savedEmail || '').trim().toLowerCase();
-      const myName = (savedName || '').trim().toLowerCase();
-
-      const myRows = rows.filter((r) => {
+            const myRows = rows.filter((r) => {
         const rowEmail = String(r.studentEmail || '').trim().toLowerCase();
         const rowName = String(r.studentName || '').trim().toLowerCase();
         return (myEmail && rowEmail === myEmail) || (myName && rowName === myName);
@@ -749,6 +716,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const mine = myRows.reduce((latest, cur) =>
         Number(cur.id || 0) >= Number(latest.id || 0) ? cur : latest
       );
+
 
       if (!mine) return;
 
@@ -823,55 +791,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // UPDATE TAMPILAN PROGRESS BAR DI MODAL UPLOAD
-  function setUploadProgressUI(visible, percent = 0, labelText = '', sizeText = '', isDone = false, isError = false) {
-    const wrap = document.getElementById('lmsDzProgressWrap');
-    const bar = document.getElementById('lmsDzProgressBar');
-    const pctEl = document.getElementById('lmsDzProgressPct');
-    const labelEl = document.getElementById('lmsDzProgressLabel');
-    const sizeEl = document.getElementById('lmsDzProgressSize');
-    const area = document.getElementById('lmsDzArea');
-
-    if (!wrap) return;
-    wrap.style.display = visible ? 'block' : 'none';
-    if (area) area.style.pointerEvents = visible && !isDone && !isError ? 'none' : 'auto';
-    if (area) area.style.opacity = visible && !isDone && !isError ? '0.6' : '1';
-
-    if (bar) {
-      bar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
-      bar.style.background = isError
-        ? '#dc2626'
-        : isDone
-          ? '#16a34a'
-          : 'linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%)';
-    }
-    if (pctEl) {
-      pctEl.textContent = isDone ? '100%' : `${Math.round(percent)}%`;
-      pctEl.style.color = isError ? '#dc2626' : isDone ? '#15803d' : '#1d4ed8';
-    }
-    if (labelEl) {
-      labelEl.textContent = labelText;
-      labelEl.style.color = isError ? '#b91c1c' : isDone ? '#15803d' : '#1e293b';
-    }
-    if (sizeEl) {
-      sizeEl.textContent = sizeText;
-    }
-  }
-
-  // PROSES UPLOAD FILE DENGAN ANIMASI PROGRESS BAR & STATUS "SELESAI"
+  // PROSES UPLOAD FILE (DRAG & DROP MAUPUN CHOOSE FILE / GALERI)
   async function processAndAttachFiles(fileList) {
-    if (!currentMeetingId) return false;
+    if (!currentMeetingId) return;
     const files = Array.from(fileList || []);
-    if (files.length === 0) return false;
+    if (files.length === 0) return;
 
     const state = getSubmissionState(currentMeetingId);
     let addedCount = 0;
-    const totalFilesSize = files.reduce((acc, f) => acc + (f.size || 0), 0);
 
-    setUploadProgressUI(true, 5, `Menyiapkan ${files.length} file...`, `0 KB / ${formatBytes(totalFilesSize)}`);
-
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
+    for (const f of files) {
       const isImage = String(f.type || '').startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name);
       const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
 
@@ -879,28 +808,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         let dataUrl = '';
         let subtitle = '';
 
-        setUploadProgressUI(
-          true,
-          Math.round(10 + (i / files.length) * 15),
-          `Membaca "${f.name}"...`,
-          formatBytes(f.size)
-        );
-
         if (isImage && f.size > 500 * 1024) {
+          // Kompres otomatis HANYA jika ukuran gambar > 500 KB
           try {
             dataUrl = await compressImageToDataUrl(f, 1280, 0.78);
-            const approxBytes = Math.round(dataUrl.length * 0.75);
-            subtitle = `Foto · ${formatBytes(approxBytes)} (terkompres)`;
+            const approxKB = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+            subtitle = `Foto · ${approxKB} KB (terkompres)`;
           } catch (_) {
+            // Fallback langsung baca file asli jika canvas gagal
             dataUrl = await fileToDataUrl(f);
-            subtitle = `Foto · ${formatBytes(f.size)}`;
+            subtitle = `Foto · ${Math.max(1, Math.round(f.size / 1024))} KB`;
           }
         } else if (f.size <= 3.5 * 1024 * 1024) {
+          // Gambar <= 500 KB & dokumen <= 3.5 MB langsung dibaca apa adanya
           dataUrl = await fileToDataUrl(f);
-          subtitle = isImage ? `Foto · ${formatBytes(f.size)}` : `File Perangkat · ${formatBytes(f.size)}`;
+          const sizeKB = Math.max(1, Math.round(f.size / 1024));
+          subtitle = isImage ? `Foto · ${sizeKB} KB` : `File Perangkat · ${sizeKB} KB`;
         } else {
-          setUploadProgressUI(true, 0, `File "${f.name}" terlalu besar`, `${formatBytes(f.size)} (maks 3.5 MB)`, false, true);
-          alert(`File "${f.name}" terlalu besar (${formatBytes(f.size)}). Maksimal 3.5 MB.`);
+          alert(`File "${f.name}" terlalu besar (${(f.size / 1024 / 1024).toFixed(1)} MB). Maksimal 3.5 MB.`);
           continue;
         }
 
@@ -913,56 +838,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         addedCount++;
       } catch (err) {
-        setUploadProgressUI(true, 0, `Gagal membaca "${f.name}"`, err.message, false, true);
         alert(`Gagal memproses file "${f.name}": ${err.message}`);
       }
     }
 
     if (addedCount > 0) {
-      const ok = await syncSubmissionToBackend(currentMeetingId, state, (pct, loaded, total) => {
-        const mappedPct = Math.min(100, Math.round(25 + pct * 0.75));
-        if (pct < 100) {
-          setUploadProgressUI(
-            true,
-            mappedPct,
-            `Mengunggah ke server...`,
-            `${formatBytes(loaded)} / ${formatBytes(total)}`
-          );
-        } else {
-          setUploadProgressUI(
-            true,
-            100,
-            'Selesai ✓ File berhasil disimpan',
-            `${formatBytes(totalFilesSize)}`,
-            true,
-            false
-          );
-        }
-      });
-
+      const ok = await syncSubmissionToBackend(currentMeetingId, state);
       if (ok) {
         localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
-        setUploadProgressUI(
-          true,
-          100,
-          'Selesai ✓ File berhasil diunggah',
-          `Total ${formatBytes(totalFilesSize)}`,
-          true,
-          false
-        );
-        await renderDetailPage(currentMeetingId);
-        return true;
-      } else {
-        setUploadProgressUI(true, 0, 'Upload gagal', 'Silakan coba lagi', false, true);
-        return false;
+        renderDetailPage(currentMeetingId);
       }
     }
-
-    setUploadProgressUI(false);
-    return false;
   }
 
-  // MODAL DRAG & DROP + PROGRESS BAR ANIMASI
+  // MODAL DRAG & DROP + CHOOSE FILE (OTOMATIS DIBUAT OLEH JS, TIDAK PERLU EDIT HTML)
   function ensureUploadDropzoneModal() {
     if (document.getElementById('lmsDropzoneModal')) return;
 
@@ -1003,32 +892,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         border: none; cursor: pointer;
       }
       .lms-dz-btn:hover { background: #1d4ed8; }
-      .lms-dz-progress-wrap {
-        margin-top: 16px; padding: 12px 14px; border-radius: 12px;
-        background: #f8fafc; border: 1px solid #e2e8f0; display: none;
-      }
-      .lms-dz-progress-top {
-        display: flex; justify-content: space-between; align-items: center;
-        gap: 8px; margin-bottom: 8px;
-      }
-      .lms-dz-progress-label {
-        font-size: 12.5px; font-weight: 700; color: #1e293b;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      }
-      .lms-dz-progress-pct {
-        font-size: 13px; font-weight: 800; color: #1d4ed8; flex-shrink: 0;
-      }
-      .lms-dz-progress-track {
-        width: 100%; height: 10px; border-radius: 999px;
-        background: #e2e8f0; overflow: hidden;
-      }
-      .lms-dz-progress-bar {
-        height: 100%; width: 0%; border-radius: 999px;
-        background: linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%);
-        transition: width 0.18s ease, background 0.2s ease;
-      }
-      .lms-dz-progress-size {
-        margin-top: 6px; font-size: 11.5px; color: #64748b; font-weight: 600; text-align: right;
+      .lms-dz-status {
+        margin-top: 12px; font-size: 12.5px; color: #2563eb; text-align: center;
+        font-weight: 600; min-height: 18px;
       }
     `;
     document.head.appendChild(style);
@@ -1049,26 +915,18 @@ document.addEventListener('DOMContentLoaded', async () => {
           <button type="button" class="lms-dz-btn" id="lmsDzChooseBtn">Choose File</button>
           <input type="file" id="lmsDzFileInput" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.java,.py" style="display:none;">
         </div>
-        <div class="lms-dz-progress-wrap" id="lmsDzProgressWrap">
-          <div class="lms-dz-progress-top">
-            <span class="lms-dz-progress-label" id="lmsDzProgressLabel">Menyiapkan file...</span>
-            <span class="lms-dz-progress-pct" id="lmsDzProgressPct">0%</span>
-          </div>
-          <div class="lms-dz-progress-track">
-            <div class="lms-dz-progress-bar" id="lmsDzProgressBar"></div>
-          </div>
-          <div class="lms-dz-progress-size" id="lmsDzProgressSize">0 KB</div>
-        </div>
+        <div class="lms-dz-status" id="lmsDzStatus"></div>
       </div>
     `;
     document.body.appendChild(overlay);
 
     const area = document.getElementById('lmsDzArea');
     const fileInputDz = document.getElementById('lmsDzFileInput');
+    const statusEl = document.getElementById('lmsDzStatus');
 
     const closeDz = () => {
       overlay.classList.remove('open');
-      setUploadProgressUI(false);
+      if (statusEl) statusEl.textContent = '';
     };
 
     document.getElementById('lmsDzCloseBtn')?.addEventListener('click', closeDz);
@@ -1085,13 +943,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const handleFiles = async (files) => {
       if (!files || files.length === 0) return;
-      const ok = await processAndAttachFiles(files);
-      if (ok) {
-        // Biarkan tulisan "Selesai ✓" terlihat sebentar sebelum modal tertutup otomatis
-        setTimeout(() => {
-          closeDz();
-        }, 1200);
-      }
+      statusEl.textContent = 'Mengunggah ke server...';
+      await processAndAttachFiles(files);
+      closeDz();
     };
 
     fileInputDz.addEventListener('change', (e) => {
@@ -1123,7 +977,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function openUploadDropzoneModal() {
     ensureUploadDropzoneModal();
-    setUploadProgressUI(false);
     document.getElementById('lmsDropzoneModal')?.classList.add('open');
   }
 
@@ -1789,6 +1642,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
+    // SELALU TARIK STATUS TERBARU DARI TIDB CLOUD (SINKRON HP <-> LAPTOP)
     await pullStudentSubmissionFromBackend(m.id);
 
     enableQuizSecurity(false);
@@ -1949,6 +1803,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
+    // HAPUS FILE -> LANGSUNG SYNC KE TIDB CLOUD (BAIK DI HP MAUPUN LAPTOP)
     detailSubmissionPanel.querySelectorAll('[data-remove-idx]').forEach((btn) => {
       btn.addEventListener('click', async (e) => {
         e.preventDefault();
@@ -2161,6 +2016,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderDetailPage(currentMeetingId);
   });
 
+  // Fallback jika input lama masih terpanggil
   localFileInput?.addEventListener('change', (e) => {
     processAndAttachFiles(e.target.files);
     localFileInput.value = '';
