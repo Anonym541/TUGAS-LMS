@@ -1,2188 +1,1520 @@
-const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:8080'
-  : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+    const CUSTOM_CLASSES_KEY = 'lms_custom_classes_v1';
+    const HIDDEN_CLASSES_KEY = 'lms_hidden_classes_v1';
+    const CLASS_ITEMS_KEY = 'lms_class_items_v1';
+    const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:8080'
+      : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
-document.addEventListener('DOMContentLoaded', async () => {
-  const googleIcons = {
-    drive: 'https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_48dp.png',
-    docs: 'https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico',
-    sheets: 'https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico',
-    slides: 'https://ssl.gstatic.com/docs/presentations/images/favicon5.ico'
-  };
+    // Daftar akun mahasiswa asli dari database TiDB & cache kiriman tugas dari backend
+    let REAL_STUDENTS_ROSTER = [];
+    let BACKEND_SUBMISSIONS_CACHE = [];
 
-  // DATA DEFAULT MATA KULIAH
-  const coursesData = {
-    '1': {
-      name: 'Matematika Terapan',
-      lecturer: 'Laksmi Anindyati',
-      students: '40 Mahasiswa Terdaftar',
-      meetings: [
-        {
-          id: 'p1',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 1',
-          title: 'Konsep Dasar Matriks & Operasi Aljabar Linear',
-          taskTitle: 'Tugas 1 — Operasi Dasar & Determinan Matriks',
-          uploadedDate: '08 Nov 2026',
-          uploadedTimestamp: 1762560000000,
-          deadline: '15 Nov 2026, 23:59 WIB',
-          deadlineISO: '2026-11-15T23:59:00+07:00',
-          taskDesc: 'Pelajari modul pengantar matriks terlampir, kemudian kerjakan latihan soal nomor 1–5 dan unggah laporan Anda melalui panel Tugas Anda.',
-          attachments: [
-            { type: 'drive', name: 'Modul_Pertemuan_01_Matriks.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
-          ]
-        },
-        {
-          id: 'p2',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 2',
-          title: 'Aplikasi Matriks & Transformasi Linear',
-          taskTitle: 'Tugas 2 — Aplikasi Matriks & Transformasi Linear',
-          uploadedDate: '22 Nov 2026',
-          uploadedTimestamp: 1763769600000,
-          deadline: '20 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-20T23:59:00+07:00',
-          taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
-          attachments: [
-            { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
-            { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
-          ]
-        },
-        {
-          id: 'late-1',
-          category: 'keterlambatan',
-          badgeLabel: 'Keterlambatan',
-          title: 'Susulan Pengumpulan Tugas 1 & 2 (Perpanjangan Waktu)',
-          taskTitle: 'Slot Keterlambatan — Pengumpulan Susulan Matriks',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764547200000,
-          deadline: '25 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-25T23:59:00+07:00',
-          taskDesc: 'Slot khusus dibuka oleh dosen bagi mahasiswa yang terlambat mengumpulkan atau melewati batas waktu pada Tugas 1 dan Tugas 2. Silakan unggah berkas susulan Anda sebelum masa berakhir.',
-          attachments: [
-            { type: 'docs', name: 'Format_Surat_Keterangan_Susulan.docx', sub: 'Google Docs · Lampiran Opsional', url: 'https://docs.google.com/document/u/0/' }
-          ]
-        },
-        {
-          id: 'diskusi-1',
-          category: 'diskusi',
-          badgeLabel: 'Diskusi',
-          title: 'Penerapan Eigenvalue pada Pengolahan Citra Digital',
-          taskTitle: 'Forum Diskusi Kelas — 100 Poin Keaktifan',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764558000000,
-          deadline: '25 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-25T23:59:00+07:00',
-          taskDesc: 'Bagaimana konsep matriks transformasi dan eigenvalue digunakan untuk melakukan rotasi serta penskalaan objek pada grafika komputer? Tuliskan analisis singkat Anda di kolom diskusi di bawah.',
-          attachments: [],
-          hasDiscussionForm: true
-        },
-        {
-          id: 'quiz-1',
-          category: 'quiz',
-          badgeLabel: 'Quiz 1',
-          title: 'Evaluasi Tengah Modul: Determinan, Invers & SPL',
-          taskTitle: 'Quiz 1 — Aljabar Linear & Eliminasi Gauss-Jordan',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764568800000,
-          deadline: '25 Des 2026, 21:00 WIB',
-          deadlineISO: '2026-12-25T21:00:00+07:00',
-          durationMinutes: 15,
-          taskDesc: 'Soal ditampilkan 1 per 1 dengan urutan acak unik per akun. Jika Anda keluar halaman atau mengambil screenshot, soal akan otomatis diganti & dipindahkan.',
-          questionSlots: [
-            {
-              slotId: 'mtk_s1',
-              variants: [
-                {
-                  question: 'Diketahui matriks A = [[4, 3], [2, 5]]. Berapakah nilai determinan matriks A (det(A))?',
-                  options: [
-                    { key: 'a', text: '14' },
-                    { key: 'b', text: '26' },
-                    { key: 'c', text: '12' },
-                    { key: 'd', text: '20' }
-                  ],
-                  correctKey: 'a'
-                },
-                {
-                  question: 'Diketahui matriks B = [[6, 2], [4, 3]]. Berapakah nilai determinan matriks B (det(B))?',
-                  options: [
-                    { key: 'a', text: '10' },
-                    { key: 'b', text: '26' },
-                    { key: 'c', text: '18' },
-                    { key: 'd', text: '8' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            },
-            {
-              slotId: 'mtk_s2',
-              variants: [
-                {
-                  question: 'Jika matriks A berordo 3 × 4 dan matriks B berordo 4 × 2, maka ordo hasil perkalian matriks A × B adalah...',
-                  options: [
-                    { key: 'a', text: '3 × 2' },
-                    { key: 'b', text: '4 × 4' },
-                    { key: 'c', text: '2 × 3' },
-                    { key: 'd', text: '3 × 4' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    '2': {
-      name: 'Pemrograman Dasar',
-      lecturer: 'Laksmi Anindyati',
-      students: '38 Mahasiswa Terdaftar',
-      meetings: [
-        {
-          id: 'p1',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 1',
-          title: 'Pengenalan Algoritma, Tipe Data & Struktur Kontrol',
-          taskTitle: 'Praktikum 1 — Percabangan & Perulangan Java',
-          uploadedDate: '09 Nov 2026',
-          uploadedTimestamp: 1762646400000,
-          deadline: '22 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-22T23:59:00+07:00',
-          taskDesc: 'Buat program Java berbasis konsol untuk menghitung indeks prestasi mahasiswa menggunakan percabangan dan perulangan.',
-          attachments: [
-            { type: 'drive', name: 'Modul_01_Dasar_Java.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' }
-          ]
-        },
-        {
-          id: 'p2',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 2',
-          title: 'Modularisasi Fungsi & Struktur Data Array',
-          taskTitle: 'Pengambilan Nilai Praktikum — Modularisasi & Struktur Data',
-          uploadedDate: '23 Nov 2026',
-          uploadedTimestamp: 1763856000000,
-          deadline: '24 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-24T23:59:00+07:00',
-          taskDesc: 'Silakan pelajari modul praktikum terlampir, kemudian kumpulkan laporan praktikum beserta kode program Anda melalui panel Tugas Anda.',
-          attachments: [
-            { type: 'drive', name: 'Modul_Praktikum_Pertemuan_2.pdf', sub: 'Google Drive · Materi Dosen', url: 'https://drive.google.com' },
-            { type: 'docs', name: 'Template_Laporan_Praktikum.docx', sub: 'Google Docs · Format Laporan', url: 'https://docs.google.com/document/u/0/' }
-          ]
-        },
-        {
-          id: 'late-1',
-          category: 'keterlambatan',
-          badgeLabel: 'Keterlambatan',
-          title: 'Susulan Praktikum 1 & 2 (Perpanjangan Waktu)',
-          taskTitle: 'Slot Keterlambatan — Susulan Kode Program Java',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764547200000,
-          deadline: '26 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-26T23:59:00+07:00',
-          taskDesc: 'Slot keterlambatan yang dibuka dosen bagi mahasiswa yang terlewat deadline Praktikum 1 atau 2. Unggah file .java / .zip beserta laporan PDF Anda.',
-          attachments: []
-        },
-        {
-          id: 'diskusi-1',
-          category: 'diskusi',
-          badgeLabel: 'Diskusi',
-          title: 'Efisiensi Pencarian Linear vs Biner pada Dataset Besar',
-          taskTitle: 'Diskusi Kelas — Analisis Kompleksitas Waktu',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764558000000,
-          deadline: '26 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-26T23:59:00+07:00',
-          taskDesc: 'Jelaskan perbedaan kompleksitas waktu antara pencarian linear dan pencarian biner, serta berikan contoh penerapannya pada aplikasi kampus!',
-          attachments: [],
-          hasDiscussionForm: true
-        },
-        {
-          id: 'quiz-1',
-          category: 'quiz',
-          badgeLabel: 'Quiz 1',
-          title: 'Quiz Logika Pemrograman, Array & Method Java',
-          taskTitle: 'Quiz 1 — Pemrograman Dasar Java',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764568800000,
-          deadline: '26 Des 2026, 20:00 WIB',
-          deadlineISO: '2026-12-26T20:00:00+07:00',
-          durationMinutes: 15,
-          taskDesc: 'Kerjakan soal pilihan ganda satu per satu. Jika Anda keluar atau screenshot layar, soal otomatis berpindah & diganti varian lain.',
-          questionSlots: [
-            {
-              slotId: 'pd_s1',
-              variants: [
-                {
-                  question: 'Berapakah output dari ekspresi Java: System.out.println(17 % 5 + 2 * 3); ?',
-                  options: [
-                    { key: 'a', text: '8' },
-                    { key: 'b', text: '12' },
-                    { key: 'c', text: '9' },
-                    { key: 'd', text: '15' }
-                  ],
-                  correctKey: 'a'
-                },
-                {
-                  question: 'Berapakah output dari ekspresi Java: System.out.println(23 % 4 + 3 * 2); ?',
-                  options: [
-                    { key: 'a', text: '9' },
-                    { key: 'b', text: '12' },
-                    { key: 'c', text: '11' },
-                    { key: 'd', text: '6' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            },
-            {
-              slotId: 'pd_s2',
-              variants: [
-                {
-                  question: 'Diketahui int[] data = {14, 27, 35, 42, 59};. Nilai dari data[3] adalah...',
-                  options: [
-                    { key: 'a', text: '42' },
-                    { key: 'b', text: '35' },
-                    { key: 'c', text: '59' },
-                    { key: 'd', text: '27' }
-                  ],
-                  correctKey: 'a'
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    '3': {
-      name: 'Rekayasa Perangkat Lunak',
-      lecturer: 'Dwi Prasetyo',
-      students: '36 Mahasiswa Terdaftar',
-      meetings: [
-        {
-          id: 'p1',
-          category: 'pertemuan',
-          badgeLabel: 'Pertemuan 1',
-          title: 'Software Development Life Cycle (SDLC) & Agile',
-          taskTitle: 'Tugas 1 — Perbandingan Model Waterfall dan Scrum',
-          uploadedDate: '10 Nov 2026',
-          uploadedTimestamp: 1762732800000,
-          deadline: '22 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-22T23:59:00+07:00',
-          taskDesc: 'Analisis studi kasus pengembangan sistem akademik dan tentukan metodologi SDLC yang paling sesuai beserta alasannya.',
-          attachments: [
-            { type: 'slides', name: 'Materi_01_SDLC_Agile.pptx', sub: 'Google Slides · Slide Kuliah', url: 'https://docs.google.com/presentation/u/0/' }
-          ]
-        },
-        {
-          id: 'diskusi-1',
-          category: 'diskusi',
-          badgeLabel: 'Diskusi',
-          title: 'Kebutuhan Fungsional vs Non-Fungsional Sistem Akademik',
-          taskTitle: 'Diskusi Kelas — Spesifikasi Kebutuhan Sistem',
-          uploadedDate: '01 Des 2026',
-          uploadedTimestamp: 1764558000000,
-          deadline: '25 Des 2026, 23:59 WIB',
-          deadlineISO: '2026-12-25T23:59:00+07:00',
-          taskDesc: 'Sebutkan 3 contoh kebutuhan non-fungsional krusial saat merancang sistem informasi akademik berbasis web!',
-          attachments: [],
-          hasDiscussionForm: true
-        }
-      ]
-    }
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const kelasId = params.get('kelasId') || '2';
-  const initialMeetingId = params.get('pertemuan') || null;
-
-  function formatBytes(bytes) {
-    if (!bytes || bytes <= 0) return '0 KB';
-    if (bytes < 1024 * 1024) {
-      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-    }
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  }
-
-  function formatReadableDeadline(isoVal, fallback) {
-    if (!isoVal) return fallback || 'Tanpa batas waktu';
-    const dt = new Date(isoVal);
-    if (Number.isNaN(dt.getTime())) return isoVal;
-    const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    return `${String(dt.getDate()).padStart(2, '0')} ${bulan[dt.getMonth()]} ${dt.getFullYear()}, ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} WIB`;
-  }
-
-  function convertDosenItemToMeeting(it, idx) {
-    const typeRaw = String(it.type || 'Modul');
-    const lower = typeRaw.toLowerCase();
-    let category = 'pertemuan';
-    if (lower.includes('quiz')) category = 'quiz';
-    else if (lower.includes('diskusi')) category = 'diskusi';
-    else if (lower.includes('terlambat') || lower.includes('susulan')) category = 'keterlambatan';
-
-    const attachments = [];
-    if (it.attachment && it.attachment.name) {
-      attachments.push({
-        type: 'drive',
-        name: it.attachment.name,
-        sub: 'Lampiran Dosen · Klik untuk buka/unduh',
-        url: it.attachment.dataUrl || it.attachment.url || '#'
-      });
-    }
-
-    const meetingObj = {
-      id: String(it.id || `dosen_item_${idx}`),
-      category,
-      badgeLabel: typeRaw,
-      title: it.title || 'Materi / Tugas Baru',
-      taskTitle: `${typeRaw} — ${it.title || 'Aktivitas Kelas'}`,
-      uploadedDate: it.uploadedDate || 'Hari ini',
-      uploadedTimestamp: it.createdAtTs || (Date.now() + idx),
-      deadline: formatReadableDeadline(it.deadlineRaw, it.note),
-      deadlineISO: it.deadlineRaw || '',
-      taskDesc: it.description || 'Silakan pelajari instruksi dari dosen dan kumpulkan hasil pekerjaan Anda.',
-      attachments,
-      hasDiscussionForm: category === 'diskusi'
-    };
-
-    if (category === 'quiz') {
-      const cfg = it.quizConfig || {};
-      const qList = Array.isArray(cfg.questions) ? cfg.questions : [];
-      meetingObj.durationMinutes = parseInt(cfg.durationMinutes, 10) || 15;
-      meetingObj.questionSlots = qList.map((q, qIdx) => {
-        const keys = ['a', 'b', 'c', 'd'];
-        const opts = (q.options || []).map((optText, oIdx) => ({
-          key: keys[oIdx] || String(oIdx),
-          text: optText
-        }));
-        const correctIdx = parseInt(q.correctOptionIndex, 10) || 0;
-        return {
-          slotId: `dsn_${meetingObj.id}_q${qIdx}`,
-          variants: [
-            {
-              question: q.question || `Pertanyaan ${qIdx + 1}`,
-              options: opts.length ? opts : [{ key: 'a', text: 'Jawaban A' }, { key: 'b', text: 'Jawaban B' }],
-              correctKey: keys[correctIdx] || 'a'
-            }
-          ]
-        };
-      });
-    }
-
-    return meetingObj;
-  }
-
-  async function buildActiveCourse() {
-    let customClasses = [];
-    try {
-      const parsed = JSON.parse(localStorage.getItem('lms_custom_classes_v1') || '[]');
-      if (Array.isArray(parsed)) customClasses = parsed;
-    } catch (_) {}
-
-    try {
-      const resCls = await fetch(`${API_BASE_URL}/api/lms/custom-classes`);
-      if (resCls.ok) {
-        const dbCustom = await resCls.json();
-        if (Array.isArray(dbCustom)) {
-          const mapCls = new Map(customClasses.map((c) => [String(c.id), c]));
-          dbCustom.forEach((c) => {
-            mapCls.set(String(c.id), {
-              id: String(c.id),
-              name: c.name,
-              code: c.code || 'TRPL 2024',
-              teacher: c.teacher || 'Erwin Pebriansyah',
-              students: c.students || 35,
-              bannerTheme: c.bannerTheme || ''
-            });
-          });
-          customClasses = Array.from(mapCls.values());
-          localStorage.setItem('lms_custom_classes_v1', JSON.stringify(customClasses));
-        }
+    const DEFAULT_CLASSES = [
+      {
+        id: 'mk-pemrograman-dasar',
+        name: 'Pemrograman Dasar',
+        code: 'TRPL 2024 A',
+        courseCode: 'TRPL-101 · 3 SKS',
+        students: 34,
+        teacher: 'Erwin Pebriansyah'
+      },
+      {
+        id: 'mk-keamanan-sistem',
+        name: 'Keamanan Sistem Informasi',
+        code: 'TRPL 2024 A',
+        courseCode: 'TRPL-304 · 3 SKS',
+        students: 32,
+        teacher: 'Erwin Pebriansyah'
+      },
+      {
+        id: 'mk-pbo-java',
+        name: 'Pemrograman Berorientasi Objek',
+        code: 'TRPL 2024 B',
+        courseCode: 'TRPL-208 · 3 SKS',
+        students: 31,
+        teacher: 'Erwin Pebriansyah'
+      },
+      {
+        id: 'mk-iot-esp32',
+        name: 'Internet of Things (IoT)',
+        code: 'TRPL 2024 B',
+        courseCode: 'TRPL-312 · 2 SKS',
+        students: 31,
+        teacher: 'Erwin Pebriansyah'
       }
-    } catch (_) {}
+    ];
 
-    let itemsStore = {};
-    try {
-      const parsed = JSON.parse(localStorage.getItem('lms_class_items_v1') || '{}');
-      if (parsed && typeof parsed === 'object') itemsStore = parsed;
-    } catch (_) {}
-
-    try {
-      const resItems = await fetch(`${API_BASE_URL}/api/lms/class-items/${encodeURIComponent(kelasId)}`);
-      if (resItems.ok) {
-        const dbItems = await resItems.json();
-        if (Array.isArray(dbItems) && dbItems.length > 0) {
-          const mappedItems = dbItems.map((it) => {
-            let attachment = null;
-            let quizConfig = null;
-            try { if (it.attachmentJson) attachment = JSON.parse(it.attachmentJson); } catch (_) {}
-            try { if (it.quizConfigJson) quizConfig = JSON.parse(it.quizConfigJson); } catch (_) {}
-            return {
-              id: String(it.id),
-              type: it.type || 'Modul',
-              title: it.title || '',
-              description: it.description || '',
-              deadlineRaw: it.deadlineRaw || '',
-              note: it.note || 'Tanpa batas waktu',
-              attachment,
-              quizConfig
-            };
-          });
-          itemsStore[kelasId] = mappedItems;
-          localStorage.setItem('lms_class_items_v1', JSON.stringify(itemsStore));
-        }
-      }
-    } catch (_) {}
-
-    const matchedCustomClass = customClasses.find((c) => String(c.id) === String(kelasId));
-    const baseCourse = coursesData[kelasId]
-      ? { ...coursesData[kelasId], meetings: [...coursesData[kelasId].meetings] }
-      : {
-          name: matchedCustomClass ? matchedCustomClass.name : 'Kelas Perkuliahan',
-          lecturer: matchedCustomClass ? (matchedCustomClass.teacher || 'Erwin Pebriansyah') : 'Dosen Pengampu',
-          students: `${matchedCustomClass ? (matchedCustomClass.students || 35) : 35} Mahasiswa Terdaftar`,
-          meetings: []
-        };
-
-    if (matchedCustomClass) {
-      baseCourse.name = matchedCustomClass.name || baseCourse.name;
-      baseCourse.lecturer = matchedCustomClass.teacher || baseCourse.lecturer;
-      if (matchedCustomClass.students) {
-        baseCourse.students = `${matchedCustomClass.students} Mahasiswa Terdaftar`;
-      }
-    }
-
-    const localDosenItems = Array.isArray(itemsStore[kelasId]) ? itemsStore[kelasId] : [];
-    if (localDosenItems.length > 0) {
-      const converted = localDosenItems.map((it, idx) => convertDosenItemToMeeting(it, idx));
-      const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
-      converted.forEach((cm) => {
-        if (!existingIds.has(String(cm.id))) {
-          baseCourse.meetings.unshift(cm);
-        }
-      });
-    }
-
-    if (/^\d+$/.test(String(kelasId))) {
+    function readArr(key) {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/lms/classes/${encodeURIComponent(kelasId)}/content`);
+        const d = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(d) ? d : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function readObj(key) {
+      try {
+        const d = JSON.parse(localStorage.getItem(key) || '{}');
+        return d && typeof d === 'object' ? d : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatIndonesianDate(isoVal) {
+      if (!isoVal) return 'Tanpa batas waktu';
+      const dt = new Date(isoVal);
+      if (Number.isNaN(dt.getTime())) return isoVal;
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const tgl = String(dt.getDate()).padStart(2, '0');
+      const bln = bulan[dt.getMonth()];
+      const thn = dt.getFullYear();
+      const jam = String(dt.getHours()).padStart(2, '0');
+      const mnt = String(dt.getMinutes()).padStart(2, '0');
+      return `Berakhir: ${tgl} ${bln} ${thn}, ${jam}:${mnt} WIB`;
+    }
+
+    // 1. Ambil daftar akun mahasiswa asli (nama & email) dari database
+    async function loadRealStudentsFromBackend() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/lms/students`);
         if (res.ok) {
-          const apiData = await res.json();
-          if (apiData.kelas && apiData.kelas.namaKelas) {
-            baseCourse.name = apiData.kelas.namaKelas;
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            REAL_STUDENTS_ROSTER = data.map((s) => ({
+              id: s.id,
+              name: s.nama || s.email || 'Mahasiswa',
+              email: s.email || '-',
+              nim: s.nim || ''
+            }));
           }
-          const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
-
-          (apiData.materi || []).forEach((m) => {
-            const mid = `api_mod_${m.id}`;
-            if (!existingIds.has(mid)) {
-              baseCourse.meetings.unshift({
-                id: mid,
-                category: 'pertemuan',
-                badgeLabel: `Pertemuan ${m.weekNumber || 1}`,
-                title: m.judul,
-                taskTitle: `Modul — ${m.judul}`,
-                uploadedDate: 'Terbaru',
-                uploadedTimestamp: Date.now(),
-                deadline: 'Sesuai Jadwal Perkuliahan',
-                deadlineISO: '',
-                taskDesc: m.deskripsiMateri || 'Materi perkuliahan dari dosen.',
-                attachments: m.attachmentUrl ? [{ type: 'drive', name: 'Lampiran Materi', sub: m.attachmentUrl, url: m.attachmentUrl }] : []
-              });
-            }
-          });
-
-          (apiData.tugas || []).forEach((t) => {
-            const tid = `api_tgs_${t.id}`;
-            if (!existingIds.has(tid)) {
-              baseCourse.meetings.unshift({
-                id: tid,
-                category: 'pertemuan',
-                badgeLabel: 'Tugas',
-                title: t.judul,
-                taskTitle: `Tugas — ${t.judul}`,
-                uploadedDate: 'Terbaru',
-                uploadedTimestamp: Date.now(),
-                deadline: formatReadableDeadline(t.deadline, 'Lihat Instruksi'),
-                deadlineISO: t.deadline || '',
-                taskDesc: t.instruksi || 'Kerjakan dan kumpulkan tugas Anda sebelum batas waktu.',
-                attachments: []
-              });
-            }
-          });
-
-          (apiData.diskusi || []).forEach((d) => {
-            const did = `api_dsk_${d.id}`;
-            if (!existingIds.has(did)) {
-              baseCourse.meetings.unshift({
-                id: did,
-                category: 'diskusi',
-                badgeLabel: 'Diskusi',
-                title: d.judul,
-                taskTitle: `Forum Diskusi — ${d.judul}`,
-                uploadedDate: 'Terbaru',
-                uploadedTimestamp: Date.now(),
-                deadline: 'Forum Terbuka',
-                deadlineISO: '',
-                taskDesc: d.konten || '',
-                attachments: [],
-                hasDiscussionForm: true
-              });
-            }
-          });
         }
-      } catch (_) {}
-    }
-
-    return baseCourse;
-  }
-
-  let activeCourse = await buildActiveCourse();
-
-  document.querySelectorAll('[data-kelas-nav]').forEach((el) => {
-    if (el.dataset.kelasNav === kelasId) el.classList.add('active');
-  });
-
-  // SIDEBAR & IDENTITAS MAHASISWA
-  const sidebar = document.getElementById('sidebar');
-  const sidebarOverlay = document.getElementById('sidebarOverlay');
-  const menuToggleBtn = document.getElementById('menuToggleBtn');
-  const logoutBtn = document.getElementById('logoutBtn');
-
-  const userRaw = localStorage.getItem('user');
-  let userObj = null;
-  if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
-  const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
-  const savedEmail = (userObj && userObj.email) || localStorage.getItem('lms_email') || localStorage.getItem('email') || '';
-
-  let deviceNonce = localStorage.getItem('lms_device_quiz_nonce');
-  if (!deviceNonce) {
-    deviceNonce = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem('lms_device_quiz_nonce', deviceNonce);
-  }
-
-  const rawAccountId = savedEmail || (userObj && (userObj.nim || userObj.id)) || savedName;
-  const uniqueStudentSeed = `${rawAccountId}::${deviceNonce}::${navigator.userAgent.slice(0, 32)}`;
-
-  menuToggleBtn?.addEventListener('click', () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); });
-  sidebarOverlay?.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
-  logoutBtn?.addEventListener('click', () => {
-    localStorage.removeItem('lms_role'); localStorage.removeItem('lms_user'); localStorage.removeItem('lms_avatar'); localStorage.removeItem('user');
-    document.body.classList.add('is-leaving');
-    setTimeout(() => { window.location.href = '../../index.html'; }, 230);
-  });
-
-  // DOM REFERENCES
-  const listWrapper = document.getElementById('pertemuanListWrapper');
-  const listView = document.getElementById('pertemuanListView');
-  const detailView = document.getElementById('pertemuanDetailView');
-  const detailClassGrid = document.getElementById('detailClassGrid');
-  const detailFeedStack = document.getElementById('detailFeedStack');
-  const detailSubmissionPanel = document.getElementById('detailSubmissionPanel');
-  const heroClassBadge = document.getElementById('heroClassBadge');
-  const heroCourseTitle = document.getElementById('heroCourseTitle');
-  const heroCourseDesc = document.getElementById('heroCourseDesc');
-  const heroLecturerName = document.getElementById('heroLecturerName');
-  const heroStudentCount = document.getElementById('heroStudentCount');
-  const localFileInput = document.getElementById('localFileInput');
-  const privacyShieldOverlay = document.getElementById('privacyShieldOverlay');
-
-  const sortTriggerBtn = document.getElementById('sortTriggerBtn');
-  const sortDropdownMenu = document.getElementById('sortDropdownMenu');
-  const sortActiveLabel = document.getElementById('sortActiveLabel');
-  const listCountCaption = document.getElementById('listCountCaption');
-
-  let currentMeetingId = initialMeetingId;
-  let activeSortOrder = 'newest';
-  let activeCategoryFilter = 'semua';
-  let quizCountdownInterval = null;
-  let isQuizProtectionActive = false;
-  let activeQuizMeetingRef = null;
-  let lastViewportHeight = window.innerHeight;
-  let lastViolationTs = 0;
-
-  const filterLabelMap = {
-    semua: 'Semua',
-    pertemuan: 'Pertemuan',
-    keterlambatan: 'Keterlambatan',
-    diskusi: 'Diskusi',
-    quiz: 'Quiz',
-    belum: 'Belum Dikerjakan'
-  };
-
-  function hashStringSeed(str) {
-    let h = 2166136261 >>> 0;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  }
-
-  function mulberry32(a) {
-    return function() {
-      let t = a += 0x6D2B79F5;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  function shuffleUniquePerStudent(array, salt) {
-    const copy = [...array];
-    const rand = mulberry32(hashStringSeed(`${uniqueStudentSeed}::${salt}`));
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
-
-  function isDeadlinePassed(meeting) {
-    if (!meeting.deadlineISO) return false;
-    const ts = new Date(meeting.deadlineISO).getTime();
-    if (Number.isNaN(ts)) return false;
-    return Date.now() > ts;
-  }
-
-  function getSubStorageKey(meetingId) {
-    return `lms_sub_${kelasId}_${meetingId}`;
-  }
-  function getSubmissionState(meetingId) {
-    return JSON.parse(localStorage.getItem(getSubStorageKey(meetingId)) || '{"submitted":false,"items":[]}');
-  }
-  function saveSubmissionState(meetingId, state) {
-    localStorage.setItem(getSubStorageKey(meetingId), JSON.stringify(state));
-    if (currentMeetingId === meetingId) {
-      renderDetailPage(meetingId);
-    } else {
-      renderListPage();
-    }
-  }
-
-  // SINKRONISASI PENGUMPULAN KE BACKEND DENGAN PROGRESS BAR REAL-TIME (XHR)
-  function syncSubmissionToBackend(meetingId, state, onProgress) {
-    return new Promise((resolve) => {
-      try {
-        const payloadObj = {
-          classId: String(kelasId),
-          itemId: String(meetingId),
-          studentEmail: savedEmail || rawAccountId,
-          studentName: savedName,
-          status: state.submitted ? 'Diserahkan' : 'Belum Kumpul',
-          submittedAt: new Date().toLocaleString('id-ID', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          }) + ' WIB',
-          answerText: '',
-          attachmentsJson: JSON.stringify(
-            (state.items || []).map((it) => ({
-              title: it.name || 'Lampiran',
-              url: it.url && !it.url.startsWith('blob:') ? it.url : '#',
-              type: String(it.badge || it.type || 'FILE').toUpperCase()
-            }))
-          )
-        };
-
-        const bodyStr = JSON.stringify(payloadObj);
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `${API_BASE_URL}/api/lms/submissions`, true);
-        xhr.setRequestHeader('Content-Type', 'application/json');
-
-        xhr.upload.onprogress = (e) => {
-          if (typeof onProgress === 'function' && e.lengthComputable && e.total > 0) {
-            const percent = Math.min(99, Math.round((e.loaded / e.total) * 100));
-            onProgress(percent, e.loaded, e.total);
-          }
-        };
-
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            if (typeof onProgress === 'function') {
-              onProgress(100, bodyStr.length, bodyStr.length);
-            }
-            resolve(true);
-          } else {
-            alert(`Gagal simpan ke server (HTTP ${xhr.status}):\n${(xhr.responseText || '').slice(0, 200)}`);
-            resolve(false);
-          }
-        };
-
-        xhr.onerror = () => {
-          alert('Koneksi ke backend gagal. Pastikan Spring Boot di Codespaces menyala dan Port 8080 berstatus Public.');
-          resolve(false);
-        };
-
-        xhr.send(bodyStr);
       } catch (err) {
-        alert(`Koneksi ke backend gagal: ${err.message}`);
-        resolve(false);
+        console.warn('Backend /api/lms/students belum terjangkau:', err);
       }
-    });
-  }
+    }
 
-  // SINKRONISASI STATUS & LAMPIRAN DARI TIDB CLOUD (SELALU AMBIL ID TERBARU)
-  async function pullStudentSubmissionFromBackend(meetingId) {
-    try {
-      const res = await fetch(
-        `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(kelasId)}/${encodeURIComponent(meetingId)}`
-      );
-      if (!res.ok) return;
-      const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0) return;
-
-      const myEmail = (savedEmail || '').trim().toLowerCase();
-      const myName = (savedName || '').trim().toLowerCase();
-
-      const myRows = rows.filter((r) => {
-        const rowEmail = String(r.studentEmail || '').trim().toLowerCase();
-        const rowName = String(r.studentName || '').trim().toLowerCase();
-        return (myEmail && rowEmail === myEmail) || (myName && rowName === myName);
-      });
-
-      if (myRows.length === 0) return;
-
-      // Ambil baris dengan ID paling besar (data paling baru di TiDB Cloud)
-      const mine = myRows.reduce((latest, cur) =>
-        Number(cur.id || 0) >= Number(latest.id || 0) ? cur : latest
-      );
-
-      if (!mine) return;
-
-      const isSubmittedInDb = String(mine.status || '').toLowerCase().includes('serah');
-      let items = [];
+    // 2. Ambil daftar pengumpulan mahasiswa dari database pada pertemuan yang dibuka
+    async function loadSubmissionsFromBackend(classId, itemId) {
+      BACKEND_SUBMISSIONS_CACHE = [];
       try {
-        const parsed = JSON.parse(mine.attachmentsJson || '[]');
-        if (Array.isArray(parsed)) {
-          items = parsed.map((f) => ({
-            type: String(f.type || 'LINK').toLowerCase(),
-            badge: String(f.type || 'FILE').toUpperCase(),
-            name: f.title || 'Lampiran',
-            subtitle: f.url && f.url !== '#' ? (f.url.startsWith('data:') ? 'Tersimpan di server' : f.url) : 'File terlalu besar / belum terunggah',
-            url: f.url || '#'
-          }));
-        }
-      } catch (_) {}
-
-      localStorage.setItem(
-        getSubStorageKey(meetingId),
-        JSON.stringify({
-          submitted: isSubmittedInDb,
-          items
-        })
-      );
-    } catch (_) {}
-  }
-
-  async function pullAllSubmissionsForList() {
-    const meetings = activeCourse.meetings || [];
-    await Promise.all(
-      meetings
-        .filter((m) => m.category !== 'quiz')
-        .map((m) => pullStudentSubmissionFromBackend(m.id))
-    );
-  }
-
-  // KOMPRES FOTO OTOMATIS (HANYA UNTUK GAMBAR > 500 KB)
-  function compressImageToDataUrl(file, maxWidth = 1280, quality = 0.78) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          let { width, height } = img;
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          resolve(dataUrl);
-        };
-        img.onerror = () => reject(new Error('Gagal membaca gambar'));
-        img.src = ev.target.result;
-      };
-      reader.onerror = () => reject(new Error('Gagal membaca file'));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function fileToDataUrl(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('Gagal membaca file'));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // UPDATE TAMPILAN PROGRESS BAR DI MODAL UPLOAD
-  function setUploadProgressUI(visible, percent = 0, labelText = '', sizeText = '', isDone = false, isError = false) {
-    const wrap = document.getElementById('lmsDzProgressWrap');
-    const bar = document.getElementById('lmsDzProgressBar');
-    const pctEl = document.getElementById('lmsDzProgressPct');
-    const labelEl = document.getElementById('lmsDzProgressLabel');
-    const sizeEl = document.getElementById('lmsDzProgressSize');
-    const area = document.getElementById('lmsDzArea');
-
-    if (!wrap) return;
-    wrap.style.display = visible ? 'block' : 'none';
-    if (area) area.style.pointerEvents = visible && !isDone && !isError ? 'none' : 'auto';
-    if (area) area.style.opacity = visible && !isDone && !isError ? '0.6' : '1';
-
-    if (bar) {
-      bar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
-      bar.style.background = isError
-        ? '#dc2626'
-        : isDone
-          ? '#16a34a'
-          : 'linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%)';
-    }
-    if (pctEl) {
-      pctEl.textContent = isDone ? '100%' : `${Math.round(percent)}%`;
-      pctEl.style.color = isError ? '#dc2626' : isDone ? '#15803d' : '#1d4ed8';
-    }
-    if (labelEl) {
-      labelEl.textContent = labelText;
-      labelEl.style.color = isError ? '#b91c1c' : isDone ? '#15803d' : '#1e293b';
-    }
-    if (sizeEl) {
-      sizeEl.textContent = sizeText;
-    }
-  }
-
-  // PROSES UPLOAD FILE DENGAN ANIMASI PROGRESS BAR & STATUS "SELESAI"
-  async function processAndAttachFiles(fileList) {
-    if (!currentMeetingId) return false;
-    const files = Array.from(fileList || []);
-    if (files.length === 0) return false;
-
-    const state = getSubmissionState(currentMeetingId);
-    let addedCount = 0;
-    const totalFilesSize = files.reduce((acc, f) => acc + (f.size || 0), 0);
-
-    setUploadProgressUI(true, 5, `Menyiapkan ${files.length} file...`, `0 KB / ${formatBytes(totalFilesSize)}`);
-
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      const isImage = String(f.type || '').startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name);
-      const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
-
-      try {
-        let dataUrl = '';
-        let subtitle = '';
-
-        setUploadProgressUI(
-          true,
-          Math.round(10 + (i / files.length) * 15),
-          `Membaca "${f.name}"...`,
-          formatBytes(f.size)
+        const res = await fetch(
+          `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(classId)}/${encodeURIComponent(itemId)}`
         );
+        if (!res.ok) return;
 
-        if (isImage && f.size > 500 * 1024) {
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+
+        BACKEND_SUBMISSIONS_CACHE = rows.map((row) => {
+          let parsedAtts = [];
           try {
-            dataUrl = await compressImageToDataUrl(f, 1280, 0.78);
-            const approxBytes = Math.round(dataUrl.length * 0.75);
-            subtitle = `Foto · ${formatBytes(approxBytes)} (terkompres)`;
+            const rawArr = JSON.parse(row.attachmentsJson || '[]');
+            if (Array.isArray(rawArr)) {
+              parsedAtts = rawArr.map((f) => ({
+                title: f.title || f.name || f.url || 'Lampiran',
+                url: f.url || f.dataUrl || '#',
+                type: String(f.type || 'LINK').toUpperCase()
+              }));
+            }
           } catch (_) {
-            dataUrl = await fileToDataUrl(f);
-            subtitle = `Foto · ${formatBytes(f.size)}`;
+            parsedAtts = [];
           }
-        } else if (f.size <= 3.5 * 1024 * 1024) {
-          dataUrl = await fileToDataUrl(f);
-          subtitle = isImage ? `Foto · ${formatBytes(f.size)}` : `File Perangkat · ${formatBytes(f.size)}`;
-        } else {
-          setUploadProgressUI(true, 0, `File "${f.name}" terlalu besar`, `${formatBytes(f.size)} (maks 3.5 MB)`, false, true);
-          alert(`File "${f.name}" terlalu besar (${formatBytes(f.size)}). Maksimal 3.5 MB.`);
+
+          return {
+            backendId: row.id,
+            studentName: row.studentName || row.studentEmail || 'Mahasiswa',
+            email: row.studentEmail || '-',
+            status: row.status || 'Diserahkan',
+            submittedAt: row.submittedAt || 'Baru saja',
+            timestamp: row.id || Date.now(),
+            answerText: row.answerText || '',
+            attachments: parsedAtts,
+            grade: row.grade ?? ''
+          };
+        });
+      } catch (err) {
+        console.warn('Gagal memuat daftar pengumpulan dari backend:', err);
+      }
+    }
+
+    function getAllClasses() {
+      const custom = readArr(CUSTOM_CLASSES_KEY);
+      const hidden = new Set(readArr(HIDDEN_CLASSES_KEY).map(String));
+      const customMap = new Map(custom.map((c) => [String(c.id), c]));
+
+      const defaults = DEFAULT_CLASSES
+        .filter((d) => !hidden.has(String(d.id)))
+        .map((d) => (customMap.has(String(d.id)) ? { ...d, ...customMap.get(String(d.id)) } : d));
+
+      const defIds = new Set(DEFAULT_CLASSES.map((d) => String(d.id)));
+      const onlyCustom = custom.filter((c) => !defIds.has(String(c.id)));
+      return [...onlyCustom, ...defaults];
+    }
+
+    function findClassByParam(kelasId, mkSlug) {
+      const all = getAllClasses();
+      if (kelasId) {
+        const found = all.find((c) => String(c.id) === String(kelasId));
+        if (found) return found;
+      }
+      if (mkSlug) {
+        const foundByMk = all.find((c) => String(c.id).includes(mkSlug) || String(c.name).toLowerCase().includes(mkSlug.replace(/-/g, ' ')));
+        if (foundByMk) return foundByMk;
+      }
+      return null;
+    }
+
+    // Fallback pemindai pengumpulan mahasiswa di localStorage (jika browser sama / offline)
+    function collectItemSubmissions(classId, itemId) {
+      const results = [];
+      const seenSignatures = new Set();
+      const ignoreKeys = new Set([CUSTOM_CLASSES_KEY, HIDDEN_CLASSES_KEY, CLASS_ITEMS_KEY, 'lms_theme']);
+
+      const pushNormalized = (rawEntry, storageKey, locator) => {
+        if (!rawEntry || typeof rawEntry !== 'object') return;
+
+        const entryItemId = rawEntry.pertemuanId || rawEntry.itemId || rawEntry.taskId || rawEntry.modulId || locator.itemId;
+        const entryClassId = rawEntry.kelasId || rawEntry.classId || locator.classId;
+
+        if (!entryItemId || String(entryItemId) !== String(itemId)) return;
+        if (entryClassId && String(entryClassId) !== String(classId)) return;
+
+        const attachments = [];
+        const rawList = rawEntry.files || rawEntry.attachments || rawEntry.items || rawEntry.lampiran || rawEntry.links;
+        if (Array.isArray(rawList)) {
+          rawList.forEach((f) => {
+            if (!f) return;
+            if (typeof f === 'string') {
+              attachments.push({ title: f, url: f, type: 'LINK' });
+            } else {
+              attachments.push({
+                title: f.title || f.name || f.label || f.url || 'Lampiran',
+                url: f.url || f.dataUrl || f.href || '#',
+                type: (f.type || f.kind || 'LINK').toUpperCase()
+              });
+            }
+          });
+        }
+
+        if (attachments.length === 0 && (rawEntry.url || rawEntry.link || rawEntry.dataUrl || rawEntry.fileName)) {
+          attachments.push({
+            title: rawEntry.fileTitle || rawEntry.title || rawEntry.fileName || rawEntry.url || rawEntry.link || 'Lampiran',
+            url: rawEntry.url || rawEntry.link || rawEntry.dataUrl || '#',
+            type: (rawEntry.fileType || (rawEntry.url || rawEntry.link ? 'LINK' : 'FILE')).toUpperCase()
+          });
+        }
+
+        const isSubmittedFlag =
+          rawEntry.submitted === true ||
+          String(rawEntry.status || '').toLowerCase().includes('serah') ||
+          String(rawEntry.status || '').toLowerCase().includes('kumpul');
+        if (!isSubmittedFlag && attachments.length === 0 && !rawEntry.answerText && !rawEntry.submittedAt) return;
+
+        const fallbackEmail = localStorage.getItem('lms_email') || localStorage.getItem('email') || '';
+        const fallbackName = localStorage.getItem('lms_user') || 'Mahasiswa';
+        const email = rawEntry.email || rawEntry.studentEmail || rawEntry.userEmail || fallbackEmail || '-';
+        const studentName = rawEntry.namaMahasiswa || rawEntry.studentName || rawEntry.mahasiswa || rawEntry.userName || rawEntry.nama || fallbackName;
+
+        const sig = `${email.toLowerCase()}|${studentName.toLowerCase()}|${attachments.map((a) => a.url).join(',')}`;
+        if (seenSignatures.has(sig)) return;
+        seenSignatures.add(sig);
+
+        results.push({
+          storageKey,
+          locator,
+          studentName,
+          email,
+          nim: rawEntry.nim || rawEntry.studentNim || '',
+          status: 'Sudah Kumpul',
+          submittedAt: rawEntry.submittedAt || rawEntry.updatedAt || rawEntry.waktu || 'Hari ini',
+          timestamp: rawEntry.timestamp || Date.now(),
+          answerText: rawEntry.answerText || rawEntry.catatan || rawEntry.jawaban || '',
+          attachments,
+          grade: rawEntry.grade ?? rawEntry.nilai ?? ''
+        });
+      };
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || ignoreKeys.has(key)) continue;
+
+        let parsed;
+        try {
+          parsed = JSON.parse(localStorage.getItem(key) || 'null');
+        } catch (_) {
           continue;
         }
+        if (!parsed || typeof parsed !== 'object') continue;
 
-        state.items.push({
-          type: 'file',
-          badge: isImage ? 'JPG' : ext,
-          name: f.name,
-          subtitle,
-          url: dataUrl
-        });
-        addedCount++;
-      } catch (err) {
-        setUploadProgressUI(true, 0, `Gagal membaca "${f.name}"`, err.message, false, true);
-        alert(`Gagal memproses file "${f.name}": ${err.message}`);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((entry, idx) => {
+            pushNormalized(entry, key, { mode: 'array', index: idx });
+          });
+        } else {
+          Object.entries(parsed).forEach(([k1, v1]) => {
+            if (!v1 || typeof v1 !== 'object') return;
+            if (String(k1) === String(itemId) || k1.endsWith(`_${itemId}`) || k1.endsWith(`:${itemId}`)) {
+              if (Array.isArray(v1)) {
+                v1.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-array', k1, index: idx, itemId }));
+              } else {
+                pushNormalized(v1, key, { mode: 'map-1', k1, itemId });
+              }
+            } else if (String(k1) === String(classId) && !Array.isArray(v1)) {
+              Object.entries(v1).forEach(([k2, v2]) => {
+                if ((String(k2) === String(itemId) || k2.endsWith(`_${itemId}`)) && v2 && typeof v2 === 'object') {
+                  if (Array.isArray(v2)) {
+                    v2.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-2-array', k1, k2, index: idx, classId, itemId }));
+                  } else {
+                    pushNormalized(v2, key, { mode: 'map-2', k1, k2, classId, itemId });
+                  }
+                }
+              });
+            }
+          });
+        }
       }
+
+      return results;
     }
 
-    if (addedCount > 0) {
-      const ok = await syncSubmissionToBackend(currentMeetingId, state, (pct, loaded, total) => {
-        const mappedPct = Math.min(100, Math.round(25 + pct * 0.75));
-        if (pct < 100) {
-          setUploadProgressUI(
-            true,
-            mappedPct,
-            `Mengunggah ke server...`,
-            `${formatBytes(loaded)} / ${formatBytes(total)}`
-          );
-        } else {
-          setUploadProgressUI(
-            true,
-            100,
-            'Selesai ✓ File berhasil disimpan',
-            `${formatBytes(totalFilesSize)}`,
-            true,
-            false
-          );
+    async function saveSubmissionGrade(subRecord, newGrade) {
+      if (subRecord.backendId) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/lms/submissions/${subRecord.backendId}/grade`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ grade: newGrade })
+          });
+          if (res.ok) {
+            subRecord.grade = newGrade;
+            // Sinkronkan juga ke cache backend agar saat filter/sortir nilai tidak balik
+            const cached = BACKEND_SUBMISSIONS_CACHE.find((c) => c.backendId === subRecord.backendId);
+            if (cached) cached.grade = newGrade;
+            return true;
+          }
+        } catch (err) {
+          console.warn('Gagal menyimpan nilai ke backend:', err);
         }
-      });
+      }
 
-      if (ok) {
-        localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
-        setUploadProgressUI(
-          true,
-          100,
-          'Selesai ✓ File berhasil diunggah',
-          `Total ${formatBytes(totalFilesSize)}`,
-          true,
-          false
-        );
-        await renderDetailPage(currentMeetingId);
+      const { storageKey, locator } = subRecord;
+      if (!storageKey || !locator) return false;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (!parsed) return false;
+
+        if (locator.mode === 'array' && Array.isArray(parsed) && parsed[locator.index]) {
+          parsed[locator.index].nilai = newGrade;
+          parsed[locator.index].grade = newGrade;
+        } else if (locator.mode === 'nested-array' && Array.isArray(parsed[locator.k1])) {
+          parsed[locator.k1][locator.index].nilai = newGrade;
+          parsed[locator.k1][locator.index].grade = newGrade;
+        } else if (locator.mode === 'map-1' && parsed[locator.k1]) {
+          parsed[locator.k1].nilai = newGrade;
+          parsed[locator.k1].grade = newGrade;
+        } else if (locator.mode === 'nested-2-array' && parsed[locator.k1] && Array.isArray(parsed[locator.k1][locator.k2])) {
+          parsed[locator.k1][locator.k2][locator.index].nilai = newGrade;
+          parsed[locator.k1][locator.k2][locator.index].grade = newGrade;
+        } else if (locator.mode === 'map-2' && parsed[locator.k1] && parsed[locator.k1][locator.k2]) {
+          parsed[locator.k1][locator.k2].nilai = newGrade;
+          parsed[locator.k1][locator.k2].grade = newGrade;
+        }
+
+        localStorage.setItem(storageKey, JSON.stringify(parsed));
+        subRecord.grade = newGrade;
         return true;
-      } else {
-        setUploadProgressUI(true, 0, 'Upload gagal', 'Silakan coba lagi', false, true);
+      } catch (_) {
         return false;
       }
     }
 
-    setUploadProgressUI(false);
-    return false;
-  }
+    // Gabungkan daftar akun mahasiswa asli dengan kiriman dari backend + fallback localStorage
+    function buildMergedStudentList(classObj, itemId) {
+      const localSubs = collectItemSubmissions(classObj.id, itemId);
+      const allSubmissions = [...BACKEND_SUBMISSIONS_CACHE];
 
-  // MODAL DRAG & DROP + PROGRESS BAR ANIMASI
-  function ensureUploadDropzoneModal() {
-    if (document.getElementById('lmsDropzoneModal')) return;
-
-    const style = document.createElement('style');
-    style.textContent = `
-      .lms-dz-overlay {
-        position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-        display: none; align-items: center; justify-content: center;
-        z-index: 9999; padding: 16px; backdrop-filter: blur(3px);
-      }
-      .lms-dz-overlay.open { display: flex; }
-      .lms-dz-card {
-        background: #fff; color: #0f172a; width: 100%; max-width: 460px;
-        border-radius: 18px; padding: 24px; box-shadow: 0 20px 50px rgba(15,23,42,0.25);
-        font-family: inherit;
-      }
-      .lms-dz-header {
-        display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
-      }
-      .lms-dz-header h3 { margin: 0; font-size: 17px; font-weight: 700; }
-      .lms-dz-close {
-        background: #f1f5f9; border: none; width: 32px; height: 32px;
-        border-radius: 50%; cursor: pointer; font-size: 15px; color: #475569;
-      }
-      .lms-dz-area {
-        border: 2px dashed #94a3b8; border-radius: 14px; padding: 34px 20px;
-        text-align: center; background: #f8fafc; transition: all 0.2s ease; cursor: pointer;
-      }
-      .lms-dz-area.dragover {
-        border-color: #2563eb; background: #eff6ff; transform: scale(1.01);
-      }
-      .lms-dz-icon { font-size: 36px; margin-bottom: 10px; }
-      .lms-dz-title { font-size: 14.5px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
-      .lms-dz-sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
-      .lms-dz-btn {
-        display: inline-block; padding: 9px 18px; border-radius: 10px;
-        background: #2563eb; color: #fff; font-size: 13px; font-weight: 600;
-        border: none; cursor: pointer;
-      }
-      .lms-dz-btn:hover { background: #1d4ed8; }
-      .lms-dz-progress-wrap {
-        margin-top: 16px; padding: 12px 14px; border-radius: 12px;
-        background: #f8fafc; border: 1px solid #e2e8f0; display: none;
-      }
-      .lms-dz-progress-top {
-        display: flex; justify-content: space-between; align-items: center;
-        gap: 8px; margin-bottom: 8px;
-      }
-      .lms-dz-progress-label {
-        font-size: 12.5px; font-weight: 700; color: #1e293b;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      }
-      .lms-dz-progress-pct {
-        font-size: 13px; font-weight: 800; color: #1d4ed8; flex-shrink: 0;
-      }
-      .lms-dz-progress-track {
-        width: 100%; height: 10px; border-radius: 999px;
-        background: #e2e8f0; overflow: hidden;
-      }
-      .lms-dz-progress-bar {
-        height: 100%; width: 0%; border-radius: 999px;
-        background: linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%);
-        transition: width 0.18s ease, background 0.2s ease;
-      }
-      .lms-dz-progress-size {
-        margin-top: 6px; font-size: 11.5px; color: #64748b; font-weight: 600; text-align: right;
-      }
-    `;
-    document.head.appendChild(style);
-
-    const overlay = document.createElement('div');
-    overlay.id = 'lmsDropzoneModal';
-    overlay.className = 'lms-dz-overlay';
-    overlay.innerHTML = `
-      <div class="lms-dz-card">
-        <div class="lms-dz-header">
-          <h3>Upload File / Foto</h3>
-          <button type="button" class="lms-dz-close" id="lmsDzCloseBtn">✕</button>
-        </div>
-        <div class="lms-dz-area" id="lmsDzArea">
-          <div class="lms-dz-icon">📁</div>
-          <div class="lms-dz-title">Drag & Drop file di sini</div>
-          <div class="lms-dz-sub">Foto dari galeri atau PDF/dokumen (maks 3.5 MB)</div>
-          <button type="button" class="lms-dz-btn" id="lmsDzChooseBtn">Choose File</button>
-          <input type="file" id="lmsDzFileInput" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.java,.py" style="display:none;">
-        </div>
-        <div class="lms-dz-progress-wrap" id="lmsDzProgressWrap">
-          <div class="lms-dz-progress-top">
-            <span class="lms-dz-progress-label" id="lmsDzProgressLabel">Menyiapkan file...</span>
-            <span class="lms-dz-progress-pct" id="lmsDzProgressPct">0%</span>
-          </div>
-          <div class="lms-dz-progress-track">
-            <div class="lms-dz-progress-bar" id="lmsDzProgressBar"></div>
-          </div>
-          <div class="lms-dz-progress-size" id="lmsDzProgressSize">0 KB</div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-
-    const area = document.getElementById('lmsDzArea');
-    const fileInputDz = document.getElementById('lmsDzFileInput');
-
-    const closeDz = () => {
-      overlay.classList.remove('open');
-      setUploadProgressUI(false);
-    };
-
-    document.getElementById('lmsDzCloseBtn')?.addEventListener('click', closeDz);
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeDz();
-    });
-
-    document.getElementById('lmsDzChooseBtn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      fileInputDz.click();
-    });
-
-    area.addEventListener('click', () => fileInputDz.click());
-
-    const handleFiles = async (files) => {
-      if (!files || files.length === 0) return;
-      const ok = await processAndAttachFiles(files);
-      if (ok) {
-        // Biarkan tulisan "Selesai ✓" terlihat sebentar sebelum modal tertutup otomatis
-        setTimeout(() => {
-          closeDz();
-        }, 1200);
-      }
-    };
-
-    fileInputDz.addEventListener('change', (e) => {
-      handleFiles(e.target.files);
-      fileInputDz.value = '';
-    });
-
-    ['dragenter', 'dragover'].forEach((evt) => {
-      area.addEventListener(evt, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        area.classList.add('dragover');
-      });
-    });
-
-    ['dragleave', 'drop'].forEach((evt) => {
-      area.addEventListener(evt, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        area.classList.remove('dragover');
-      });
-    });
-
-    area.addEventListener('drop', (e) => {
-      const dt = e.dataTransfer;
-      if (dt && dt.files) handleFiles(dt.files);
-    });
-  }
-
-  function openUploadDropzoneModal() {
-    ensureUploadDropzoneModal();
-    setUploadProgressUI(false);
-    document.getElementById('lmsDropzoneModal')?.classList.add('open');
-  }
-
-  function getQuizStorageKey(meetingId) {
-    return `lms_quiz_v3_${kelasId}_${meetingId}_${hashStringSeed(uniqueStudentSeed)}`;
-  }
-  function getQuizState(meetingId) {
-    return JSON.parse(localStorage.getItem(getQuizStorageKey(meetingId)) || '{"started":false,"submitted":false,"slotOrder":[],"variantMap":{},"currentPos":0,"answers":{},"skipped":[],"endTime":null,"score":0,"swapAlert":false}');
-  }
-  function saveQuizState(meetingId, state) {
-    localStorage.setItem(getQuizStorageKey(meetingId), JSON.stringify(state));
-  }
-
-  function getAnsStorageKey(meetingId) {
-    return `lms_ans_${kelasId}_${meetingId}`;
-  }
-  function getAnswers(meetingId) {
-    return JSON.parse(localStorage.getItem(getAnsStorageKey(meetingId)) || '[]');
-  }
-  function saveAnswers(meetingId, list) {
-    localStorage.setItem(getAnsStorageKey(meetingId), JSON.stringify(list));
-    renderDetailPage(meetingId);
-  }
-
-  // PROTEKSI ANTI-SCREENSHOT & PINDAH TAB SAAT QUIZ
-  function triggerPrivacyShieldAndSwapQuestion() {
-    if (!isQuizProtectionActive || !activeQuizMeetingRef) return;
-
-    const now = Date.now();
-    if (now - lastViolationTs < 700) {
-      privacyShieldOverlay?.classList.add('active');
-      return;
-    }
-    lastViolationTs = now;
-
-    const m = activeQuizMeetingRef;
-    const st = getQuizState(m.id);
-
-    if (st.started && !st.submitted && Array.isArray(st.slotOrder) && st.slotOrder.length > 0) {
-      const curPos = st.currentPos || 0;
-      const exposedSlotId = st.slotOrder[curPos];
-      const slotDef = (m.questionSlots || []).find((s) => s.slotId === exposedSlotId);
-
-      if (slotDef && slotDef.variants && slotDef.variants.length > 1) {
-        const oldVarIdx = st.variantMap[exposedSlotId] || 0;
-        const nextVarIdx = (oldVarIdx + 1) % slotDef.variants.length;
-        st.variantMap[exposedSlotId] = nextVarIdx;
-        delete st.answers[exposedSlotId];
-      }
-
-      const unansweredPositions = [];
-      st.slotOrder.forEach((sid, idx) => {
-        if (!st.answers[sid]) unansweredPositions.push(idx);
-      });
-
-      if (unansweredPositions.length > 1) {
-        const [removedSlot] = st.slotOrder.splice(curPos, 1);
-        st.slotOrder.push(removedSlot);
-
-        if (!(st.skipped || []).includes(removedSlot)) {
-          st.skipped = [...(st.skipped || []), removedSlot];
+      localSubs.forEach((loc) => {
+        const alreadyInBackend = allSubmissions.some(
+          (b) => b.email && loc.email && b.email.trim().toLowerCase() === loc.email.trim().toLowerCase()
+        );
+        if (!alreadyInBackend) {
+          allSubmissions.push(loc);
         }
+      });
 
-        const nextUnansweredPos = st.slotOrder.findIndex((sid) => !st.answers[sid]);
-        st.currentPos = nextUnansweredPos !== -1 ? nextUnansweredPos : 0;
+      const merged = [];
+      const matchedSubIndexes = new Set();
+
+      REAL_STUDENTS_ROSTER.forEach((student) => {
+        const subIdx = allSubmissions.findIndex((s, idx) =>
+          !matchedSubIndexes.has(idx) &&
+          (
+            (s.email && student.email && s.email.trim().toLowerCase() === student.email.trim().toLowerCase()) ||
+            String(s.studentName).trim().toLowerCase() === String(student.name).trim().toLowerCase()
+          )
+        );
+
+        if (subIdx >= 0) {
+          matchedSubIndexes.add(subIdx);
+          merged.push({
+            ...allSubmissions[subIdx],
+            studentName: student.name,
+            email: student.email,
+            isSubmitted: true
+          });
+        } else {
+          merged.push({
+            studentName: student.name,
+            email: student.email,
+            status: 'Belum Kumpul',
+            isSubmitted: false,
+            submittedAt: '',
+            timestamp: 0,
+            attachments: [],
+            grade: ''
+          });
+        }
+      });
+
+      allSubmissions.forEach((sub, idx) => {
+        if (!matchedSubIndexes.has(idx)) {
+          merged.unshift({
+            ...sub,
+            email: sub.email || '-',
+            isSubmitted: true
+          });
+        }
+      });
+
+      return merged;
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.kebab-dropdown.open').forEach((menu) => menu.classList.remove('open'));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.kebab-wrap')) {
+        closeAllDropdowns();
       }
-
-      st.swapAlert = true;
-      saveQuizState(m.id, st);
-    }
-
-    privacyShieldOverlay?.classList.add('active');
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText('Soal telah diperbarui.');
-      }
-    } catch (e) {}
-  }
-
-  document.getElementById('resumeQuizBtn')?.addEventListener('click', () => {
-    privacyShieldOverlay?.classList.remove('active');
-    lastViewportHeight = window.innerHeight;
-    if (activeQuizMeetingRef) {
-      renderDetailPage(activeQuizMeetingRef.id);
-    }
-  });
-
-  document.addEventListener('touchstart', (e) => {
-    if (isQuizProtectionActive && e.touches && e.touches.length >= 3) {
-      triggerPrivacyShieldAndSwapQuestion();
-    }
-  }, { passive: true });
-
-  document.addEventListener('keyup', (e) => {
-    if (isQuizProtectionActive && ['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key)) {
-      triggerPrivacyShieldAndSwapQuestion();
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (!isQuizProtectionActive) return;
-    const key = (e.key || '').toLowerCase();
-    if (
-      ['PrintScreen', 'AudioVolumeDown', 'AudioVolumeUp', 'VolumeDown', 'VolumeUp'].includes(e.key) ||
-      (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key)) ||
-      (e.ctrlKey && e.shiftKey && ['s', 'i', 'j', 'c'].includes(key)) ||
-      (e.ctrlKey && ['p', 's', 'u', 'c'].includes(key)) ||
-      e.key === 'F12'
-    ) {
-      e.preventDefault();
-      triggerPrivacyShieldAndSwapQuestion();
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (!isQuizProtectionActive) return;
-    if (Math.abs(window.innerHeight - lastViewportHeight) > 65) {
-      triggerPrivacyShieldAndSwapQuestion();
-    }
-    lastViewportHeight = window.innerHeight;
-  });
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
-      if (isQuizProtectionActive) triggerPrivacyShieldAndSwapQuestion();
-    });
-  }
-
-  document.addEventListener('contextmenu', (e) => {
-    if (isQuizProtectionActive) e.preventDefault();
-  });
-
-  window.addEventListener('blur', () => {
-    if (isQuizProtectionActive) triggerPrivacyShieldAndSwapQuestion();
-  });
-
-  window.addEventListener('pagehide', () => {
-    if (isQuizProtectionActive) triggerPrivacyShieldAndSwapQuestion();
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (isQuizProtectionActive && document.hidden) {
-      triggerPrivacyShieldAndSwapQuestion();
-    }
-  });
-
-  function enableQuizSecurity(enable, meetingObj = null) {
-    isQuizProtectionActive = enable;
-    activeQuizMeetingRef = enable ? meetingObj : null;
-    lastViewportHeight = window.innerHeight;
-    if (enable) {
-      document.body.classList.add('quiz-protected-mode');
-    } else {
-      document.body.classList.remove('quiz-protected-mode');
-      privacyShieldOverlay?.classList.remove('active');
-    }
-  }
-
-  function stopQuizTimer() {
-    if (quizCountdownInterval) {
-      clearInterval(quizCountdownInterval);
-      quizCountdownInterval = null;
-    }
-  }
-
-  function renderAttachmentLeading(item) {
-    if (googleIcons[item.type]) {
-      return `<img class="google-app-logo" src="${googleIcons[item.type]}" alt="${item.type}">`;
-    }
-    return `<span class="att-badge-text">${item.badge || 'FILE'}</span>`;
-  }
-
-  function updateUrlParam(meetingId) {
-    const url = new URL(window.location.href);
-    if (meetingId) {
-      url.searchParams.set('pertemuan', meetingId);
-    } else {
-      url.searchParams.delete('pertemuan');
-    }
-    window.history.pushState({ pertemuan: meetingId }, '', url.toString());
-  }
-
-  function getBadgeStyleClass(category) {
-    if (category === 'keterlambatan') return 'badge-late';
-    if (category === 'diskusi') return 'badge-diskusi';
-    if (category === 'quiz') return 'badge-quiz';
-    return '';
-  }
-
-  function updateSortIndicator() {
-    if (!sortActiveLabel) return;
-    const orderText = activeSortOrder === 'oldest' ? 'Terlama' : 'Terbaru';
-    const catText = filterLabelMap[activeCategoryFilter] || 'Semua';
-    sortActiveLabel.textContent = `${catText} · ${orderText}`;
-  }
-
-  // VIEW 1: DAFTAR PERTEMUAN, MODUL, TUGAS, DISKUSI & QUIZ
-  function renderListPage() {
-    stopQuizTimer();
-    enableQuizSecurity(false);
-    currentMeetingId = null;
-
-    document.title = `${activeCourse.name} | LMS POLTEK CWE`;
-    if (heroClassBadge) heroClassBadge.textContent = `TRPL 2024 · SEMESTER AKTIF`;
-    if (heroCourseTitle) heroCourseTitle.textContent = activeCourse.name;
-    if (heroCourseDesc) heroCourseDesc.textContent = `Pilih sortir atau klik salah satu daftar di bawah untuk masuk ke halaman materi, diskusi, quiz, dan pengumpulan tugas.`;
-    if (heroLecturerName) heroLecturerName.textContent = activeCourse.lecturer;
-    if (heroStudentCount) heroStudentCount.textContent = activeCourse.students;
-
-    if (detailView) detailView.style.display = 'none';
-    if (listWrapper) listWrapper.style.display = 'block';
-    updateSortIndicator();
-
-    let items = (activeCourse.meetings || []).filter((m) => {
-      const isDone = m.category === 'quiz'
-        ? getQuizState(m.id).submitted
-        : getSubmissionState(m.id).submitted;
-
-      if (activeCategoryFilter === 'semua') return true;
-      if (activeCategoryFilter === 'belum') return !isDone;
-      return m.category === activeCategoryFilter;
     });
 
-    items = items.sort((a, b) => {
-      return activeSortOrder === 'oldest'
-        ? (a.uploadedTimestamp || 0) - (b.uploadedTimestamp || 0)
-        : (b.uploadedTimestamp || 0) - (a.uploadedTimestamp || 0);
-    });
+    // State Pembuat Soal Quiz & Lampiran File
+    let currentAttachment = null;
+    let quizQuestionsState = [];
 
-    if (listCountCaption) listCountCaption.textContent = `Menampilkan ${items.length} daftar`;
-
-    if (items.length === 0) {
-      listView.innerHTML = `
-        <div style="background:#ffffff;border:1px solid #dbe4f0;border-radius:16px;padding:28px;text-align:center;color:#64748b;font-size:13.5px;">
-          Belum ada konten untuk kategori <strong>${filterLabelMap[activeCategoryFilter]}</strong> di kelas ini.
-        </div>
-      `;
-      return;
-    }
-
-    listView.innerHTML = items.map((m) => {
-      const isQuiz = m.category === 'quiz';
-      const isLate = m.category === 'keterlambatan';
-      const expired = isDeadlinePassed(m);
-      const quizState = isQuiz ? getQuizState(m.id) : null;
-      const subState = !isQuiz ? getSubmissionState(m.id) : null;
-      const isCompleted = isQuiz ? quizState.submitted : subState.submitted;
-
-      let statusLabel = isQuiz ? 'Siap Dikerjakan' : 'Ditugaskan';
-      let statusClass = '';
-      if (isCompleted) {
-        statusLabel = isQuiz ? `Selesai · Nilai ${quizState.score}` : 'Sudah Diserahkan';
-        statusClass = 'done';
-      } else if (expired) {
-        statusLabel = 'Waktu Habis';
-        statusClass = 'expired-tag';
-      } else if (isLate) {
-        statusLabel = 'Slot Susulan Aktif';
-        statusClass = 'late-tag';
-      }
-
-      return `
-        <button type="button" class="pertemuan-card-link ${isLate ? 'is-late-slot' : ''}" data-open-mid="${m.id}">
-          <div class="pertemuan-title-group">
-            <span class="pertemuan-badge ${getBadgeStyleClass(m.category)}">${m.badgeLabel}</span>
-            <div class="pertemuan-info-col">
-              <h2 class="pertemuan-judul">${m.title}</h2>
-              <div class="pertemuan-dates-row">
-                <span>Diupload: <strong>${m.uploadedDate}</strong></span>
-                <span class="date-dot">•</span>
-                <span class="${expired && !isCompleted ? 'deadline-text-expired' : ''}">
-                  Berakhir: <strong>${m.deadline}</strong>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div class="pertemuan-right-meta">
-            <span class="pertemuan-status-mini ${statusClass}">
-              ${statusLabel}
-            </span>
-            <span class="pertemuan-arrow-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-            </span>
-          </div>
-        </button>
-      `;
-    }).join('');
-  }
-
-  // VIEW 2A: RENDER QUIZ 1 PER 1
-  function renderQuizDetail(m, expired) {
-    detailClassGrid.classList.add('single-col-quiz');
-    detailView.classList.remove('has-fixed-panel');
-    detailSubmissionPanel.style.display = 'none';
-
-    const qState = getQuizState(m.id);
-    const durationSec = (m.durationMinutes || 15) * 60;
-    const letters = ['A', 'B', 'C', 'D'];
-    const slots = m.questionSlots || [];
-    const totalQ = slots.length;
-
-    if (totalQ === 0) {
-      enableQuizSecurity(false);
-      detailFeedStack.innerHTML = `
-        <article class="feed-card quiz-card">
-          <div class="feed-header">
-            <div class="feed-title-wrap">
-              <h3>${m.taskTitle}</h3>
-              <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer}</small>
-            </div>
-            <span class="feed-type-pill quiz">${m.badgeLabel}</span>
-          </div>
-          <div class="feed-body">${m.taskDesc}<br><br><em>Dosen belum menambahkan butir soal pada quiz ini.</em></div>
-        </article>
-      `;
-      return;
-    }
-
-    function getActiveQuestionForSlot(slotId, variantMap) {
-      const slotDef = slots.find((s) => s.slotId === slotId) || slots[0];
-      const vIdx = (variantMap && typeof variantMap[slotId] === 'number') ? variantMap[slotId] : 0;
-      const variant = slotDef.variants[vIdx % slotDef.variants.length];
+    function createDefaultQuestion() {
       return {
-        slotId: slotDef.slotId,
-        variantIdx: vIdx,
-        question: variant.question,
-        correctKey: variant.correctKey,
-        shuffledOptions: shuffleUniquePerStudent(variant.options, `${m.id}_${slotDef.slotId}_v${vIdx}`)
+        id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        question: '',
+        qType: 'multiple_choice',
+        options: ['Opsi 1', 'Opsi 2'],
+        correctOptionIndex: 0,
+        essayAnswerKey: '',
+        points: 10,
+        required: true,
+        imageDataUrl: ''
       };
     }
 
-    function findNextUnansweredPos(fromPos, stateObj) {
-      for (let step = 1; step <= totalQ; step++) {
-        const candidatePos = (fromPos + step) % totalQ;
-        const sId = stateObj.slotOrder[candidatePos];
-        if (!stateObj.answers[sId]) return candidatePos;
-      }
-      return -1;
+    function updateQuizSummary() {
+      const pill = document.getElementById('qbSummaryPill');
+      if (!pill) return;
+      const totalPts = quizQuestionsState.reduce((sum, q) => sum + (parseInt(q.points, 10) || 0), 0);
+      pill.textContent = `${quizQuestionsState.length} Soal · Total ${totalPts} Poin`;
     }
 
-    function submitQuizNow() {
-      stopQuizTimer();
-      enableQuizSecurity(false);
-      const latest = getQuizState(m.id);
-      if (latest.submitted) return;
+    function renderQuizBuilder() {
+      const listEl = document.getElementById('qbQuestionsList');
+      if (!listEl) return;
 
-      let correctCount = 0;
-      (latest.slotOrder || []).forEach((sId) => {
-        const qObj = getActiveQuestionForSlot(sId, latest.variantMap);
-        if (latest.answers[sId] === qObj.correctKey) correctCount++;
-      });
-      const finalScore = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
-
-      latest.submitted = true;
-      latest.score = finalScore;
-      saveQuizState(m.id, latest);
-      renderDetailPage(m.id);
-    }
-
-    if (!qState.started && !qState.submitted) {
-      enableQuizSecurity(false);
-      detailFeedStack.innerHTML = `
-        <article class="feed-card quiz-card">
-          <div class="feed-header">
-            <div class="feed-title-wrap">
-              <h3>${m.taskTitle}</h3>
-              <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${m.deadline}</small>
-            </div>
-            <span class="feed-type-pill quiz">${m.badgeLabel}</span>
-          </div>
-          <div class="feed-body">${m.taskDesc}</div>
-
-          <div style="padding:16px 18px;border-radius:12px;background:#f5f3ff;border:1px solid #ddd6fe;margin-bottom:18px;font-size:13px;color:#4c1d95;">
-            <strong>Ketentuan Pengerjaan Quiz:</strong>
-            <ul style="margin:6px 0 0 18px;line-height:1.7;">
-              <li>Jumlah soal: <strong>${totalQ} Soal Pilihan Ganda</strong> (ditampilkan <strong>1 soal per layar</strong>).</li>
-              <li>Gunakan tombol <strong>Skip Soal</strong> jika ingin melewati soal terlebih dahulu.</li>
-              <li><strong>Anti-AI & Anti-Screenshot:</strong> Jika Anda mengambil screenshot atau berpindah tab saat soal tampil, soal otomatis diganti varian baru & dipindah ke akhir.</li>
-              <li>Durasi pengerjaan: <strong>${m.durationMinutes || 15} Menit</strong>.</li>
-            </ul>
-          </div>
-
-          ${expired
-            ? `<button type="button" class="btn-submit-work expired-disabled" disabled>Batas Waktu Quiz Berakhir</button>`
-            : `<button type="button" class="btn-submit-work" id="startQuizBtn" style="background:linear-gradient(135deg,#6d28d9 0%,#312e81 100%);">Mulai Quiz Sekarang (${m.durationMinutes || 15} Menit)</button>`
-          }
-        </article>
-      `;
-
-      document.getElementById('startQuizBtn')?.addEventListener('click', () => {
-        const shuffledSlots = shuffleUniquePerStudent(slots.map((s) => s.slotId), `${m.id}_initial_order`);
-        const initVariants = {};
-        shuffledSlots.forEach((sId, i) => {
-          const slotDef = slots.find((s) => s.slotId === sId);
-          initVariants[sId] = hashStringSeed(`${uniqueStudentSeed}::${sId}::${i}`) % slotDef.variants.length;
-        });
-
-        saveQuizState(m.id, {
-          started: true,
-          submitted: false,
-          slotOrder: shuffledSlots,
-          variantMap: initVariants,
-          currentPos: 0,
-          answers: {},
-          skipped: [],
-          endTime: Date.now() + durationSec * 1000,
-          score: 0,
-          swapAlert: false
-        });
-        renderDetailPage(m.id);
-      });
-      return;
-    }
-
-    if (qState.submitted) {
-      enableQuizSecurity(false);
-      const orderList = (qState.slotOrder && qState.slotOrder.length > 0)
-        ? qState.slotOrder
-        : slots.map((s) => s.slotId);
-
-      const reviewHtml = orderList.map((sId, idx) => {
-        const qObj = getActiveQuestionForSlot(sId, qState.variantMap);
-        const userPick = qState.answers[sId] || '';
-        const optionsHtml = qObj.shuffledOptions.map((opt, oIdx) => {
-          const isSelected = userPick === opt.key;
-          let stateClass = '';
-          if (opt.key === qObj.correctKey) stateClass = 'correct-ans';
-          else if (isSelected && opt.key !== qObj.correctKey) stateClass = 'wrong-ans';
-
-          return `
-            <div class="quiz-option-label ${stateClass}" style="cursor:default;">
-              <span class="quiz-opt-letter">${letters[oIdx] || (oIdx + 1)}</span>
-              <span class="quiz-opt-text">${opt.text}</span>
-            </div>
-          `;
-        }).join('');
-
+      listEl.innerHTML = quizQuestionsState.map((q, idx) => {
+        const isMC = q.qType === 'multiple_choice';
         return `
-          <div class="quiz-q-card" style="margin-bottom:14px;">
-            <div class="quiz-q-header">
-              <span class="quiz-q-num">Soal ${idx + 1} dari ${totalQ}</span>
-              <span style="font-size:12px;font-weight:700;color:${userPick === qObj.correctKey ? '#15803d' : '#b91c1c'};">
-                ${userPick === qObj.correctKey ? 'Jawaban Benar' : (userPick ? 'Jawaban Kurang Tepat' : 'Tidak Dijawab')}
-              </span>
+          <div class="q-card" data-q-index="${idx}">
+            <div class="q-card-grip">⋮⋮</div>
+            <div class="q-card-top">
+              <input type="text" class="q-question-input" placeholder="Pertanyaan ${idx + 1}" value="${(q.question || '').replace(/"/g, '&quot;')}">
+
+              <label class="q-img-btn" title="Sisipkan Gambar Soal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <input type="file" accept="image/*" class="q-img-file-input" style="display:none;">
+              </label>
+
+              <select class="q-type-select">
+                <option value="multiple_choice" ${isMC ? 'selected' : ''}>Pilihan Ganda</option>
+                <option value="essay" ${!isMC ? 'selected' : ''}>Esai</option>
+              </select>
             </div>
-            <div class="quiz-q-text">${qObj.question}</div>
-            <div class="quiz-options-list">${optionsHtml}</div>
+
+            ${q.imageDataUrl ? `
+              <div class="q-image-preview-wrap">
+                <img src="${q.imageDataUrl}" alt="Lampiran Soal" class="q-image-preview">
+                <button type="button" class="q-remove-img">Hapus Gambar</button>
+              </div>
+            ` : ''}
+
+            ${isMC ? `
+              <div class="q-options-list">
+                ${q.options.map((opt, oIdx) => `
+                  <div class="q-option-row">
+                    <input type="radio" name="correct_q_${idx}" class="q-option-radio" ${q.correctOptionIndex === oIdx ? 'checked' : ''} title="Tandai sebagai jawaban benar">
+                    <input type="text" class="q-option-text" data-opt-index="${oIdx}" value="${(opt || '').replace(/"/g, '&quot;')}" placeholder="Opsi ${oIdx + 1}">
+                    ${q.correctOptionIndex === oIdx ? '<span class="q-correct-tag">Kunci Benar</span>' : ''}
+                    ${q.options.length > 1 ? `<button type="button" class="q-del-opt-btn" data-opt-index="${oIdx}" title="Hapus opsi">×</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="q-add-opt-row">
+                <span style="width:18px;height:18px;border:2px solid #cbd5e1;border-radius:50%;display:inline-block;"></span>
+                <button type="button" class="btn-add-option">+ Tambah opsi</button>
+              </div>
+            ` : `
+              <div class="q-essay-box">
+                <small>Jawaban Esai Panjang (Mahasiswa akan mengetik jawaban esai pada kolom jawaban)</small>
+                <textarea class="q-essay-key" placeholder="Kunci jawaban / pedoman penilaian esai (opsional)...">${q.essayAnswerKey || ''}</textarea>
+              </div>
+            `}
+
+            <div class="q-card-footer">
+              <div class="q-points-wrap">
+                <span>Poin:</span>
+                <input type="number" class="q-points-input" min="0" value="${q.points || 0}">
+              </div>
+
+              <div class="q-tools-right">
+                <button type="button" class="q-icon-action btn-dup-q" title="Duplikat Soal">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" class="q-icon-action danger btn-del-q" title="Hapus Soal">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+                <div class="q-divider-v"></div>
+                <label class="q-required-label">
+                  <span>Wajib diisi</span>
+                  <input type="checkbox" class="q-required-toggle" ${q.required ? 'checked' : ''}>
+                </label>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
 
-      detailFeedStack.innerHTML = `
-        <div class="quiz-score-banner">
-          <div>
-            <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#6d28d9;">Hasil Evaluasi Quiz</span>
-            <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:#0b1f3a;margin-top:2px;">Seluruh Jawaban Telah Dikumpulkan</h3>
-            <p style="font-size:12.5px;color:#475569;">Peserta: <strong>${savedName}</strong> (${rawAccountId})</p>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:11.5px;font-weight:600;color:#64748b;">Nilai Akhir</div>
-            <div class="quiz-score-num">${qState.score} / 100</div>
-          </div>
-        </div>
-        ${reviewHtml}
-      `;
-      return;
-    }
+      listEl.querySelectorAll('.q-card').forEach((cardEl) => {
+        const idx = parseInt(cardEl.getAttribute('data-q-index'), 10);
+        const qObj = quizQuestionsState[idx];
 
-    // MODE PENGERJAAN AKTIF
-    enableQuizSecurity(true, m);
+        cardEl.querySelector('.q-question-input')?.addEventListener('input', (e) => {
+          qObj.question = e.target.value;
+        });
 
-    if (!qState.slotOrder || qState.slotOrder.length === 0) {
-      qState.slotOrder = slots.map((s) => s.slotId);
-      saveQuizState(m.id, qState);
-    }
+        cardEl.querySelector('.q-type-select')?.addEventListener('change', (e) => {
+          qObj.qType = e.target.value;
+          renderQuizBuilder();
+        });
 
-    let curPos = typeof qState.currentPos === 'number' ? qState.currentPos : 0;
-    if (curPos < 0 || curPos >= totalQ) curPos = 0;
+        cardEl.querySelector('.q-img-file-input')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            qObj.imageDataUrl = reader.result;
+            renderQuizBuilder();
+          };
+          reader.readAsDataURL(file);
+        });
 
-    const currentSlotId = qState.slotOrder[curPos];
-    const currentQuestion = getActiveQuestionForSlot(currentSlotId, qState.variantMap);
-    const currentPick = qState.answers[currentSlotId] || '';
-    const answeredCount = Object.keys(qState.answers).length;
-    const remainingUnansweredCount = totalQ - answeredCount;
-    const isLastRemainingQuestion = remainingUnansweredCount === 0 || (remainingUnansweredCount === 1 && !currentPick);
-    const canSkip = remainingUnansweredCount > 1;
-    const isPreviouslySkipped = (qState.skipped || []).includes(currentSlotId);
+        cardEl.querySelector('.q-remove-img')?.addEventListener('click', () => {
+          qObj.imageDataUrl = '';
+          renderQuizBuilder();
+        });
 
-    const showSwapBanner = Boolean(qState.swapAlert);
-    if (showSwapBanner) {
-      qState.swapAlert = false;
-      saveQuizState(m.id, qState);
-    }
+        cardEl.querySelectorAll('.q-option-radio').forEach((radio, oIdx) => {
+          radio.addEventListener('change', () => {
+            qObj.correctOptionIndex = oIdx;
+            renderQuizBuilder();
+          });
+        });
 
-    const stepDotsHtml = qState.slotOrder.map((sId, idx) => {
-      let cls = '';
-      if (idx === curPos) cls = 'current';
-      else if (qState.answers[sId]) cls = 'answered';
-      else if ((qState.skipped || []).includes(sId)) cls = 'skipped';
-      return `<span class="q-step-dot ${cls}">${idx + 1}</span>`;
-    }).join('');
+        cardEl.querySelectorAll('.q-option-text').forEach((optInput) => {
+          optInput.addEventListener('input', (e) => {
+            const oIdx = parseInt(e.target.getAttribute('data-opt-index'), 10);
+            qObj.options[oIdx] = e.target.value;
+          });
+        });
 
-    function buildDynamicWatermarks() {
-      const nowStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
-      return Array.from({ length: 18 })
-        .map(() => `<span class="quiz-watermark-text">${savedName} · ${rawAccountId} · ${nowStr}</span>`)
-        .join('');
-    }
+        cardEl.querySelectorAll('.q-del-opt-btn').forEach((delOptBtn) => {
+          delOptBtn.addEventListener('click', () => {
+            const oIdx = parseInt(delOptBtn.getAttribute('data-opt-index'), 10);
+            qObj.options.splice(oIdx, 1);
+            if (qObj.correctOptionIndex >= qObj.options.length) {
+              qObj.correctOptionIndex = Math.max(0, qObj.options.length - 1);
+            }
+            renderQuizBuilder();
+          });
+        });
 
-    const optionsHtml = currentQuestion.shuffledOptions.map((opt, oIdx) => {
-      const isSelected = currentPick === opt.key;
-      return `
-        <label class="quiz-option-label ${isSelected ? 'selected' : ''}">
-          <input type="radio" name="active_quiz_opt" value="${opt.key}" ${isSelected ? 'checked' : ''}>
-          <span class="quiz-opt-letter">${letters[oIdx] || (oIdx + 1)}</span>
-          <span class="quiz-opt-text">${opt.text}</span>
-        </label>
-      `;
-    }).join('');
+        cardEl.querySelector('.btn-add-option')?.addEventListener('click', () => {
+          qObj.options.push(`Opsi ${qObj.options.length + 1}`);
+          renderQuizBuilder();
+        });
 
-    detailFeedStack.innerHTML = `
-      <div class="quiz-shield-container" id="quizShieldArea">
-        <div class="quiz-sticky-bar">
-          <div class="quiz-timer-box">
-            <span style="font-size:12.5px;font-weight:600;color:rgba(255,255,255,0.85);">Sisa Waktu:</span>
-            <span class="quiz-timer-badge" id="quizCountdownDisplay">--:--</span>
-          </div>
-          <div class="quiz-progress-pills">${stepDotsHtml}</div>
-        </div>
+        cardEl.querySelector('.q-essay-key')?.addEventListener('input', (e) => {
+          qObj.essayAnswerKey = e.target.value;
+        });
 
-        ${showSwapBanner ? `
-          <div class="quiz-swap-notice">
-            <span>Soal sebelumnya telah dipindahkan ke urutan akhir dan diganti soal baru karena terdeteksi keluar layar / screenshot.</span>
-          </div>
-        ` : ''}
+        cardEl.querySelector('.q-points-input')?.addEventListener('input', (e) => {
+          qObj.points = parseInt(e.target.value, 10) || 0;
+          updateQuizSummary();
+        });
 
-        <div class="quiz-q-card">
-          <div class="quiz-watermark-layer" id="dynamicWatermarkLayer">${buildDynamicWatermarks()}</div>
+        cardEl.querySelector('.btn-dup-q')?.addEventListener('click', () => {
+          const clone = JSON.parse(JSON.stringify(qObj));
+          clone.id = 'q-' + Date.now();
+          quizQuestionsState.splice(idx + 1, 0, clone);
+          renderQuizBuilder();
+        });
 
-          <div class="quiz-q-header">
-            <span class="quiz-q-num">Soal ${curPos + 1} dari ${totalQ}</span>
-            ${isPreviouslySkipped ? `<span class="quiz-skipped-tag">Soal yang Dilewati / Diacak Ulang</span>` : `<span style="font-size:12px;color:#64748b;">Terjawab: <strong>${answeredCount}/${totalQ}</strong></span>`}
-          </div>
+        cardEl.querySelector('.btn-del-q')?.addEventListener('click', () => {
+          if (quizQuestionsState.length <= 1) {
+            alert('Minimal harus ada 1 pertanyaan dalam Quiz.');
+            return;
+          }
+          quizQuestionsState.splice(idx, 1);
+          renderQuizBuilder();
+        });
 
-          <div class="quiz-q-text">${currentQuestion.question}</div>
-          <div class="quiz-options-list">${optionsHtml}</div>
-
-          <div class="quiz-nav-actions">
-            <button type="button" class="btn-skip-soal" id="skipQuestionBtn" ${!canSkip ? 'disabled' : ''}>
-              Lewati / Skip Soal Ini
-            </button>
-            <button type="button" class="btn-next-soal" id="nextOrFinishBtn" ${!currentPick ? 'disabled' : ''}>
-              ${isLastRemainingQuestion ? 'Selesai & Kumpulkan Quiz' : 'Simpan & Lanjut Soal Berikutnya'}
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const nextOrFinishBtn = document.getElementById('nextOrFinishBtn');
-    detailFeedStack.querySelectorAll('input[name="active_quiz_opt"]').forEach((radio) => {
-      radio.addEventListener('change', () => {
-        const st = getQuizState(m.id);
-        st.answers[currentSlotId] = radio.value;
-        st.skipped = (st.skipped || []).filter((id) => id !== currentSlotId);
-        saveQuizState(m.id, st);
-
-        detailFeedStack.querySelectorAll('.quiz-option-label').forEach((lbl) => lbl.classList.remove('selected'));
-        radio.closest('.quiz-option-label').classList.add('selected');
-        nextOrFinishBtn.disabled = false;
+        cardEl.querySelector('.q-required-toggle')?.addEventListener('change', (e) => {
+          qObj.required = e.target.checked;
+        });
       });
-    });
 
-    const skipBtn = document.getElementById('skipQuestionBtn');
-    if (skipBtn && canSkip) {
-      skipBtn.addEventListener('click', () => {
-        const st = getQuizState(m.id);
-        if (!st.answers[currentSlotId] && !(st.skipped || []).includes(currentSlotId)) {
-          st.skipped = [...(st.skipped || []), currentSlotId];
-        }
-        const nextPos = findNextUnansweredPos(curPos, st);
-        if (nextPos !== -1) {
-          st.currentPos = nextPos;
-          saveQuizState(m.id, st);
-          renderDetailPage(m.id);
-        }
-      });
+      updateQuizSummary();
     }
 
-    nextOrFinishBtn.addEventListener('click', () => {
-      const st = getQuizState(m.id);
-      if (!st.answers[currentSlotId]) return;
-      const nextPos = findNextUnansweredPos(curPos, st);
-      if (nextPos === -1) {
-        submitQuizNow();
+    function syncModalSplitLayout() {
+      const typeVal = document.getElementById('itemType')?.value || 'Modul';
+      const splitContainer = document.getElementById('modalSplitContainer');
+      if (!splitContainer) return;
+
+      if (typeVal === 'Quiz') {
+        splitContainer.classList.add('quiz-mode');
+        if (!quizQuestionsState.length) {
+          quizQuestionsState = [createDefaultQuestion()];
+        }
+        renderQuizBuilder();
       } else {
-        st.currentPos = nextPos;
-        saveQuizState(m.id, st);
-        renderDetailPage(m.id);
-      }
-    });
-
-    const timerEl = document.getElementById('quizCountdownDisplay');
-    const wmLayerEl = document.getElementById('dynamicWatermarkLayer');
-    function tickTimer() {
-      const st = getQuizState(m.id);
-      if (!st.endTime || st.submitted) {
-        stopQuizTimer();
-        return;
-      }
-      if (wmLayerEl) wmLayerEl.innerHTML = buildDynamicWatermarks();
-      const remainingMs = st.endTime - Date.now();
-      if (remainingMs <= 0) {
-        if (timerEl) timerEl.textContent = '00:00';
-        submitQuizNow();
-        return;
-      }
-      const totalSec = Math.ceil(remainingMs / 1000);
-      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-      const secs = String(totalSec % 60).padStart(2, '0');
-      if (timerEl) {
-        timerEl.textContent = `${mins}:${secs}`;
-        if (totalSec <= 120) timerEl.classList.add('warning');
+        splitContainer.classList.remove('quiz-mode');
       }
     }
 
-    tickTimer();
-    stopQuizTimer();
-    quizCountdownInterval = setInterval(tickTimer, 1000);
-  }
+    document.addEventListener('DOMContentLoaded', async () => {
+      const savedTheme = localStorage.getItem('lms_theme');
+      if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 
-  // VIEW 2: HALAMAN DETAIL MATERI, TUGAS & DISKUSI
-  async function renderDetailPage(meetingId) {
-    const m = (activeCourse.meetings || []).find((item) => String(item.id) === String(meetingId));
-    if (!m) {
-      await pullAllSubmissionsForList();
-      renderListPage();
-      return;
-    }
-
-    stopQuizTimer();
-    currentMeetingId = m.id;
-    const isLate = m.category === 'keterlambatan';
-    const isQuiz = m.category === 'quiz';
-    const expired = isDeadlinePassed(m);
-
-    document.title = `${m.badgeLabel} - ${activeCourse.name} | LMS POLTEK CWE`;
-    if (heroClassBadge) heroClassBadge.textContent = `${activeCourse.name.toUpperCase()} · ${m.badgeLabel.toUpperCase()}`;
-    if (heroCourseTitle) heroCourseTitle.textContent = m.title;
-    if (heroCourseDesc) {
-      heroCourseDesc.textContent = isLate
-        ? `Slot keterlambatan dibuka dosen untuk pengumpulan susulan sebelum masa berakhir.`
-        : `Diupload ${m.uploadedDate} · Berakhir ${m.deadline}`;
-    }
-    if (heroLecturerName) heroLecturerName.textContent = activeCourse.lecturer;
-    if (heroStudentCount) heroStudentCount.textContent = activeCourse.students;
-
-    listWrapper.style.display = 'none';
-    detailView.style.display = 'block';
-
-    if (isQuiz) {
-      renderQuizDetail(m, expired);
-      return;
-    }
-
-    await pullStudentSubmissionFromBackend(m.id);
-
-    enableQuizSecurity(false);
-    detailClassGrid.classList.remove('single-col-quiz');
-    detailView.classList.add('has-fixed-panel');
-    detailSubmissionPanel.style.display = 'block';
-
-    const subState = getSubmissionState(m.id);
-    const answers = getAnswers(m.id);
-
-    const attachmentsHtml = (m.attachments || []).map((att) => `
-      <a href="${att.url}" ${att.url && att.url.startsWith('data:') ? `download="${att.name}"` : 'target="_blank" rel="noopener"'} class="lec-file-chip">
-        <img class="google-app-logo" src="${googleIcons[att.type] || googleIcons.drive}" alt="${att.type}">
-        <div class="lec-file-info">
-          <b>${att.name}</b>
-          <small>${att.sub}</small>
-        </div>
-      </a>
-    `).join('');
-
-    const answersHtml = answers.map((ans) => `
-      <div class="answer-item">
-        <b>${ans.author}</b> · <small style="color:#64748b;">${ans.time}</small>
-        <div style="margin-top:3px;">${ans.text}</div>
-      </div>
-    `).join('');
-
-    detailFeedStack.innerHTML = `
-      <article class="feed-card ${isLate ? 'late-card' : ''}">
-        <div class="feed-header">
-          <div class="feed-title-wrap">
-            <h3>${m.taskTitle}</h3>
-            <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${m.deadline}</small>
-          </div>
-          <span class="feed-type-pill ${isLate ? 'late' : ''}">${m.badgeLabel}</span>
-        </div>
-        <div class="feed-body" style="white-space:pre-line;">${m.taskDesc}</div>
-        ${attachmentsHtml ? `<div class="lecturer-attachments">${attachmentsHtml}</div>` : ''}
-        ${m.hasDiscussionForm ? `
-          <div class="question-box" style="margin-top:14px;">
-            <div class="answer-list">${answersHtml}</div>
-            <form class="question-input-row" id="activeQuestionForm">
-              <input type="text" class="question-input" placeholder="${expired ? 'Waktu diskusi telah berakhir' : 'Tulis tanggapan atau jawaban diskusi Anda...'}" ${expired ? 'disabled' : 'required'}>
-              <button type="submit" class="btn-primary-sm" ${expired ? 'disabled' : ''}>Kirim Jawaban</button>
-            </form>
-          </div>
-        ` : ''}
-      </article>
-    `;
-
-    const studentItemsHtml = subState.items.length === 0
-      ? `<div class="empty-attach-box">${expired && !subState.submitted ? 'Tidak ada tugas yang dikumpulkan sebelum batas waktu.' : 'Belum ada file atau tautan yang dilampirkan.'}</div>`
-      : `<div class="attached-items-list">` + subState.items.map((item, idx) => `
-          <div class="attached-item">
-            <a href="${item.url || '#'}" ${item.url && item.url.startsWith('data:') ? `download="${item.name}"` : (item.url && item.url !== '#' ? 'target="_blank" rel="noopener"' : '')} class="attached-item-left" style="text-decoration:none;flex:1;">
-              ${renderAttachmentLeading(item)}
-              <div class="att-meta">
-                <b>${item.name}</b>
-                <small>${item.subtitle}</small>
-              </div>
-            </a>
-            ${(!subState.submitted && !expired) ? `<button type="button" class="att-remove-btn" data-remove-idx="${idx}" title="Hapus lampiran">✕</button>` : ''}
-          </div>
-        `).join('') + `</div>`;
-
-    let statusBadgeText = 'Ditugaskan';
-    let statusBadgeClass = '';
-    if (subState.submitted) {
-      statusBadgeText = 'Diserahkan';
-      statusBadgeClass = 'submitted';
-    } else if (expired) {
-      statusBadgeText = 'Waktu Habis';
-      statusBadgeClass = 'expired';
-    } else if (isLate) {
-      statusBadgeText = 'Susulan';
-    }
-
-    let submitBtnText = subState.items.length > 0 ? 'Serahkan Tugas' : 'Tandai Selesai';
-    let submitBtnClass = '';
-    let submitBtnDisabled = false;
-
-    if (expired) {
-      submitBtnText = subState.submitted ? 'Sudah Diserahkan (Terkunci)' : 'Batas Waktu Berakhir';
-      submitBtnClass = 'expired-disabled';
-      submitBtnDisabled = true;
-    } else if (subState.submitted) {
-      submitBtnText = 'Batalkan Pengiriman';
-      submitBtnClass = 'unsubmit';
-    }
-
-    detailSubmissionPanel.innerHTML = `
-      <div class="sub-panel-header">
-        <h2>Tugas Anda</h2>
-        <span class="sub-status-pill ${statusBadgeClass}">${statusBadgeText}</span>
-      </div>
-      <p class="sub-task-caption">${m.taskTitle}</p>
-      <div class="sub-deadline-box ${expired ? 'expired' : ''}">
-        <span>${expired ? 'Masa pengumpulan berakhir pada:' : 'Batas akhir pengumpulan:'} <strong>${m.deadline}</strong></span>
-      </div>
-
-      ${studentItemsHtml}
-
-      ${(!subState.submitted && !expired) ? `
-        <div class="add-create-wrapper">
-          <button type="button" class="btn-add-create" id="toggleAddMenuBtn">
-            <span>+ Tambah atau buat</span>
-          </button>
-
-          <div class="add-create-menu" id="addCreateMenu">
-            <div class="menu-group-title">Lampirkan dari</div>
-            <button type="button" class="menu-option" data-action="drive">
-              <img src="${googleIcons.drive}" alt="Google Drive">
-              <span>Google Drive</span>
-            </button>
-            <button type="button" class="menu-option" data-action="link">
-              <span class="menu-tag">URL</span>
-              <span>Link / Tautan</span>
-            </button>
-            <button type="button" class="menu-option" data-action="file">
-              <span class="menu-tag">FILE</span>
-              <span>Upload File / Foto (Drag & Drop)</span>
-            </button>
-
-            <div class="menu-divider"></div>
-            <div class="menu-group-title">Buat baru (Google Workspace)</div>
-
-            <button type="button" class="menu-option" data-action="create-docs">
-              <img src="${googleIcons.docs}" alt="Google Docs">
-              <span>Google Dokumen</span>
-            </button>
-            <button type="button" class="menu-option" data-action="create-sheets">
-              <img src="${googleIcons.sheets}" alt="Google Sheets">
-              <span>Google Spreadsheet</span>
-            </button>
-            <button type="button" class="menu-option" data-action="create-slides">
-              <img src="${googleIcons.slides}" alt="Google Slide">
-              <span>Google Slide</span>
-            </button>
-          </div>
-        </div>
-      ` : ''}
-
-      <button type="button" class="btn-submit-work ${submitBtnClass}" id="submitWorkBtn" ${submitBtnDisabled ? 'disabled' : ''}>
-        ${submitBtnText}
-      </button>
-    `;
-
-    const qForm = document.getElementById('activeQuestionForm');
-    if (qForm && !expired) {
-      qForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = qForm.querySelector('.question-input');
-        const text = input.value.trim();
-        if (!text) return;
-        const list = getAnswers(m.id);
-        list.push({ author: savedName, time: 'Baru saja', text });
-        saveAnswers(m.id, list);
-      });
-    }
-
-    detailSubmissionPanel.querySelectorAll('[data-remove-idx]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (expired) return;
-        const idx = Number(btn.dataset.removeIdx);
-        const state = getSubmissionState(m.id);
-        state.items.splice(idx, 1);
-
-        btn.disabled = true;
-        btn.textContent = '...';
-        const ok = await syncSubmissionToBackend(m.id, state);
-        if (ok) {
-          localStorage.setItem(getSubStorageKey(m.id), JSON.stringify(state));
-        }
-        renderDetailPage(m.id);
-      });
-    });
-
-    const toggleMenuBtn = document.getElementById('toggleAddMenuBtn');
-    const addCreateMenu = document.getElementById('addCreateMenu');
-    if (toggleMenuBtn && addCreateMenu) {
-      toggleMenuBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        addCreateMenu.classList.toggle('open');
-      });
-    }
-
-    detailSubmissionPanel.querySelectorAll('.menu-option').forEach((opt) => {
-      opt.addEventListener('click', () => {
-        if (expired) return;
-        const action = opt.dataset.action;
-        if (addCreateMenu) addCreateMenu.classList.remove('open');
-
-        if (action === 'file') {
-          openUploadDropzoneModal();
-        } else if (action === 'link') {
-          openModal('link');
-        } else if (action === 'drive') {
-          openModal('drive');
-        } else if (action === 'create-docs') {
-          const state = getSubmissionState(m.id);
-          state.items.push({ type: 'docs', name: `${savedName} - Laporan ${m.badgeLabel}`, subtitle: 'Google Dokumen', url: 'https://docs.google.com/document/create' });
-          saveSubmissionState(m.id, state);
-          window.open('https://docs.google.com/document/create', '_blank', 'noopener');
-        } else if (action === 'create-sheets') {
-          const state = getSubmissionState(m.id);
-          state.items.push({ type: 'sheets', name: `${savedName} - Spreadsheet ${m.badgeLabel}`, subtitle: 'Google Spreadsheet', url: 'https://docs.google.com/spreadsheets/create' });
-          saveSubmissionState(m.id, state);
-          window.open('https://docs.google.com/spreadsheets/create', '_blank', 'noopener');
-        } else if (action === 'create-slides') {
-          const state = getSubmissionState(m.id);
-          state.items.push({ type: 'slides', name: `${savedName} - Presentasi ${m.badgeLabel}`, subtitle: 'Google Slide', url: 'https://docs.google.com/presentation/create' });
-          saveSubmissionState(m.id, state);
-          window.open('https://docs.google.com/presentation/create', '_blank', 'noopener');
-        }
-      });
-    });
-
-    const submitWorkBtn = document.getElementById('submitWorkBtn');
-    if (submitWorkBtn && !expired) {
-      submitWorkBtn.addEventListener('click', async () => {
-        const state = getSubmissionState(m.id);
-        state.submitted = !state.submitted;
-        submitWorkBtn.disabled = true;
-        submitWorkBtn.textContent = state.submitted ? 'Mengirim ke Server...' : 'Membatalkan...';
-
-        const ok = await syncSubmissionToBackend(m.id, state);
-        if (ok) {
-          saveSubmissionState(m.id, state);
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (!isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('lms_theme', 'dark');
         } else {
-          renderDetailPage(m.id);
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('lms_theme', 'light');
         }
       });
-    }
-  }
 
-  // EVENT DROPDOWN SORTIR & FILTER
-  sortTriggerBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    sortDropdownMenu.classList.toggle('open');
-  });
-
-  sortDropdownMenu?.querySelectorAll('[data-sort-order]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeSortOrder = btn.dataset.sortOrder;
-      sortDropdownMenu.querySelectorAll('[data-sort-order]').forEach((b) => {
-        const isSel = b.dataset.sortOrder === activeSortOrder;
-        b.classList.toggle('selected', isSel);
-        b.querySelector('.sort-check').textContent = isSel ? '✓' : '';
+      document.getElementById('menuToggleBtn')?.addEventListener('click', () => {
+        document.getElementById('sidebar')?.classList.toggle('open');
       });
-      sortDropdownMenu.classList.remove('open');
-      renderListPage();
-    });
-  });
 
-  sortDropdownMenu?.querySelectorAll('[data-filter-cat]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeCategoryFilter = btn.dataset.filterCat;
-      sortDropdownMenu.querySelectorAll('[data-filter-cat]').forEach((b) => {
-        const isSel = b.dataset.filterCat === activeCategoryFilter;
-        b.classList.toggle('selected', isSel);
-        b.querySelector('.sort-check').textContent = isSel ? '✓' : '';
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        localStorage.removeItem('lms_role');
+        localStorage.removeItem('lms_user');
+        localStorage.removeItem('user');
+        window.location.href = '../../index.html';
       });
-      sortDropdownMenu.classList.remove('open');
-      renderListPage();
-    });
-  });
 
-  listView?.addEventListener('click', (e) => {
-    const cardBtn = e.target.closest('[data-open-mid]');
-    if (!cardBtn) return;
-    const mid = cardBtn.dataset.openMid;
-    updateUrlParam(mid);
-    renderDetailPage(mid);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+      const savedName = localStorage.getItem('lms_user') || 'Erwin Pebriansyah';
+      document.getElementById('userDisplayName').textContent = savedName;
+      document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
 
-  document.getElementById('backToMeetingsBtn')?.addEventListener('click', async () => {
-    updateUrlParam(null);
-    await pullAllSubmissionsForList();
-    renderListPage();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+      // Muat daftar akun mahasiswa asli (email & nama) dari database
+      await loadRealStudentsFromBackend();
 
-  window.addEventListener('popstate', async () => {
-    const p = new URLSearchParams(window.location.search).get('pertemuan');
-    if (p) renderDetailPage(p);
-    else {
-      await pullAllSubmissionsForList();
-      renderListPage();
-    }
-  });
-
-  document.addEventListener('click', () => {
-    const menu = document.getElementById('addCreateMenu');
-    if (menu) menu.classList.remove('open');
-    sortDropdownMenu?.classList.remove('open');
-  });
-
-  // MODAL LINK & GOOGLE DRIVE
-  const modal = document.getElementById('attachmentModal');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalDesc = document.getElementById('modalDesc');
-  const modalGoogleIcon = document.getElementById('modalGoogleIcon');
-  const linkFormSection = document.getElementById('linkFormSection');
-  const drivePickerSection = document.getElementById('drivePickerSection');
-  let currentModalMode = 'link';
-
-  function openModal(mode) {
-    currentModalMode = mode;
-    if (mode === 'link') {
-      modalGoogleIcon.style.display = 'none';
-      modalTitle.textContent = 'Tambahkan Tautan / Link';
-      modalDesc.textContent = 'Masukkan tautan dokumen, Google Drive, atau repository kode Anda.';
-      linkFormSection.style.display = 'block';
-      drivePickerSection.style.display = 'none';
-      document.getElementById('linkTitleInput').value = '';
-      document.getElementById('linkUrlInput').value = '';
-    } else {
-      modalGoogleIcon.style.display = 'block';
-      modalTitle.textContent = 'Sisipkan dari Google Drive';
-      modalDesc.textContent = 'Pilih file dari Google Drive Anda atau tempelkan tautan file Drive.';
-      linkFormSection.style.display = 'none';
-      drivePickerSection.style.display = 'block';
-      document.getElementById('customDriveUrl').value = '';
-    }
-    modal.classList.add('open');
-  }
-
-  document.getElementById('closeModalBtn')?.addEventListener('click', () => modal.classList.remove('open'));
-
-  document.querySelectorAll('.drive-item-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (!currentMeetingId) return;
-      const state = getSubmissionState(currentMeetingId);
-      state.items.push({
-        type: btn.dataset.driveType,
-        name: btn.dataset.driveName,
-        subtitle: 'Google Drive',
-        url: btn.dataset.driveUrl
-      });
-      modal.classList.remove('open');
-      const ok = await syncSubmissionToBackend(currentMeetingId, state);
-      if (ok) {
-        localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
+      const allClasses = getAllClasses();
+      const sidebarList = document.getElementById('sidebarClassList');
+      if (sidebarList) {
+        sidebarList.innerHTML = allClasses.map((c) => `
+          <a href="c-mengajar.html?kelasId=${encodeURIComponent(c.id)}" class="course-nav-item">
+            <div class="course-avatar">${String(c.name || 'K').charAt(0).toUpperCase()}</div>
+            <div class="course-nav-meta">
+              <b>${c.name}</b>
+              <small>${c.code || 'TRPL 2024'}</small>
+            </div>
+          </a>
+        `).join('');
       }
-      renderDetailPage(currentMeetingId);
-    });
-  });
 
-  document.getElementById('confirmModalBtn')?.addEventListener('click', async () => {
-    if (!currentMeetingId) return;
-    const state = getSubmissionState(currentMeetingId);
-    if (currentModalMode === 'link') {
-      const title = document.getElementById('linkTitleInput').value.trim() || 'Tautan Tugas Mahasiswa';
-      const url = document.getElementById('linkUrlInput').value.trim();
-      if (!url) return;
-      state.items.push({ type: 'link', badge: 'LINK', name: title, subtitle: url, url });
-    } else {
-      const driveUrl = document.getElementById('customDriveUrl').value.trim();
-      if (!driveUrl) return;
-      state.items.push({ type: 'drive', name: 'Lampiran Google Drive', subtitle: driveUrl, url: driveUrl });
-    }
-    modal.classList.remove('open');
-    const ok = await syncSubmissionToBackend(currentMeetingId, state);
-    if (ok) {
-      localStorage.setItem(getSubStorageKey(currentMeetingId), JSON.stringify(state));
-    }
-    renderDetailPage(currentMeetingId);
-  });
+      document.getElementById('itemType')?.addEventListener('change', syncModalSplitLayout);
 
-  localFileInput?.addEventListener('change', (e) => {
-    processAndAttachFiles(e.target.files);
-    localFileInput.value = '';
-  });
+      document.getElementById('addQuestionBtn')?.addEventListener('click', () => {
+        quizQuestionsState.push(createDefaultQuestion());
+        renderQuizBuilder();
+      });
 
-  window.addEventListener('storage', async (e) => {
-    if (e.key === 'lms_custom_classes_v1' || e.key === 'lms_class_items_v1') {
-      activeCourse = await buildActiveCourse();
-      if (currentMeetingId) renderDetailPage(currentMeetingId);
-      else {
-        await pullAllSubmissionsForList();
-        renderListPage();
+      const fileInput = document.getElementById('itemFileInput');
+      const fileNameLabel = document.getElementById('itemFileNameLabel');
+      const clearFileBtn = document.getElementById('clearFileBtn');
+
+      fileInput?.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        fileNameLabel.textContent = `${file.name} (${sizeKb} KB)`;
+        clearFileBtn.style.display = 'inline-block';
+
+        if (file.size <= 1.5 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            currentAttachment = {
+              name: file.name,
+              sizeKb,
+              type: file.type,
+              dataUrl: reader.result
+            };
+          };
+          reader.readAsDataURL(file);
+        } else {
+          currentAttachment = {
+            name: file.name,
+            sizeKb,
+            type: file.type,
+            dataUrl: ''
+          };
+        }
+      });
+
+      clearFileBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        currentAttachment = null;
+        if (fileInput) fileInput.value = '';
+        fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
+        clearFileBtn.style.display = 'none';
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const kelasId = params.get('kelasId');
+      const mkSlug = params.get('mk');
+      const pertemuanId = params.get('pertemuan');
+      const activeClass = findClassByParam(kelasId, mkSlug);
+      const mainContent = document.getElementById('mainContent');
+
+      if (!activeClass) {
+        document.getElementById('breadcrumbClassName').textContent = 'Daftar Kelas';
+        mainContent.innerHTML = `
+          <div style="margin-bottom:18px;">
+            <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:800;color:var(--navy);">Kelas & Mata Kuliah Diampu</h1>
+            <p style="font-size:13.5px;color:var(--text-muted);">Pilih kelas untuk masuk ke ruang kelas dan mengelola konten perkuliahan.</p>
+          </div>
+          <div class="all-classes-grid">
+            ${allClasses.map((c) => `
+              <div class="mini-class-card">
+                <div class="mini-class-head">
+                  <h3>${c.name}</h3>
+                  <span>${c.courseCode || 'MK'} · ${c.code || 'TRPL 2024'}</span>
+                </div>
+                <div class="mini-class-body">
+                  <span style="font-size:12.5px;color:var(--text-muted);">${c.students || 0} Mahasiswa</span>
+                  <a href="c-mengajar.html?kelasId=${encodeURIComponent(c.id)}" style="font-size:12.5px;font-weight:700;color:var(--blue-primary);text-decoration:none;">MASUK KELAS →</a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
       }
-    }
-  });
 
-  if (initialMeetingId) {
-    renderDetailPage(initialMeetingId);
-  } else {
-    await pullAllSubmissionsForList();
-    renderListPage();
-  }
+      document.getElementById('breadcrumbClassName').textContent = activeClass.name;
+      document.title = `${activeClass.name} | Ruang Kelas Dosen`;
 
-  setTimeout(() => document.body.classList.remove('is-loading'), 420);
-});
+      let currentFilter = 'Semua';
+
+      const getClassItemsList = () => {
+        const store = readObj(CLASS_ITEMS_KEY);
+        if (!Array.isArray(store[activeClass.id])) {
+          store[activeClass.id] = [
+            {
+              id: 'itm-init-1',
+              type: 'Modul',
+              title: 'Pertemuan 1 — Pengenalan Modul, Silabus & Kontrak Kuliah',
+              description: 'Silakan pelajari silabus dan panduan praktikum kelas sebelum pertemuan berikutnya.',
+              deadlineRaw: '',
+              note: 'Tanpa batas waktu'
+            }
+          ];
+          localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+        }
+        return store[activeClass.id];
+      };
+
+      // =========================================================================
+      // MODE DETAIL PERTEMUAN (2 Kolom + Tempat Pengumpulan Mahasiswa Real-Time)
+      // =========================================================================
+      const activePertemuan = pertemuanId
+        ? getClassItemsList().find((x) => String(x.id) === String(pertemuanId))
+        : null;
+
+      if (activePertemuan) {
+        await loadSubmissionsFromBackend(activeClass.id, activePertemuan.id);
+
+        document.getElementById('breadcrumbClassName').innerHTML = `
+          <a href="c-mengajar.html?kelasId=${encodeURIComponent(activeClass.id)}" style="color:inherit;text-decoration:none;">${escapeHtml(activeClass.name)}</a>
+          / ${escapeHtml(activePertemuan.title)}
+        `;
+        document.title = `${activePertemuan.title} — ${activeClass.name} | Portal Dosen`;
+
+        let subSearchQuery = '';
+        let subStatusFilter = 'Semua';
+        let subSortBy = 'sudah_dulu';
+
+        const renderPertemuanDetail = () => {
+          const typeNormalized = String(activePertemuan.type || 'Modul');
+          const lower = typeNormalized.toLowerCase();
+          const pillClass = lower === 'quiz'
+            ? 'quiz'
+            : lower === 'keterlambatan'
+              ? 'keterlambatan'
+              : lower === 'diskusi'
+                ? 'diskusi'
+                : 'modul';
+          const deadlineDisplay = activePertemuan.deadlineRaw
+            ? formatIndonesianDate(activePertemuan.deadlineRaw)
+            : (activePertemuan.note || 'Tanpa batas waktu');
+
+          const fileInfo = activePertemuan.attachment && activePertemuan.attachment.name
+            ? (activePertemuan.attachment.dataUrl
+                ? `<a href="${activePertemuan.attachment.dataUrl}" download="${escapeHtml(activePertemuan.attachment.name)}" class="file-badge" style="margin-top:14px;display:inline-flex;">📎 ${escapeHtml(activePertemuan.attachment.name)}</a>`
+                : `<span class="file-badge" style="margin-top:14px;display:inline-flex;">📎 ${escapeHtml(activePertemuan.attachment.name)}</span>`)
+            : '';
+
+          const allStudents = buildMergedStudentList(activeClass, activePertemuan.id);
+          const totalSudah = allStudents.filter((s) => s.isSubmitted).length;
+          const totalBelum = allStudents.filter((s) => !s.isSubmitted).length;
+
+          let displayed = allStudents.filter((s) => {
+            const matchSearch = !subSearchQuery ||
+              s.studentName.toLowerCase().includes(subSearchQuery) ||
+              String(s.email || '').toLowerCase().includes(subSearchQuery);
+            const matchStatus =
+              subStatusFilter === 'Semua' ||
+              (subStatusFilter === 'Sudah Kumpul' && s.isSubmitted) ||
+              (subStatusFilter === 'Belum Kumpul' && !s.isSubmitted);
+            return matchSearch && matchStatus;
+          });
+
+          displayed.sort((a, b) => {
+            if (subSortBy === 'sudah_dulu') {
+              if (a.isSubmitted !== b.isSubmitted) return a.isSubmitted ? -1 : 1;
+              return a.studentName.localeCompare(b.studentName);
+            }
+            if (subSortBy === 'belum_dulu') {
+              if (a.isSubmitted !== b.isSubmitted) return a.isSubmitted ? 1 : -1;
+              return a.studentName.localeCompare(b.studentName);
+            }
+            if (subSortBy === 'terbaru') {
+              return (b.timestamp || 0) - (a.timestamp || 0);
+            }
+            return a.studentName.localeCompare(b.studentName);
+          });
+
+          mainContent.innerHTML = `
+            <style>
+              .detail-split-grid {
+                display: grid;
+                grid-template-columns: 1.35fr 1fr;
+                gap: 20px;
+                align-items: start;
+                margin-top: 16px;
+              }
+              @media (max-width: 960px) {
+                .detail-split-grid {
+                  grid-template-columns: 1fr;
+                }
+              }
+              .detail-card-box {
+                background: var(--card-bg, #ffffff);
+                border: 1px solid var(--border-color, rgba(148,163,184,0.25));
+                border-radius: 16px;
+                padding: 22px;
+                box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+              }
+              .detail-left-accent {
+                border-left: 4px solid var(--blue-primary, #2563eb);
+              }
+              .sub-toolbar {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin: 14px 0;
+              }
+              .sub-search-input {
+                width: 100%;
+                padding: 9px 12px;
+                border-radius: 10px;
+                border: 1px solid var(--border-color, rgba(148,163,184,0.35));
+                background: var(--bg-soft, rgba(148,163,184,0.08));
+                color: inherit;
+                font-size: 13px;
+                outline: none;
+              }
+              .sub-search-input:focus {
+                border-color: var(--blue-primary, #2563eb);
+              }
+              .sub-filter-row {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+              }
+              .sub-select {
+                padding: 7px 10px;
+                border-radius: 8px;
+                border: 1px solid var(--border-color, rgba(148,163,184,0.35));
+                background: var(--card-bg, #ffffff);
+                color: inherit;
+                font-size: 12.5px;
+                font-weight: 600;
+                cursor: pointer;
+              }
+              .student-sub-card {
+                border: 1px solid var(--border-color, rgba(148,163,184,0.26));
+                border-radius: 12px;
+                padding: 13px 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                transition: border-color 0.15s ease;
+              }
+              .student-sub-card:hover {
+                border-color: var(--blue-primary, #2563eb);
+              }
+              .detail-grade-input:disabled {
+                background: rgba(148, 163, 184, 0.16);
+                color: #475569;
+                cursor: not-allowed;
+              }
+              .btn-save-detail-grade.is-edit-mode {
+                background: #94a3b8 !important;
+                border-color: #94a3b8 !important;
+                color: #ffffff !important;
+              }
+              .btn-save-detail-grade.is-edit-mode:hover {
+                background: #64748b !important;
+                border-color: #64748b !important;
+              }
+            </style>
+
+            <section class="class-hero-banner">
+              <div>
+                <span class="class-hero-badge">${escapeHtml(activeClass.name).toUpperCase()} · ${typeNormalized.toUpperCase()}</span>
+                <h1 class="class-hero-title">${escapeHtml(activePertemuan.title)}</h1>
+                <p class="class-hero-desc">Diupload Hari ini · ${escapeHtml(deadlineDisplay)}</p>
+              </div>
+              <div class="class-hero-meta">
+                <small>Dosen Pengampu</small>
+                <strong>${escapeHtml(activeClass.teacher || savedName)}</strong>
+                <small>${allStudents.length || activeClass.students || 0} Mahasiswa Terdaftar</small>
+              </div>
+            </section>
+
+            <div class="back-row" style="margin-top:16px;">
+              <a href="c-mengajar.html?kelasId=${encodeURIComponent(activeClass.id)}" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-weight:600;font-size:13px;">
+                ← Kembali ke Daftar
+              </a>
+            </div>
+
+            <div class="detail-split-grid">
+              <!-- KOLOM KIRI: DETAIL PERTEMUAN / MODUL -->
+              <div class="detail-card-box detail-left-accent">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                  <div>
+                    <h2 style="margin:0;font-size:18px;font-weight:700;color:var(--navy);">${typeNormalized} — ${escapeHtml(activePertemuan.title)}</h2>
+                    <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
+                      Diposting oleh ${escapeHtml(activeClass.teacher || savedName)} · ${escapeHtml(deadlineDisplay)}
+                    </div>
+                  </div>
+                  <span class="type-pill ${pillClass}">${typeNormalized}</span>
+                </div>
+
+                <div style="margin-top:16px;font-size:14px;line-height:1.6;white-space:pre-line;">
+                  ${escapeHtml(activePertemuan.description || 'Tidak ada deskripsi tambahan.')}
+                </div>
+
+                ${fileInfo}
+              </div>
+
+              <!-- KOLOM KANAN: PENGUMPULAN MAHASISWA -->
+              <div class="detail-card-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--navy);">Pengumpulan Mahasiswa</h3>
+                  <div style="display:flex;gap:6px;font-size:11.5px;font-weight:700;">
+                    <span style="padding:3px 9px;border-radius:999px;background:rgba(22,163,74,0.14);color:#16a34a;">
+                      ${totalSudah} Sudah
+                    </span>
+                    <span style="padding:3px 9px;border-radius:999px;background:rgba(234,88,12,0.14);color:#ea580c;">
+                      ${totalBelum} Belum
+                    </span>
+                  </div>
+                </div>
+
+                <div class="sub-toolbar">
+                  <input type="text" id="subSearchInput" class="sub-search-input"
+                         placeholder="🔍 Cari nama atau email mahasiswa..."
+                         value="${escapeHtml(subSearchQuery)}">
+
+                  <div class="sub-filter-row">
+                    <select id="subStatusFilter" class="sub-select" title="Filter Status Pengumpulan">
+                      <option value="Semua" ${subStatusFilter === 'Semua' ? 'selected' : ''}>Status: Semua (${allStudents.length})</option>
+                      <option value="Sudah Kumpul" ${subStatusFilter === 'Sudah Kumpul' ? 'selected' : ''}>Sudah Kumpul (${totalSudah})</option>
+                      <option value="Belum Kumpul" ${subStatusFilter === 'Belum Kumpul' ? 'selected' : ''}>Belum Kumpul (${totalBelum})</option>
+                    </select>
+
+                    <select id="subSortSelect" class="sub-select" title="Urutkan Daftar">
+                      <option value="sudah_dulu" ${subSortBy === 'sudah_dulu' ? 'selected' : ''}>Sortir: Sudah Kumpul Dulu</option>
+                      <option value="belum_dulu" ${subSortBy === 'belum_dulu' ? 'selected' : ''}>Sortir: Belum Kumpul Dulu</option>
+                      <option value="nama_asc" ${subSortBy === 'nama_asc' ? 'selected' : ''}>Sortir: Nama (A–Z)</option>
+                      <option value="terbaru" ${subSortBy === 'terbaru' ? 'selected' : ''}>Sortir: Terbaru Mengumpulkan</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:10px;max-height:540px;overflow-y:auto;padding-right:2px;">
+                  ${displayed.length === 0 ? `
+                    <div style="text-align:center;padding:24px 12px;color:var(--text-muted);font-size:13px;border:1px dashed rgba(148,163,184,0.35);border-radius:12px;">
+                      ${allStudents.length === 0
+                        ? 'Belum ada akun mahasiswa yang terdaftar atau mengumpulkan pada item ini.'
+                        : 'Tidak ada mahasiswa yang cocok dengan pencarian / filter.'}
+                    </div>
+                  ` : displayed.map((mhs, idx) => {
+                    const badgeStyle = mhs.isSubmitted
+                      ? 'background:rgba(22,163,74,0.14);color:#16a34a;'
+                      : 'background:rgba(234,88,12,0.14);color:#ea580c;';
+
+                    const hasGrade = mhs.grade !== null && mhs.grade !== undefined && String(mhs.grade).trim() !== '';
+
+                    const attHtml = mhs.attachments.length > 0
+                      ? mhs.attachments.map((att) => `
+                          <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"
+                             style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);">
+                            <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;">
+                              ${escapeHtml(att.type)}
+                            </span>
+                            <div style="min-width:0;flex:1;">
+                              <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
+                              <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.url)}</div>
+                            </div>
+                          </a>
+                        `).join('')
+                      : '';
+
+                    return `
+                      <div class="student-sub-card">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                          <div>
+                            <div style="font-size:13.5px;font-weight:700;">${escapeHtml(mhs.studentName)}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(mhs.email || '-')}${mhs.submittedAt ? ` · ${escapeHtml(mhs.submittedAt)}` : ''}</div>
+                          </div>
+                          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;${badgeStyle}">
+                            ${mhs.isSubmitted ? 'Diserahkan' : 'Belum Kumpul'}
+                          </span>
+                        </div>
+
+                        ${mhs.isSubmitted ? `
+                          ${mhs.answerText ? `<div style="font-size:12.5px;padding:7px 9px;border-radius:8px;background:rgba(148,163,184,0.1);">${escapeHtml(mhs.answerText)}</div>` : ''}
+                          ${attHtml}
+                          <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:2px;">
+                            <span style="font-size:11.5px;color:var(--text-muted);">Nilai:</span>
+                            <input type="number" min="0" max="100" value="${escapeHtml(mhs.grade)}" placeholder="0-100"
+                                   class="detail-grade-input" data-idx="${idx}"
+                                   ${hasGrade ? 'disabled' : ''}
+                                   style="width:68px;padding:5px 8px;border-radius:7px;border:1px solid rgba(148,163,184,0.4);font-size:12.5px;">
+                            <button type="button"
+                                    class="btn-primary btn-save-detail-grade ${hasGrade ? 'is-edit-mode' : ''}"
+                                    data-idx="${idx}"
+                                    data-mode="${hasGrade ? 'edit' : 'save'}"
+                                    style="padding:5px 12px;font-size:12px;border-radius:7px;font-weight:600;cursor:pointer;">
+                              ${hasGrade ? 'Edit' : 'Simpan'}
+                            </button>
+                          </div>
+                        ` : `
+                          <div style="font-size:12px;color:var(--text-muted);font-style:italic;">
+                            Mahasiswa belum mengunggah file atau tautan.
+                          </div>
+                        `}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+          const searchEl = document.getElementById('subSearchInput');
+          searchEl?.addEventListener('input', (e) => {
+            subSearchQuery = e.target.value.trim().toLowerCase();
+            const pos = e.target.selectionStart;
+            renderPertemuanDetail();
+            const nextInput = document.getElementById('subSearchInput');
+            if (nextInput) {
+              nextInput.focus();
+              nextInput.setSelectionRange(pos, pos);
+            }
+          });
+
+          document.getElementById('subStatusFilter')?.addEventListener('change', (e) => {
+            subStatusFilter = e.target.value;
+            renderPertemuanDetail();
+          });
+
+          document.getElementById('subSortSelect')?.addEventListener('change', (e) => {
+            subSortBy = e.target.value;
+            renderPertemuanDetail();
+          });
+
+          mainContent.querySelectorAll('.btn-save-detail-grade').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const idx = parseInt(btn.getAttribute('data-idx'), 10);
+              const targetMhs = displayed[idx];
+              const inputEl = mainContent.querySelector(`.detail-grade-input[data-idx="${idx}"]`);
+              if (!targetMhs || !inputEl) return;
+
+              const mode = btn.getAttribute('data-mode') || 'save';
+
+              // Jika sedang mode Edit (abu-abu), buka kunci input & ubah tombol ke biru "Simpan"
+              if (mode === 'edit') {
+                inputEl.disabled = false;
+                inputEl.focus();
+                inputEl.select();
+                btn.setAttribute('data-mode', 'save');
+                btn.classList.remove('is-edit-mode');
+                btn.textContent = 'Simpan';
+                return;
+              }
+
+              // Mode Simpan: kirim nilai ke database TiDB Cloud
+              const gradeVal = inputEl.value.trim();
+              btn.disabled = true;
+              btn.textContent = 'Menyimpan...';
+
+              const ok = await saveSubmissionGrade(targetMhs, gradeVal);
+              btn.disabled = false;
+
+              if (ok) {
+                inputEl.disabled = true;
+                btn.setAttribute('data-mode', 'edit');
+                btn.classList.add('is-edit-mode');
+                btn.textContent = 'Edit';
+              } else {
+                btn.setAttribute('data-mode', 'save');
+                btn.classList.remove('is-edit-mode');
+                btn.textContent = 'Simpan';
+                alert('Gagal menyimpan nilai ke server. Pastikan Spring Boot aktif.');
+              }
+            });
+          });
+        };
+
+        renderPertemuanDetail();
+        return;
+      }
+
+      // =========================================================================
+      // MODE DAFTAR PERTEMUAN DALAM KELAS
+      // =========================================================================
+      const renderWorkspace = () => {
+        const items = getClassItemsList();
+        const filtered = currentFilter === 'Semua'
+          ? items
+          : items.filter((it) => String(it.type).toLowerCase() === currentFilter.toLowerCase());
+
+        mainContent.innerHTML = `
+          <div class="back-row">
+            <a href="a-dashboard.html" class="back-link">← Kembali ke Dashboard Dosen</a>
+            <div class="class-action-bar">
+              <button type="button" class="btn-add-plus" id="openAddItemBtn" title="Tambah Konten Baru" aria-label="Tambah Konten Baru">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+
+              <div class="kebab-wrap">
+                <button type="button" class="btn-kebab" id="classMenuBtn" title="Opsi Kelas" aria-label="Opsi Kelas">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="5" r="2"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <circle cx="12" cy="19" r="2"></circle>
+                  </svg>
+                </button>
+                <div class="kebab-dropdown" id="classMenuDropdown">
+                  <button type="button" class="kebab-item" id="openEditClassBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>Edit Kelas</span>
+                  </button>
+                  <button type="button" class="kebab-item danger" id="deleteThisClassBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    <span>Hapus Kelas</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="class-hero-banner">
+            <div>
+              <span class="class-hero-badge">${activeClass.code || 'TRPL 2024'} · ${activeClass.courseCode || 'KELAS AKTIF'}</span>
+              <h1 class="class-hero-title">${activeClass.name}</h1>
+              <p class="class-hero-desc">Kelola modul, quiz, keterlambatan, dan diskusi untuk kelas ${activeClass.name}.</p>
+            </div>
+            <div class="class-hero-meta">
+              <small>Dosen Pengampu</small>
+              <strong>${activeClass.teacher || savedName}</strong>
+              <small>${REAL_STUDENTS_ROSTER.length || activeClass.students || 0} Mahasiswa Terdaftar</small>
+            </div>
+          </section>
+
+          <div class="filter-toolbar">
+            <div>
+              <select class="filter-select" id="typeFilterSelect">
+                <option value="Semua" ${currentFilter === 'Semua' ? 'selected' : ''}>Filter: Semua (${items.length})</option>
+                <option value="Modul" ${currentFilter === 'Modul' ? 'selected' : ''}>Modul</option>
+                <option value="Quiz" ${currentFilter === 'Quiz' ? 'selected' : ''}>Quiz</option>
+                <option value="Keterlambatan" ${currentFilter === 'Keterlambatan' ? 'selected' : ''}>Keterlambatan</option>
+                <option value="Diskusi" ${currentFilter === 'Diskusi' ? 'selected' : ''}>Diskusi</option>
+              </select>
+            </div>
+            <span class="filter-count">Menampilkan ${filtered.length} daftar</span>
+          </div>
+
+          <div class="stream-list">
+            ${filtered.map((it) => {
+              const typeNormalized = String(it.type || 'Modul');
+              const lower = typeNormalized.toLowerCase();
+              const pillClass = lower === 'quiz'
+                ? 'quiz'
+                : lower === 'keterlambatan'
+                  ? 'keterlambatan'
+                  : lower === 'diskusi'
+                    ? 'diskusi'
+                    : 'modul';
+              const deadlineDisplay = it.deadlineRaw
+                ? formatIndonesianDate(it.deadlineRaw)
+                : (it.note || 'Tanpa batas waktu');
+
+              const quizInfo = it.quizConfig
+                ? `<span class="quiz-meta-badge">${(it.quizConfig.questions || []).length} Soal · ${it.quizConfig.durationMinutes > 0 ? it.quizConfig.durationMinutes + ' Menit' : 'Tanpa Timer'} · ${it.quizConfig.showScoreAfter === 'show' ? 'Nilai Langsung Keluar' : 'Nilai Disembunyikan'}</span>`
+                : '';
+
+              const fileInfo = it.attachment && it.attachment.name
+                ? (it.attachment.dataUrl
+                    ? `<a href="${it.attachment.dataUrl}" download="${it.attachment.name}" class="file-badge">📎 ${it.attachment.name}</a>`
+                    : `<span class="file-badge">📎 ${it.attachment.name}</span>`)
+                : '';
+
+              const detailUrl = `c-mengajar.html?kelasId=${encodeURIComponent(activeClass.id)}&pertemuan=${encodeURIComponent(it.id)}`;
+
+              return `
+                <article class="stream-item clickable-stream-item" data-detail-url="${detailUrl}" style="cursor:pointer;">
+                  <div class="stream-main">
+                    <span class="type-pill ${pillClass}">${typeNormalized}</span>
+                    <div>
+                      <div class="stream-title">${it.title}</div>
+                      ${it.description ? `<div class="stream-desc">${it.description}</div>` : ''}
+                      <div class="stream-meta">
+                        <span class="${it.deadlineRaw ? 'deadline-text' : ''}">${deadlineDisplay}</span>
+                        ${quizInfo}
+                        ${fileInfo}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stream-right" style="display:flex;align-items:center;gap:8px;">
+                    <a href="${detailUrl}" class="btn-secondary" style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;text-decoration:none;white-space:nowrap;">
+                      Pengumpulan
+                    </a>
+
+                    <div class="kebab-wrap">
+                      <button type="button" class="btn-kebab item-kebab-btn" title="Opsi Item" aria-label="Opsi Item">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                          <circle cx="12" cy="5" r="2"></circle>
+                          <circle cx="12" cy="12" r="2"></circle>
+                          <circle cx="12" cy="19" r="2"></circle>
+                        </svg>
+                      </button>
+                      <div class="kebab-dropdown">
+                        <a href="${detailUrl}" class="kebab-item" style="text-decoration:none;">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                          <span>Lihat Pengumpulan</span>
+                        </a>
+                        <button type="button" class="kebab-item btn-edit-item" data-item-id="${it.id}">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                          <span>Edit</span>
+                        </button>
+                        <button type="button" class="kebab-item danger btn-delete-item" data-item-id="${it.id}">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        mainContent.querySelectorAll('.clickable-stream-item').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.kebab-wrap') || e.target.closest('a') || e.target.closest('button')) return;
+            const url = card.getAttribute('data-detail-url');
+            if (url) window.location.href = url;
+          });
+        });
+
+        document.getElementById('typeFilterSelect')?.addEventListener('change', (e) => {
+          currentFilter = e.target.value;
+          renderWorkspace();
+        });
+
+        document.getElementById('classMenuBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dd = document.getElementById('classMenuDropdown');
+          const willOpen = !dd.classList.contains('open');
+          closeAllDropdowns();
+          if (willOpen) dd.classList.add('open');
+        });
+
+        mainContent.querySelectorAll('.item-kebab-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const dd = btn.nextElementSibling;
+            const willOpen = !dd.classList.contains('open');
+            closeAllDropdowns();
+            if (willOpen) dd.classList.add('open');
+          });
+        });
+
+        // Buka modal Tambah (+)
+        document.getElementById('openAddItemBtn')?.addEventListener('click', () => {
+          document.getElementById('itemModalHeading').textContent = 'Tambah Konten Kelas';
+          document.getElementById('editingItemId').value = '';
+          document.getElementById('itemType').value = 'Modul';
+          document.getElementById('itemTitle').value = '';
+          document.getElementById('itemDescription').value = '';
+          document.getElementById('itemDeadline').value = '';
+          document.getElementById('quizDurationMinutes').value = '30';
+          document.getElementById('quizShowPoints').value = 'show';
+          document.getElementById('quizShowScoreAfter').value = 'show';
+
+          currentAttachment = null;
+          if (fileInput) fileInput.value = '';
+          fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
+          clearFileBtn.style.display = 'none';
+
+          quizQuestionsState = [createDefaultQuestion()];
+          syncModalSplitLayout();
+          document.getElementById('itemModal').classList.add('active');
+          document.getElementById('itemTitle')?.focus();
+        });
+
+        // Edit Item
+        mainContent.querySelectorAll('.btn-edit-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeAllDropdowns();
+            const itemId = btn.getAttribute('data-item-id');
+            const target = getClassItemsList().find((x) => String(x.id) === String(itemId));
+            if (!target) return;
+
+            document.getElementById('itemModalHeading').textContent = 'Edit Konten Kelas';
+            document.getElementById('editingItemId').value = target.id;
+            document.getElementById('itemType').value = ['Modul', 'Quiz', 'Keterlambatan', 'Diskusi'].includes(target.type)
+              ? target.type
+              : 'Modul';
+            document.getElementById('itemTitle').value = target.title || '';
+            document.getElementById('itemDescription').value = target.description || '';
+            document.getElementById('itemDeadline').value = target.deadlineRaw || '';
+
+            currentAttachment = target.attachment || null;
+            if (currentAttachment && currentAttachment.name) {
+              fileNameLabel.textContent = `${currentAttachment.name} (${currentAttachment.sizeKb || 0} KB)`;
+              clearFileBtn.style.display = 'inline-block';
+            } else {
+              fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
+              clearFileBtn.style.display = 'none';
+            }
+
+            if (target.quizConfig) {
+              document.getElementById('quizDurationMinutes').value = target.quizConfig.durationMinutes ?? 30;
+              document.getElementById('quizShowPoints').value = target.quizConfig.showPoints || 'show';
+              document.getElementById('quizShowScoreAfter').value = target.quizConfig.showScoreAfter || 'show';
+              quizQuestionsState = Array.isArray(target.quizConfig.questions) && target.quizConfig.questions.length
+                ? JSON.parse(JSON.stringify(target.quizConfig.questions))
+                : [createDefaultQuestion()];
+            } else {
+              document.getElementById('quizDurationMinutes').value = '30';
+              document.getElementById('quizShowPoints').value = 'show';
+              document.getElementById('quizShowScoreAfter').value = 'show';
+              quizQuestionsState = [createDefaultQuestion()];
+            }
+
+            syncModalSplitLayout();
+            document.getElementById('itemModal').classList.add('active');
+          });
+        });
+
+        // Hapus Item
+        mainContent.querySelectorAll('.btn-delete-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeAllDropdowns();
+            const itemId = btn.getAttribute('data-item-id');
+            const store = readObj(CLASS_ITEMS_KEY);
+            store[activeClass.id] = getClassItemsList().filter((x) => String(x.id) !== String(itemId));
+            localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+            renderWorkspace();
+          });
+        });
+
+        // Edit Kelas
+        document.getElementById('openEditClassBtn')?.addEventListener('click', () => {
+          closeAllDropdowns();
+          document.getElementById('editName').value = activeClass.name || '';
+          document.getElementById('editCourseCode').value = activeClass.courseCode || '';
+          document.getElementById('editCode').value = activeClass.code || '';
+          document.getElementById('editStudents').value = activeClass.students || 0;
+          document.getElementById('editModal').classList.add('active');
+        });
+
+        // Hapus Kelas
+        document.getElementById('deleteThisClassBtn')?.addEventListener('click', () => {
+          closeAllDropdowns();
+          if (!confirm(`Hapus kelas "${activeClass.name}"?`)) return;
+
+          const hidden = readArr(HIDDEN_CLASSES_KEY);
+          if (!hidden.map(String).includes(String(activeClass.id))) {
+            hidden.push(String(activeClass.id));
+            localStorage.setItem(HIDDEN_CLASSES_KEY, JSON.stringify(hidden));
+          }
+
+          const nextCustom = readArr(CUSTOM_CLASSES_KEY).filter((c) => String(c.id) !== String(activeClass.id));
+          localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(nextCustom));
+          window.location.href = 'a-dashboard.html';
+        });
+      };
+
+      document.getElementById('closeItemModal')?.addEventListener('click', () => {
+        document.getElementById('itemModal').classList.remove('active');
+      });
+
+      document.getElementById('saveItemBtn')?.addEventListener('click', () => {
+        const editingId = document.getElementById('editingItemId').value;
+        const type = document.getElementById('itemType').value;
+        const title = document.getElementById('itemTitle').value.trim();
+        const description = document.getElementById('itemDescription').value.trim();
+        const deadlineRaw = document.getElementById('itemDeadline').value;
+
+        if (!title) {
+          alert('Judul wajib diisi.');
+          return;
+        }
+
+        let quizConfig = null;
+        if (type === 'Quiz') {
+          const validQuestions = quizQuestionsState.filter((q) => (q.question || '').trim() !== '');
+          if (!validQuestions.length) {
+            alert('Isi minimal 1 pertanyaan pada panel Quiz di sebelah kanan.');
+            return;
+          }
+          quizConfig = {
+            durationMinutes: parseInt(document.getElementById('quizDurationMinutes').value, 10) || 0,
+            showPoints: document.getElementById('quizShowPoints').value,
+            showScoreAfter: document.getElementById('quizShowScoreAfter').value,
+            questions: validQuestions
+          };
+        }
+
+        const formattedDeadline = deadlineRaw ? formatIndonesianDate(deadlineRaw) : 'Tanpa batas waktu';
+        const store = readObj(CLASS_ITEMS_KEY);
+        const list = getClassItemsList();
+
+        const payload = {
+          type,
+          title,
+          description,
+          attachment: currentAttachment,
+          deadlineRaw,
+          note: formattedDeadline,
+          quizConfig
+        };
+
+        if (editingId) {
+          store[activeClass.id] = list.map((it) =>
+            String(it.id) === String(editingId) ? { ...it, ...payload } : it
+          );
+        } else {
+          store[activeClass.id] = [
+            { id: 'itm-' + Date.now(), ...payload },
+            ...list
+          ];
+        }
+
+        localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+        document.getElementById('itemModal').classList.remove('active');
+        renderWorkspace();
+      });
+
+      document.getElementById('closeEditModal')?.addEventListener('click', () => {
+        document.getElementById('editModal').classList.remove('active');
+      });
+
+      document.getElementById('saveEditBtn')?.addEventListener('click', () => {
+        const name = document.getElementById('editName').value.trim();
+        const courseCode = document.getElementById('editCourseCode').value.trim();
+        const code = document.getElementById('editCode').value.trim();
+        const students = parseInt(document.getElementById('editStudents').value, 10) || 0;
+
+        if (!name) {
+          alert('Nama kelas tidak boleh kosong.');
+          return;
+        }
+
+        activeClass.name = name;
+        activeClass.courseCode = courseCode;
+        activeClass.code = code;
+        activeClass.students = students;
+
+        const custom = readArr(CUSTOM_CLASSES_KEY);
+        const idx = custom.findIndex((c) => String(c.id) === String(activeClass.id));
+        if (idx >= 0) {
+          custom[idx] = { ...custom[idx], ...activeClass };
+        } else {
+          custom.unshift(activeClass);
+        }
+        localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(custom));
+        document.getElementById('editModal').classList.remove('active');
+        renderWorkspace();
+      });
+
+      renderWorkspace();
+    });
