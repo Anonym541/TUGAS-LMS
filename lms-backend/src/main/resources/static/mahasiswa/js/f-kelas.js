@@ -690,43 +690,59 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // SINKRONISASI STATUS & LAMPIRAN DARI TIDB CLOUD (CEK EMAIL MAUPUN NAMA)
   async function pullStudentSubmissionFromBackend(meetingId) {
-    if (!savedEmail) return;
     try {
       const res = await fetch(
         `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(kelasId)}/${encodeURIComponent(meetingId)}`
       );
       if (!res.ok) return;
       const rows = await res.json();
-      if (!Array.isArray(rows)) return;
+      if (!Array.isArray(rows) || rows.length === 0) return;
 
-      const mine = rows.find(
-        (r) => r.studentEmail && r.studentEmail.trim().toLowerCase() === savedEmail.trim().toLowerCase()
-      );
-      if (mine && String(mine.status || '').toLowerCase().includes('serah')) {
-        let items = [];
-        try {
-          const parsed = JSON.parse(mine.attachmentsJson || '[]');
-          if (Array.isArray(parsed)) {
-            items = parsed.map((f) => ({
-              type: String(f.type || 'LINK').toLowerCase(),
-              badge: String(f.type || 'FILE').toUpperCase(),
-              name: f.title || 'Lampiran',
-              subtitle: f.url && f.url !== '#' ? f.url : 'Tersimpan di server',
-              url: f.url || '#'
-            }));
-          }
-        } catch (_) {}
+      const myEmail = (savedEmail || '').trim().toLowerCase();
+      const myName = (savedName || '').trim().toLowerCase();
 
-        const localState = getSubmissionState(meetingId);
-        if (!localState.submitted) {
-          localStorage.setItem(
-            getSubStorageKey(meetingId),
-            JSON.stringify({ submitted: true, items: items.length ? items : localState.items })
-          );
+      const mine = rows.find((r) => {
+        const rowEmail = String(r.studentEmail || '').trim().toLowerCase();
+        const rowName = String(r.studentName || '').trim().toLowerCase();
+        return (myEmail && rowEmail === myEmail) || (myName && rowName === myName);
+      });
+
+      if (!mine) return;
+
+      const isSubmittedInDb = String(mine.status || '').toLowerCase().includes('serah');
+      let items = [];
+      try {
+        const parsed = JSON.parse(mine.attachmentsJson || '[]');
+        if (Array.isArray(parsed)) {
+          items = parsed.map((f) => ({
+            type: String(f.type || 'LINK').toLowerCase(),
+            badge: String(f.type || 'FILE').toUpperCase(),
+            name: f.title || 'Lampiran',
+            subtitle: f.url && f.url !== '#' ? f.url : 'Tersimpan di server',
+            url: f.url || '#'
+          }));
         }
-      }
+      } catch (_) {}
+
+      localStorage.setItem(
+        getSubStorageKey(meetingId),
+        JSON.stringify({
+          submitted: isSubmittedInDb,
+          items
+        })
+      );
     } catch (_) {}
+  }
+
+  async function pullAllSubmissionsForList() {
+    const meetings = activeCourse.meetings || [];
+    await Promise.all(
+      meetings
+        .filter((m) => m.category !== 'quiz')
+        .map((m) => pullStudentSubmissionFromBackend(m.id))
+    );
   }
 
   function getQuizStorageKey(meetingId) {
@@ -1361,6 +1377,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function renderDetailPage(meetingId) {
     const m = (activeCourse.meetings || []).find((item) => String(item.id) === String(meetingId));
     if (!m) {
+      await pullAllSubmissionsForList();
       renderListPage();
       return;
     }
@@ -1390,6 +1407,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
+    // SELALU TARIK STATUS TERBARU DARI TIDB CLOUD (SINKRON HP <-> LAPTOP)
     await pullStudentSubmissionFromBackend(m.id);
 
     enableQuizSecurity(false);
@@ -1655,16 +1673,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  document.getElementById('backToMeetingsBtn')?.addEventListener('click', () => {
+  document.getElementById('backToMeetingsBtn')?.addEventListener('click', async () => {
     updateUrlParam(null);
+    await pullAllSubmissionsForList();
     renderListPage();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', async () => {
     const p = new URLSearchParams(window.location.search).get('pertemuan');
     if (p) renderDetailPage(p);
-    else renderListPage();
+    else {
+      await pullAllSubmissionsForList();
+      renderListPage();
+    }
   });
 
   document.addEventListener('click', () => {
@@ -1779,13 +1801,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (e.key === 'lms_custom_classes_v1' || e.key === 'lms_class_items_v1') {
       activeCourse = await buildActiveCourse();
       if (currentMeetingId) renderDetailPage(currentMeetingId);
-      else renderListPage();
+      else {
+        await pullAllSubmissionsForList();
+        renderListPage();
+      }
     }
   });
 
   if (initialMeetingId) {
     renderDetailPage(initialMeetingId);
   } else {
+    await pullAllSubmissionsForList();
     renderListPage();
   }
 
