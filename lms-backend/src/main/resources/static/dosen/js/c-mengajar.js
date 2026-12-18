@@ -1512,7 +1512,7 @@
 
         localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
 
-        // Sinkronkan juga ke database backend agar muncul di HP & browser mahasiswa
+                // Sinkronkan juga ke database backend agar muncul di HP & browser mahasiswa
         fetch(`${API_BASE_URL}/api/lms/class-items`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1524,9 +1524,11 @@
             description: newItem.description || '',
             deadlineRaw: newItem.deadlineRaw || '',
             note: newItem.note || 'Tanpa batas waktu',
-            attachmentJson: newItem.attachment ? JSON.stringify(newItem.attachment) : ''
+            attachmentJson: newItem.attachment ? JSON.stringify(newItem.attachment) : '',
+            quizConfigJson: newItem.quizConfig ? JSON.stringify(newItem.quizConfig) : ''
           })
         }).catch(() => {});
+
 
         document.getElementById('itemModal').classList.remove('active');
         renderWorkspace();

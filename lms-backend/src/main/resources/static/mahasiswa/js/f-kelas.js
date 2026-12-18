@@ -132,14 +132,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (resItems.ok) {
         const dbItems = await resItems.json();
         if (Array.isArray(dbItems) && dbItems.length > 0) {
-          const converted = dbItems.map((it, idx) => convertDosenItemToMeeting(it, idx));
-          const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
-          converted.forEach((cm) => {
-            if (!existingIds.has(String(cm.id))) {
-              baseCourse.meetings.unshift(cm);
-              existingIds.add(String(cm.id));
+            const converted = dbItems.map((it, idx) => {
+            const parsed = { ...it };
+            if (!parsed.quizConfig && parsed.quizConfigJson) {
+              try { parsed.quizConfig = JSON.parse(parsed.quizConfigJson); } catch (_) {}
             }
+            if (!parsed.attachment && parsed.attachmentJson) {
+              try { parsed.attachment = JSON.parse(parsed.attachmentJson); } catch (_) {}
+            }
+            return convertDosenItemToMeeting(parsed, idx);
           });
+
         }
       }
     } catch (_) {}
