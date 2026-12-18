@@ -615,12 +615,114 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // Ubah teks URL (http/https) menjadi link biru yang bisa diklik + deteksi YouTube embed
+  function extractYouTubeId(url) {
+    const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+    return m ? m[1] : null;
+  }
+
+  function formatDescriptionWithLinks(rawText) {
+    const safe = String(rawText || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    const urlRegex = /(https?:\/\/[^\s<]+)/gi;
+    const ytIds = [];
+
+    const linkedText = safe.replace(urlRegex, (rawUrl) => {
+      const cleanUrl = rawUrl.replace(/[.,);!?]+$/, '');
+      const trailing = rawUrl.slice(cleanUrl.length);
+      const ytId = extractYouTubeId(cleanUrl);
+      if (ytId && !ytIds.includes(ytId)) ytIds.push(ytId);
+      return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:600;text-decoration:underline;word-break:break-all;">${cleanUrl}</a>${trailing}`;
+    });
+
+    const ytEmbedsHtml = ytIds.map((id) => `
+      <div style="margin-top:14px;max-width:520px;border-radius:12px;overflow:hidden;border:1px solid #dbe4f0;box-shadow:0 4px 14px rgba(15,23,42,0.08);background:#000;">
+        <div style="position:relative;padding-bottom:56.25%;height:0;">
+          <iframe
+            src="https://www.youtube.com/embed/${id}"
+            title="YouTube Video"
+            style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    `).join('');
+
+    return `${linkedText}${ytEmbedsHtml}`;
+  }
+
+  // Ikon asli berwarna untuk PDF, JPG/PNG, DOC, XLS, PPT, ZIP, dll.
   function renderAttachmentLeading(item) {
     if (googleIcons[item.type]) {
       return `<img class="google-app-logo" src="${googleIcons[item.type]}" alt="${item.type}">`;
     }
+
+    const raw = String(item.badge || item.type || item.name || '').toUpperCase();
+    const ext = raw.includes('.') ? raw.split('.').pop() : raw;
+
+    if (ext.includes('PDF')) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#fef2f2;border:1px solid #fecaca;flex-shrink:0;" title="PDF">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.2"/>
+          <polyline points="14 2 14 8 20 8" fill="#fca5a5"/>
+          <text x="12" y="17.2" text-anchor="middle" fill="#ffffff" font-size="6.2" font-weight="800" font-family="Arial,sans-serif">PDF</text>
+        </svg>
+      </span>`;
+    }
+
+    if (['JPG', 'JPEG', 'PNG', 'WEBP', 'GIF'].some((t) => ext.includes(t))) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#ecfdf5;border:1px solid #a7f3d0;flex-shrink:0;" title="Gambar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="16" rx="2.5" fill="#10b981" stroke="#047857" stroke-width="1.2"/>
+          <circle cx="8.5" cy="9" r="1.8" fill="#fef08a"/>
+          <path d="M21 15l-5-5-9 10h12a2 2 0 0 0 2-2v-3z" fill="#047857"/>
+        </svg>
+      </span>`;
+    }
+
+    if (['DOC', 'DOCX'].some((t) => ext.includes(t))) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#eff6ff;border:1px solid #bfdbfe;flex-shrink:0;" title="Word">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.2"/>
+          <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800" font-family="Arial,sans-serif">W</text>
+        </svg>
+      </span>`;
+    }
+
+    if (['XLS', 'XLSX', 'CSV'].some((t) => ext.includes(t))) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#f0fdf4;border:1px solid #bbf7d0;flex-shrink:0;" title="Spreadsheet">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#16a34a" stroke="#15803d" stroke-width="1.2"/>
+          <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800" font-family="Arial,sans-serif">X</text>
+        </svg>
+      </span>`;
+    }
+
+    if (['PPT', 'PPTX'].some((t) => ext.includes(t))) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#fff7ed;border:1px solid #fed7aa;flex-shrink:0;" title="PowerPoint">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#ea580c" stroke="#c2410c" stroke-width="1.2"/>
+          <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800" font-family="Arial,sans-serif">P</text>
+        </svg>
+      </span>`;
+    }
+
+    if (['ZIP', 'RAR', '7Z'].some((t) => ext.includes(t))) {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#fefce8;border:1px solid #fde68a;flex-shrink:0;" title="Arsip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#ca8a04" stroke="#a16207" stroke-width="1.2"/>
+          <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="5.8" font-weight="800" font-family="Arial,sans-serif">ZIP</text>
+        </svg>
+      </span>`;
+    }
+
     return `<span class="att-badge-text">${item.badge || 'FILE'}</span>`;
   }
+
 
   function updateUrlParam(meetingId) {
     const url = new URL(window.location.href);
@@ -1150,7 +1252,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
           <span class="feed-type-pill ${isLate ? 'late' : ''}">${m.badgeLabel}</span>
         </div>
-        <div class="feed-body" style="white-space:pre-line;">${m.taskDesc}</div>
+        <div class="feed-body" style="white-space:pre-line;">${formatDescriptionWithLinks(m.taskDesc)}</div>
         ${attachmentsHtml ? `<div class="lecturer-attachments">${attachmentsHtml}</div>` : ''}
         ${m.hasDiscussionForm ? `
           <div class="question-box" style="margin-top:14px;">
