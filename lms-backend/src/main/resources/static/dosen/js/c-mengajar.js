@@ -139,7 +139,7 @@
             timestamp: row.id || Date.now(),
             answerText: row.answerText || '',
             attachments: parsedAtts,
-            grade: row.grade ?? ''
+            grade: row.grade || ''
           };
         });
       } catch (err) {
@@ -174,119 +174,6 @@
       return null;
     }
 
-    // Fallback pemindai pengumpulan mahasiswa di localStorage (jika browser sama / offline)
-    function collectItemSubmissions(classId, itemId) {
-      const results = [];
-      const seenSignatures = new Set();
-      const ignoreKeys = new Set([CUSTOM_CLASSES_KEY, HIDDEN_CLASSES_KEY, CLASS_ITEMS_KEY, 'lms_theme']);
-
-      const pushNormalized = (rawEntry, storageKey, locator) => {
-        if (!rawEntry || typeof rawEntry !== 'object') return;
-
-        const entryItemId = rawEntry.pertemuanId || rawEntry.itemId || rawEntry.taskId || rawEntry.modulId || locator.itemId;
-        const entryClassId = rawEntry.kelasId || rawEntry.classId || locator.classId;
-
-        if (!entryItemId || String(entryItemId) !== String(itemId)) return;
-        if (entryClassId && String(entryClassId) !== String(classId)) return;
-
-        const attachments = [];
-        const rawList = rawEntry.files || rawEntry.attachments || rawEntry.items || rawEntry.lampiran || rawEntry.links;
-        if (Array.isArray(rawList)) {
-          rawList.forEach((f) => {
-            if (!f) return;
-            if (typeof f === 'string') {
-              attachments.push({ title: f, url: f, type: 'LINK' });
-            } else {
-              attachments.push({
-                title: f.title || f.name || f.label || f.url || 'Lampiran',
-                url: f.url || f.dataUrl || f.href || '#',
-                type: (f.type || f.kind || 'LINK').toUpperCase()
-              });
-            }
-          });
-        }
-
-        if (attachments.length === 0 && (rawEntry.url || rawEntry.link || rawEntry.dataUrl || rawEntry.fileName)) {
-          attachments.push({
-            title: rawEntry.fileTitle || rawEntry.title || rawEntry.fileName || rawEntry.url || rawEntry.link || 'Lampiran',
-            url: rawEntry.url || rawEntry.link || rawEntry.dataUrl || '#',
-            type: (rawEntry.fileType || (rawEntry.url || rawEntry.link ? 'LINK' : 'FILE')).toUpperCase()
-          });
-        }
-
-        const isSubmittedFlag =
-          rawEntry.submitted === true ||
-          String(rawEntry.status || '').toLowerCase().includes('serah') ||
-          String(rawEntry.status || '').toLowerCase().includes('kumpul');
-        if (!isSubmittedFlag && attachments.length === 0 && !rawEntry.answerText && !rawEntry.submittedAt) return;
-
-        const fallbackEmail = localStorage.getItem('lms_email') || localStorage.getItem('email') || '';
-        const fallbackName = localStorage.getItem('lms_user') || 'Mahasiswa';
-        const email = rawEntry.email || rawEntry.studentEmail || rawEntry.userEmail || fallbackEmail || '-';
-        const studentName = rawEntry.namaMahasiswa || rawEntry.studentName || rawEntry.mahasiswa || rawEntry.userName || rawEntry.nama || fallbackName;
-
-        const sig = `${email.toLowerCase()}|${studentName.toLowerCase()}|${attachments.map((a) => a.url).join(',')}`;
-        if (seenSignatures.has(sig)) return;
-        seenSignatures.add(sig);
-
-        results.push({
-          storageKey,
-          locator,
-          studentName,
-          email,
-          nim: rawEntry.nim || rawEntry.studentNim || '',
-          status: 'Sudah Kumpul',
-          submittedAt: rawEntry.submittedAt || rawEntry.updatedAt || rawEntry.waktu || 'Hari ini',
-          timestamp: rawEntry.timestamp || Date.now(),
-          answerText: rawEntry.answerText || rawEntry.catatan || rawEntry.jawaban || '',
-          attachments,
-          grade: rawEntry.grade ?? rawEntry.nilai ?? ''
-        });
-      };
-
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (!key || ignoreKeys.has(key)) continue;
-
-        let parsed;
-        try {
-          parsed = JSON.parse(localStorage.getItem(key) || 'null');
-        } catch (_) {
-          continue;
-        }
-        if (!parsed || typeof parsed !== 'object') continue;
-
-        if (Array.isArray(parsed)) {
-          parsed.forEach((entry, idx) => {
-            pushNormalized(entry, key, { mode: 'array', index: idx });
-          });
-        } else {
-          Object.entries(parsed).forEach(([k1, v1]) => {
-            if (!v1 || typeof v1 !== 'object') return;
-            if (String(k1) === String(itemId) || k1.endsWith(`_${itemId}`) || k1.endsWith(`:${itemId}`)) {
-              if (Array.isArray(v1)) {
-                v1.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-array', k1, index: idx, itemId }));
-              } else {
-                pushNormalized(v1, key, { mode: 'map-1', k1, itemId });
-              }
-            } else if (String(k1) === String(classId) && !Array.isArray(v1)) {
-              Object.entries(v1).forEach(([k2, v2]) => {
-                if ((String(k2) === String(itemId) || k2.endsWith(`_${itemId}`)) && v2 && typeof v2 === 'object') {
-                  if (Array.isArray(v2)) {
-                    v2.forEach((sub, idx) => pushNormalized(sub, key, { mode: 'nested-2-array', k1, k2, index: idx, classId, itemId }));
-                  } else {
-                    pushNormalized(v2, key, { mode: 'map-2', k1, k2, classId, itemId });
-                  }
-                }
-              });
-            }
-          });
-        }
-      }
-
-      return results;
-    }
-
     async function saveSubmissionGrade(subRecord, newGrade) {
       if (subRecord.backendId) {
         try {
@@ -297,61 +184,19 @@
           });
           if (res.ok) {
             subRecord.grade = newGrade;
-            // Sinkronkan juga ke cache backend agar saat filter/sortir nilai tidak balik
-            const cached = BACKEND_SUBMISSIONS_CACHE.find((c) => c.backendId === subRecord.backendId);
-            if (cached) cached.grade = newGrade;
             return true;
           }
         } catch (err) {
           console.warn('Gagal menyimpan nilai ke backend:', err);
         }
       }
-
-      const { storageKey, locator } = subRecord;
-      if (!storageKey || !locator) return false;
-      try {
-        const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
-        if (!parsed) return false;
-
-        if (locator.mode === 'array' && Array.isArray(parsed) && parsed[locator.index]) {
-          parsed[locator.index].nilai = newGrade;
-          parsed[locator.index].grade = newGrade;
-        } else if (locator.mode === 'nested-array' && Array.isArray(parsed[locator.k1])) {
-          parsed[locator.k1][locator.index].nilai = newGrade;
-          parsed[locator.k1][locator.index].grade = newGrade;
-        } else if (locator.mode === 'map-1' && parsed[locator.k1]) {
-          parsed[locator.k1].nilai = newGrade;
-          parsed[locator.k1].grade = newGrade;
-        } else if (locator.mode === 'nested-2-array' && parsed[locator.k1] && Array.isArray(parsed[locator.k1][locator.k2])) {
-          parsed[locator.k1][locator.k2][locator.index].nilai = newGrade;
-          parsed[locator.k1][locator.k2][locator.index].grade = newGrade;
-        } else if (locator.mode === 'map-2' && parsed[locator.k1] && parsed[locator.k1][locator.k2]) {
-          parsed[locator.k1][locator.k2].nilai = newGrade;
-          parsed[locator.k1][locator.k2].grade = newGrade;
-        }
-
-        localStorage.setItem(storageKey, JSON.stringify(parsed));
-        subRecord.grade = newGrade;
-        return true;
-      } catch (_) {
-        return false;
-      }
+      return false;
     }
 
-    // Gabungkan daftar akun mahasiswa asli dengan kiriman dari backend + fallback localStorage
-    function buildMergedStudentList(classObj, itemId) {
-      const localSubs = collectItemSubmissions(classObj.id, itemId);
+    // Gabungkan daftar akun mahasiswa asli dengan kiriman MURNI dari backend TiDB Cloud
+    // (fallback localStorage dimatikan agar akun dosen tidak ikut masuk ke daftar pengumpulan)
+    function buildMergedStudentList() {
       const allSubmissions = [...BACKEND_SUBMISSIONS_CACHE];
-
-      localSubs.forEach((loc) => {
-        const alreadyInBackend = allSubmissions.some(
-          (b) => b.email && loc.email && b.email.trim().toLowerCase() === loc.email.trim().toLowerCase()
-        );
-        if (!alreadyInBackend) {
-          allSubmissions.push(loc);
-        }
-      });
-
       const merged = [];
       const matchedSubIndexes = new Set();
 
@@ -370,7 +215,7 @@
             ...allSubmissions[subIdx],
             studentName: student.name,
             email: student.email,
-            isSubmitted: true
+            isSubmitted: String(allSubmissions[subIdx].status || '').toLowerCase().includes('serah')
           });
         } else {
           merged.push({
@@ -388,10 +233,11 @@
 
       allSubmissions.forEach((sub, idx) => {
         if (!matchedSubIndexes.has(idx)) {
+          const isSub = String(sub.status || '').toLowerCase().includes('serah');
           merged.unshift({
             ...sub,
             email: sub.email || '-',
-            isSubmitted: true
+            isSubmitted: isSub
           });
         }
       });
@@ -648,7 +494,6 @@
       document.getElementById('userDisplayName').textContent = savedName;
       document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
 
-      // Muat daftar akun mahasiswa asli (email & nama) dari database
       await loadRealStudentsFromBackend();
 
       const allClasses = getAllClasses();
@@ -809,7 +654,7 @@
                 : `<span class="file-badge" style="margin-top:14px;display:inline-flex;">📎 ${escapeHtml(activePertemuan.attachment.name)}</span>`)
             : '';
 
-          const allStudents = buildMergedStudentList(activeClass, activePertemuan.id);
+          const allStudents = buildMergedStudentList();
           const totalSudah = allStudents.filter((s) => s.isSubmitted).length;
           const totalBelum = allStudents.filter((s) => !s.isSubmitted).length;
 
@@ -911,20 +756,6 @@
               .student-sub-card:hover {
                 border-color: var(--blue-primary, #2563eb);
               }
-              .detail-grade-input:disabled {
-                background: rgba(148, 163, 184, 0.16);
-                color: #475569;
-                cursor: not-allowed;
-              }
-              .btn-save-detail-grade.is-edit-mode {
-                background: #94a3b8 !important;
-                border-color: #94a3b8 !important;
-                color: #ffffff !important;
-              }
-              .btn-save-detail-grade.is-edit-mode:hover {
-                background: #64748b !important;
-                border-color: #64748b !important;
-              }
             </style>
 
             <section class="class-hero-banner">
@@ -1013,21 +844,27 @@
                       ? 'background:rgba(22,163,74,0.14);color:#16a34a;'
                       : 'background:rgba(234,88,12,0.14);color:#ea580c;';
 
-                    const hasGrade = mhs.grade !== null && mhs.grade !== undefined && String(mhs.grade).trim() !== '';
-
                     const attHtml = mhs.attachments.length > 0
-                      ? mhs.attachments.map((att) => `
-                          <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"
-                             style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);">
-                            <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;">
-                              ${escapeHtml(att.type)}
-                            </span>
-                            <div style="min-width:0;flex:1;">
-                              <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
-                              <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.url)}</div>
-                            </div>
-                          </a>
-                        `).join('')
+                      ? mhs.attachments.map((att) => {
+                          const isBase64 = String(att.url || '').startsWith('data:');
+                          const subtitleText = isBase64
+                            ? 'Klik untuk membuka / pratinjau file'
+                            : (att.url && att.url !== '#' ? att.url : 'File tidak tersedia');
+
+                          return `
+                            <a href="javascript:void(0)"
+                               onclick="openAttachmentSafe('${escapeHtml(att.url)}', '${escapeHtml(att.title)}')"
+                               style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);cursor:pointer;">
+                              <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;">
+                                ${escapeHtml(att.type)}
+                              </span>
+                              <div style="min-width:0;flex:1;">
+                                <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
+                                <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(subtitleText)}</div>
+                              </div>
+                            </a>
+                          `;
+                        }).join('')
                       : '';
 
                     return `
@@ -1049,14 +886,10 @@
                             <span style="font-size:11.5px;color:var(--text-muted);">Nilai:</span>
                             <input type="number" min="0" max="100" value="${escapeHtml(mhs.grade)}" placeholder="0-100"
                                    class="detail-grade-input" data-idx="${idx}"
-                                   ${hasGrade ? 'disabled' : ''}
                                    style="width:68px;padding:5px 8px;border-radius:7px;border:1px solid rgba(148,163,184,0.4);font-size:12.5px;">
-                            <button type="button"
-                                    class="btn-primary btn-save-detail-grade ${hasGrade ? 'is-edit-mode' : ''}"
-                                    data-idx="${idx}"
-                                    data-mode="${hasGrade ? 'edit' : 'save'}"
-                                    style="padding:5px 12px;font-size:12px;border-radius:7px;font-weight:600;cursor:pointer;">
-                              ${hasGrade ? 'Edit' : 'Simpan'}
+                            <button type="button" class="btn-primary btn-save-detail-grade" data-idx="${idx}"
+                                    style="padding:5px 10px;font-size:12px;border-radius:7px;">
+                              Simpan
                             </button>
                           </div>
                         ` : `
@@ -1099,39 +932,10 @@
               const idx = parseInt(btn.getAttribute('data-idx'), 10);
               const targetMhs = displayed[idx];
               const inputEl = mainContent.querySelector(`.detail-grade-input[data-idx="${idx}"]`);
-              if (!targetMhs || !inputEl) return;
-
-              const mode = btn.getAttribute('data-mode') || 'save';
-
-              // Jika sedang mode Edit (abu-abu), buka kunci input & ubah tombol ke biru "Simpan"
-              if (mode === 'edit') {
-                inputEl.disabled = false;
-                inputEl.focus();
-                inputEl.select();
-                btn.setAttribute('data-mode', 'save');
-                btn.classList.remove('is-edit-mode');
-                btn.textContent = 'Simpan';
-                return;
-              }
-
-              // Mode Simpan: kirim nilai ke database TiDB Cloud
-              const gradeVal = inputEl.value.trim();
-              btn.disabled = true;
-              btn.textContent = 'Menyimpan...';
-
-              const ok = await saveSubmissionGrade(targetMhs, gradeVal);
-              btn.disabled = false;
-
-              if (ok) {
-                inputEl.disabled = true;
-                btn.setAttribute('data-mode', 'edit');
-                btn.classList.add('is-edit-mode');
-                btn.textContent = 'Edit';
-              } else {
-                btn.setAttribute('data-mode', 'save');
-                btn.classList.remove('is-edit-mode');
-                btn.textContent = 'Simpan';
-                alert('Gagal menyimpan nilai ke server. Pastikan Spring Boot aktif.');
+              const gradeVal = inputEl ? inputEl.value.trim() : '';
+              if (targetMhs && await saveSubmissionGrade(targetMhs, gradeVal)) {
+                btn.textContent = 'Tersimpan ✓';
+                setTimeout(() => { btn.textContent = 'Simpan'; }, 1400);
               }
             });
           });
@@ -1518,3 +1322,34 @@
 
       renderWorkspace();
     });
+
+    // Helper global agar PDF & Gambar base64 dari TiDB Cloud bisa dibuka normal (tidak abu-abu)
+    function openAttachmentSafe(url, filename) {
+      if (!url || url === '#') {
+        alert('File tidak tersedia (ukuran file melebihi batas atau link kosong).');
+        return;
+      }
+
+      if (url.startsWith('data:')) {
+        try {
+          const [header, base64] = url.split(',');
+          const mimeMatch = header.match(/data:(.*?);base64/);
+          const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+          const binary = atob(base64);
+          const len = binary.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const blob = new Blob([bytes], { type: mime });
+          const blobUrl = URL.createObjectURL(blob);
+          window.open(blobUrl, '_blank', 'noopener');
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        } catch (e) {
+          alert('Gagal membuka file: ' + e.message);
+        }
+        return;
+      }
+
+      window.open(url, '_blank', 'noopener');
+    }
