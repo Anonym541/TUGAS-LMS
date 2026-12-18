@@ -1273,11 +1273,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     modal.innerHTML = `
-      <div style="width:100%;max-width:1200px;height:90vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#fff;">
+      <div id="lmsPreviewBox" style="width:100%;max-width:1200px;height:90vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35);transition:all 0.2s ease;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#fff;">
           <b style="font-size:15px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:12px;">${safeName}</b>
           <div style="display:flex;gap:8px;flex-shrink:0;">
             <a href="${rawUrl}" download="${safeName}" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">Unduh File</a>
+            <button type="button" id="toggleFullscreenPreviewBtn" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Layar Penuh</button>
             <button type="button" id="closeLmsPreviewBtn" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Tutup</button>
           </div>
         </div>
@@ -1285,7 +1286,31 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
     `;
 
-        document.body.appendChild(modal);
+    document.body.appendChild(modal);
+
+    const previewBox = modal.querySelector('#lmsPreviewBox');
+    const fsBtn = modal.querySelector('#toggleFullscreenPreviewBtn');
+    let isFullscreen = false;
+
+    fsBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isFullscreen = !isFullscreen;
+      if (isFullscreen) {
+        modal.style.padding = '0';
+        previewBox.style.maxWidth = '100vw';
+        previewBox.style.height = '100vh';
+        previewBox.style.borderRadius = '0';
+        fsBtn.textContent = 'Perkecil';
+      } else {
+        modal.style.padding = '16px';
+        previewBox.style.maxWidth = '1200px';
+        previewBox.style.height = '90vh';
+        previewBox.style.borderRadius = '12px';
+        fsBtn.textContent = 'Layar Penuh';
+      }
+    });
+
     const closeModal = (e) => {
       if (e) {
         e.preventDefault();
@@ -1297,6 +1322,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal(e);
     });
+
 
 
   };
