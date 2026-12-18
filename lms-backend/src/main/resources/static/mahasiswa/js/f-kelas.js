@@ -639,7 +639,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     const ytEmbedsHtml = ytIds.map((id) => `
-      <div style="margin-top:14px;max-width:520px;border-radius:12px;overflow:hidden;border:1px solid #dbe4f0;box-shadow:0 4px 14px rgba(15,23,42,0.08);background:#000;">
+      <div style="margin-top:14px;width:100%;border-radius:12px;overflow:hidden;border:1px solid #dbe4f0;box-shadow:0 4px 14px rgba(15,23,42,0.08);background:#000;">
         <div style="position:relative;padding-bottom:56.25%;height:0;">
           <iframe
             src="https://www.youtube.com/embed/${id}"
@@ -651,6 +651,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       </div>
     `).join('');
+
 
     return `${linkedText}${ytEmbedsHtml}`;
   }
