@@ -83,6 +83,60 @@
       return `Berakhir: ${tgl} ${bln} ${thn}, ${jam}:${mnt} WIB`;
     }
 
+    // Modal Pratinjau (Preview) Dokumen / Gambar Base64 agar langsung terbuka tanpa blank & tanpa auto-download
+    function openAttachmentPreviewModal(title, dataUrl) {
+      let overlay = document.getElementById('lmsFilePreviewOverlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'lmsFilePreviewOverlay';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);';
+        overlay.innerHTML = `
+          <div style="background:#ffffff;border-radius:16px;width:min(960px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+              <strong id="lmsPreviewTitle" style="font-size:14px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pratinjau File</strong>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <a id="lmsPreviewDownloadBtn" href="#" download="file" style="padding:6px 12px;border-radius:8px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;">Unduh File</a>
+                <button type="button" id="lmsPreviewCloseBtn" style="padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;cursor:pointer;">Tutup</button>
+              </div>
+            </div>
+            <div id="lmsPreviewBody" style="flex:1;overflow:auto;padding:16px;display:flex;align-items:center;justify-content:center;background:#0f172a0a;min-height:320px;"></div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) overlay.style.display = 'none';
+        });
+        overlay.querySelector('#lmsPreviewCloseBtn')?.addEventListener('click', () => {
+          overlay.style.display = 'none';
+        });
+      }
+
+      const titleEl = overlay.querySelector('#lmsPreviewTitle');
+      const dlBtn = overlay.querySelector('#lmsPreviewDownloadBtn');
+      const bodyEl = overlay.querySelector('#lmsPreviewBody');
+
+      titleEl.textContent = title || 'Pratinjau Lampiran';
+      dlBtn.href = dataUrl;
+      dlBtn.setAttribute('download', title || 'lampiran');
+
+      const lowerUrl = String(dataUrl || '').toLowerCase();
+      if (lowerUrl.startsWith('data:image/')) {
+        bodyEl.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(title)}" style="max-width:100%;max-height:74vh;border-radius:10px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,0.12);">`;
+      } else if (lowerUrl.startsWith('data:application/pdf')) {
+        bodyEl.innerHTML = `<iframe src="${dataUrl}" style="width:100%;height:74vh;border:0;border-radius:8px;background:#fff;"></iframe>`;
+      } else {
+        bodyEl.innerHTML = `
+          <div style="text-align:center;padding:24px;color:#334155;">
+            <p style="font-size:14px;font-weight:600;margin-bottom:8px;">Pratinjau langsung tidak tersedia untuk format file ini.</p>
+            <p style="font-size:12.5px;color:#64748b;margin-bottom:16px;">Klik tombol <strong>Unduh File</strong> di kanan atas untuk membuka file di perangkatmu.</p>
+          </div>
+        `;
+      }
+
+      overlay.style.display = 'flex';
+    }
+
     // 1. Ambil daftar akun mahasiswa asli (nama & email) dari database
     async function loadRealStudentsFromBackend() {
       try {
@@ -297,7 +351,6 @@
           });
           if (res.ok) {
             subRecord.grade = newGrade;
-            // Sinkronkan juga ke cache backend agar saat filter/sortir nilai tidak balik
             const cached = BACKEND_SUBMISSIONS_CACHE.find((c) => c.backendId === subRecord.backendId);
             if (cached) cached.grade = newGrade;
             return true;
@@ -1020,15 +1073,15 @@
                     const hasGrade = mhs.grade !== null && mhs.grade !== undefined && String(mhs.grade).trim() !== '';
 
                     const attHtml = mhs.attachments.length > 0
-                      ? mhs.attachments.map((att) => {
+                      ? mhs.attachments.map((att, aIdx) => {
                           const isBase64 = String(att.url || '').startsWith('data:');
-                          const subText = isBase64 ? 'Klik untuk mengunduh file' : att.url;
+                          const subText = isBase64 ? 'Klik untuk membuka pratinjau file' : att.url;
                           const linkAttrs = isBase64
-                            ? `download="${escapeHtml(att.title || 'lampiran')}"`
-                            : 'target="_blank" rel="noopener noreferrer"';
+                            ? `href="#" class="btn-preview-att" data-mhs-idx="${idx}" data-att-idx="${aIdx}"`
+                            : `href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"`;
                           return `
-                            <a href="${escapeHtml(att.url)}" ${linkAttrs}
-                               style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);min-width:0;max-width:100%;">
+                            <a ${linkAttrs}
+                               style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);min-width:0;max-width:100%;cursor:pointer;">
                               <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;flex-shrink:0;">
                                 ${escapeHtml(att.type)}
                               </span>
@@ -1082,6 +1135,18 @@
               </div>
             </div>
           `;
+
+          // Handler pratinjau file base64 di modal (tanpa auto-download & tanpa blank tab)
+          mainContent.querySelectorAll('.btn-preview-att').forEach((link) => {
+            link.addEventListener('click', (e) => {
+              e.preventDefault();
+              const mIdx = parseInt(link.getAttribute('data-mhs-idx'), 10);
+              const aIdx = parseInt(link.getAttribute('data-att-idx'), 10);
+              const att = displayed[mIdx] && displayed[mIdx].attachments && displayed[mIdx].attachments[aIdx];
+              if (!att || !att.url) return;
+              openAttachmentPreviewModal(att.title || 'Lampiran', att.url);
+            });
+          });
 
           const searchEl = document.getElementById('subSearchInput');
           searchEl?.addEventListener('input', (e) => {
