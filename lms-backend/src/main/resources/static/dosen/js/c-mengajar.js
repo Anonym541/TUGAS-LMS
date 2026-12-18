@@ -1022,9 +1022,12 @@
                     const attHtml = mhs.attachments.length > 0
                       ? mhs.attachments.map((att) => {
                           const isBase64 = String(att.url || '').startsWith('data:');
-                          const subText = isBase64 ? 'Klik untuk membuka / pratinjau file' : att.url;
+                          const subText = isBase64 ? 'Klik untuk mengunduh file' : att.url;
+                          const linkAttrs = isBase64
+                            ? `download="${escapeHtml(att.title || 'lampiran')}"`
+                            : 'target="_blank" rel="noopener noreferrer"';
                           return `
-                            <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"
+                            <a href="${escapeHtml(att.url)}" ${linkAttrs}
                                style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);min-width:0;max-width:100%;">
                               <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;flex-shrink:0;">
                                 ${escapeHtml(att.type)}
