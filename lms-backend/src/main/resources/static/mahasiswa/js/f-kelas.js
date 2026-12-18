@@ -416,13 +416,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function pullStudentSubmissionFromBackend(meetingId) {
     // Ambil email dari userObj, lms_email, atau email
+    const storedUser = (() => {
+      try { return JSON.parse(localStorage.getItem('lms_user') || localStorage.getItem('user') || '{}'); }
+      catch (_) { return {}; }
+    })();
+
     const targetEmail = String(
       (userObj && userObj.email) ||
+      storedUser.email ||
       localStorage.getItem('lms_email') ||
       localStorage.getItem('email') ||
       savedEmail ||
       ''
     ).trim().toLowerCase();
+
 
     if (!targetEmail) return;
 
@@ -434,13 +441,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       const rows = await res.json();
       if (!Array.isArray(rows)) return;
 
-      const myRows = rows.filter(
+      const targetName = String((userObj && userObj.name) || storedUser.name || '').trim().toLowerCase();
+      let myRows = rows.filter(
         (r) => String(r.studentEmail || '').trim().toLowerCase() === targetEmail
       );
+      if (myRows.length === 0 && targetName) {
+        myRows = rows.filter(
+          (r) => String(r.studentName || '').trim().toLowerCase() === targetName
+        );
+      }
       if (myRows.length === 0) return null;
 
       // Prioritaskan baris yang sudah diberi nilai, jika belum ada ambil yang paling baru
       const mine = myRows.find((r) => String(r.grade || '').trim() !== '') || myRows[myRows.length - 1];
+
 
 
          if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
