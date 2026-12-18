@@ -84,22 +84,23 @@
     }
 
     // Modal Pratinjau (Preview) Dokumen / Gambar Base64 agar langsung terbuka tanpa blank & tanpa auto-download
+        // Modal Pratinjau (Preview) Dokumen / Gambar Base64 — Ukuran Besar (Hampir Fullscreen)
     function openAttachmentPreviewModal(title, dataUrl) {
       let overlay = document.getElementById('lmsFilePreviewOverlay');
       if (!overlay) {
         overlay = document.createElement('div');
         overlay.id = 'lmsFilePreviewOverlay';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.82);display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(4px);';
         overlay.innerHTML = `
-          <div style="background:#ffffff;border-radius:16px;width:min(960px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+          <div style="background:#ffffff;border-radius:14px;width:96vw;height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;flex-shrink:0;">
               <strong id="lmsPreviewTitle" style="font-size:14px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pratinjau File</strong>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                 <a id="lmsPreviewDownloadBtn" href="#" download="file" style="padding:6px 12px;border-radius:8px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;">Unduh File</a>
                 <button type="button" id="lmsPreviewCloseBtn" style="padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;cursor:pointer;">Tutup</button>
               </div>
             </div>
-            <div id="lmsPreviewBody" style="flex:1;overflow:auto;padding:16px;display:flex;align-items:center;justify-content:center;background:#0f172a0a;min-height:320px;"></div>
+            <div id="lmsPreviewBody" style="flex:1;overflow:auto;padding:8px;display:flex;align-items:center;justify-content:center;background:#0f172a0d;"></div>
           </div>
         `;
         document.body.appendChild(overlay);
@@ -122,9 +123,9 @@
 
       const lowerUrl = String(dataUrl || '').toLowerCase();
       if (lowerUrl.startsWith('data:image/')) {
-        bodyEl.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(title)}" style="max-width:100%;max-height:74vh;border-radius:10px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,0.12);">`;
+        bodyEl.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(title)}" style="max-width:100%;max-height:100%;border-radius:8px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,0.12);">`;
       } else if (lowerUrl.startsWith('data:application/pdf')) {
-        bodyEl.innerHTML = `<iframe src="${dataUrl}" style="width:100%;height:74vh;border:0;border-radius:8px;background:#fff;"></iframe>`;
+        bodyEl.innerHTML = `<iframe src="${dataUrl}" style="width:100%;height:100%;border:0;border-radius:8px;background:#fff;"></iframe>`;
       } else {
         bodyEl.innerHTML = `
           <div style="text-align:center;padding:24px;color:#334155;">
@@ -136,6 +137,7 @@
 
       overlay.style.display = 'flex';
     }
+
 
     // 1. Ambil daftar akun mahasiswa asli (nama & email) dari database
     async function loadRealStudentsFromBackend() {
