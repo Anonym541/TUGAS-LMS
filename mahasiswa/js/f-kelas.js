@@ -199,8 +199,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     return baseCourse;
   }
 
-  let activeCourse = await buildActiveCourse();
-
   // ISI SIDEBAR SECARA DINAMIS (HANYA KELAS ASLI, BUKAN DEFAULT)
   async function renderDynamicSidebar() {
     const sidebarEl = document.getElementById('sidebarCourses');
@@ -258,8 +256,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  let activeCourse = await buildActiveCourse();
   await renderDynamicSidebar();
-
 
   // SIDEBAR & IDENTITAS MAHASISWA
   const sidebar = document.getElementById('sidebar');
@@ -1504,6 +1502,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('storage', async (e) => {
     if (e.key === 'lms_custom_classes_v1' || e.key === 'lms_class_items_v1') {
       activeCourse = await buildActiveCourse();
+      await renderDynamicSidebar();
       if (currentMeetingId) renderDetailPage(currentMeetingId);
       else renderListPage();
     }
