@@ -1285,19 +1285,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
     `;
 
-    document.body.appendChild(modal);
-        const closeModal = (e) => {
+        document.body.appendChild(modal);
+    const closeModal = (e) => {
       if (e) {
         e.preventDefault();
         e.stopPropagation();
       }
       modal.remove();
     };
-
     modal.querySelector('#closeLmsPreviewBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal(e);
     });
+
 
   };
 

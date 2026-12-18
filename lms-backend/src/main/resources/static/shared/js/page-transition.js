@@ -453,15 +453,20 @@
       if (!link) return;
 
       const href = link.getAttribute('href');
-      if (
+           if (
+        e.defaultPrevented ||
         !href ||
         href.startsWith('#') ||
         href.startsWith('javascript:') ||
+        href.startsWith('data:') ||
+        href.startsWith('blob:') ||
+        link.hasAttribute('download') ||
         link.target === '_blank' ||
         e.ctrlKey || e.metaKey || e.shiftKey
       ) {
         return;
       }
+
 
       e.preventDefault();
       if (document.body.classList.contains('is-leaving')) return;
