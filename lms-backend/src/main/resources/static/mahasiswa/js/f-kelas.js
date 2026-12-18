@@ -126,6 +126,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       });
     }
+    // Ambil materi/item kelas berbasis String ID (cls-...) dari backend
+    try {
+      const resItems = await fetch(`${API_BASE_URL}/api/lms/class-items/${encodeURIComponent(kelasId)}`);
+      if (resItems.ok) {
+        const dbItems = await resItems.json();
+        if (Array.isArray(dbItems) && dbItems.length > 0) {
+          const converted = dbItems.map((it, idx) => convertDosenItemToMeeting(it, idx));
+          const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
+          converted.forEach((cm) => {
+            if (!existingIds.has(String(cm.id))) {
+              baseCourse.meetings.unshift(cm);
+              existingIds.add(String(cm.id));
+            }
+          });
+        }
+      }
+    } catch (_) {}
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/lms/classes/${encodeURIComponent(kelasId)}/content`);
