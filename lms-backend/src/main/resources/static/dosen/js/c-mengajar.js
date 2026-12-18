@@ -10,38 +10,6 @@
     let BACKEND_SUBMISSIONS_CACHE = [];
 
     const DEFAULT_CLASSES = [
-      {
-        id: 'mk-pemrograman-dasar',
-        name: 'Pemrograman Dasar',
-        code: 'TRPL 2024 A',
-        courseCode: 'TRPL-101 · 3 SKS',
-        students: 34,
-        teacher: 'Erwin Pebriansyah'
-      },
-      {
-        id: 'mk-keamanan-sistem',
-        name: 'Keamanan Sistem Informasi',
-        code: 'TRPL 2024 A',
-        courseCode: 'TRPL-304 · 3 SKS',
-        students: 32,
-        teacher: 'Erwin Pebriansyah'
-      },
-      {
-        id: 'mk-pbo-java',
-        name: 'Pemrograman Berorientasi Objek',
-        code: 'TRPL 2024 B',
-        courseCode: 'TRPL-208 · 3 SKS',
-        students: 31,
-        teacher: 'Erwin Pebriansyah'
-      },
-      {
-        id: 'mk-iot-esp32',
-        name: 'Internet of Things (IoT)',
-        code: 'TRPL 2024 B',
-        courseCode: 'TRPL-312 · 2 SKS',
-        students: 31,
-        teacher: 'Erwin Pebriansyah'
-      }
     ];
 
     function readArr(key) {
@@ -70,6 +38,98 @@
         .replace(/"/g, '&quot;');
     }
 
+    function extractYouTubeId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+      return m ? m[1] : null;
+    }
+
+    function formatDescriptionWithLinks(rawText) {
+      const safe = escapeHtml(rawText || 'Tidak ada deskripsi tambahan.');
+      const urlRegex = /(https?:\/\/[^\s<]+)/gi;
+      const ytIds = [];
+
+      const linkedText = safe.replace(urlRegex, (rawUrl) => {
+        const cleanUrl = rawUrl.replace(/[.,);!?]+$/, '');
+        const trailing = rawUrl.slice(cleanUrl.length);
+        const ytId = extractYouTubeId(cleanUrl);
+        if (ytId && !ytIds.includes(ytId)) ytIds.push(ytId);
+        return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:600;text-decoration:underline;word-break:break-all;">${cleanUrl}</a>${trailing}`;
+      });
+
+      const ytEmbedsHtml = ytIds.map((id) => `
+        <div style="margin-top:14px;width:100%;border-radius:12px;overflow:hidden;border:1px solid #dbe4f0;box-shadow:0 4px 14px rgba(15,23,42,0.08);background:#000;">
+          <div style="position:relative;padding-bottom:56.25%;height:0;">
+            <iframe
+              src="https://www.youtube.com/embed/${id}"
+              title="YouTube Video"
+              style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+      `).join('');
+
+      return `${linkedText}${ytEmbedsHtml}`;
+    }
+
+    function renderFileIcon(typeOrName) {
+      const raw = String(typeOrName || '').toUpperCase();
+      const ext = raw.includes('.') ? raw.split('.').pop() : raw;
+
+      if (ext.includes('PDF')) {
+        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#fef2f2;border:1px solid #fecaca;flex-shrink:0;" title="PDF">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.2"/>
+            <polyline points="14 2 14 8 20 8" fill="#fca5a5"/>
+            <text x="12" y="17.2" text-anchor="middle" fill="#ffffff" font-size="6.2" font-weight="800" font-family="Arial,sans-serif">PDF</text>
+          </svg>
+        </span>`;
+      }
+      if (['JPG', 'JPEG', 'PNG', 'WEBP', 'GIF'].some((t) => ext.includes(t))) {
+        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#ecfdf5;border:1px solid #a7f3d0;flex-shrink:0;" title="Gambar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" fill="#10b981" stroke="#047857" stroke-width="1.2"/>
+            <circle cx="8.5" cy="9" r="1.8" fill="#fef08a"/>
+            <path d="M21 15l-5-5-9 10h12a2 2 0 0 0 2-2v-3z" fill="#047857"/>
+          </svg>
+        </span>`;
+      }
+      if (['DOC', 'DOCX'].some((t) => ext.includes(t))) {
+        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#eff6ff;border:1px solid #bfdbfe;flex-shrink:0;" title="Word">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.2"/>
+            <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800" font-family="Arial,sans-serif">W</text>
+          </svg>
+        </span>`;
+      }
+      if (['XLS', 'XLSX', 'CSV'].some((t) => ext.includes(t))) {
+        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#f0fdf4;border:1px solid #bbf7d0;flex-shrink:0;" title="Spreadsheet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#16a34a" stroke="#15803d" stroke-width="1.2"/>
+            <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800" font-family="Arial,sans-serif">X</text>
+          </svg>
+        </span>`;
+      }
+      if (['PPT', 'PPTX'].some((t) => ext.includes(t))) {
+        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#fff7ed;border:1px solid #fed7aa;flex-shrink:0;" title="PowerPoint">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#ea580c" stroke="#c2410c" stroke-width="1.2"/>
+            <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800" font-family="Arial,sans-serif">P</text>
+          </svg>
+        </span>`;
+      }
+      if (['ZIP', 'RAR', '7Z'].some((t) => ext.includes(t))) {
+        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#fefce8;border:1px solid #fde68a;flex-shrink:0;" title="Arsip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#ca8a04" stroke="#a16207" stroke-width="1.2"/>
+            <text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="5.8" font-weight="800" font-family="Arial,sans-serif">ZIP</text>
+          </svg>
+        </span>`;
+      }
+      return `<span style="font-size:10px;font-weight:800;padding:5px 7px;border-radius:6px;background:rgba(37,99,235,0.12);color:#2563eb;flex-shrink:0;">${escapeHtml(raw.slice(0, 4) || 'FILE')}</span>`;
+    }
+
     function formatIndonesianDate(isoVal) {
       if (!isoVal) return 'Tanpa batas waktu';
       const dt = new Date(isoVal);
@@ -83,70 +143,6 @@
       return `Berakhir: ${tgl} ${bln} ${thn}, ${jam}:${mnt} WIB`;
     }
 
-       // Modal Pratinjau (Preview) Dokumen / Gambar Base64 — FULL 100% LAYAR
-    function openAttachmentPreviewModal(title, dataUrl) {
-      let overlay = document.getElementById('lmsFilePreviewOverlay');
-      if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'lmsFilePreviewOverlay';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0f172a;display:flex;flex-direction:column;padding:0;margin:0;';
-        overlay.innerHTML = `
-          <div style="background:#ffffff;width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;flex-shrink:0;">
-              <strong id="lmsPreviewTitle" style="font-size:14px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pratinjau File</strong>
-              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                <a id="lmsPreviewDownloadBtn" href="#" download="file" style="padding:6px 12px;border-radius:8px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;">Unduh File</a>
-                <button type="button" id="lmsPreviewCloseBtn" style="padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;cursor:pointer;">Tutup</button>
-              </div>
-            </div>
-            <div id="lmsPreviewBody" style="flex:1;overflow:auto;padding:0;display:flex;align-items:center;justify-content:center;background:#1e293b;"></div>
-          </div>
-        `;
-        document.body.appendChild(overlay);
-
-        overlay.querySelector('#lmsPreviewCloseBtn')?.addEventListener('click', () => {
-          overlay.style.display = 'none';
-          document.body.style.overflow = '';
-        });
-
-        // Bonus: tekan tombol Esc di keyboard untuk menutup preview
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && overlay.style.display === 'flex') {
-            overlay.style.display = 'none';
-            document.body.style.overflow = '';
-          }
-        });
-      }
-
-      const titleEl = overlay.querySelector('#lmsPreviewTitle');
-      const dlBtn = overlay.querySelector('#lmsPreviewDownloadBtn');
-      const bodyEl = overlay.querySelector('#lmsPreviewBody');
-
-      titleEl.textContent = title || 'Pratinjau Lampiran';
-      dlBtn.href = dataUrl;
-      dlBtn.setAttribute('download', title || 'lampiran');
-
-      const lowerUrl = String(dataUrl || '').toLowerCase();
-      if (lowerUrl.startsWith('data:image/')) {
-        bodyEl.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(title)}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
-      } else if (lowerUrl.startsWith('data:application/pdf')) {
-        bodyEl.innerHTML = `<iframe src="${dataUrl}" style="width:100%;height:100%;border:0;background:#fff;"></iframe>`;
-      } else {
-        bodyEl.innerHTML = `
-          <div style="text-align:center;padding:24px;color:#f8fafc;">
-            <p style="font-size:14px;font-weight:600;margin-bottom:8px;">Pratinjau langsung tidak tersedia untuk format file ini.</p>
-            <p style="font-size:12.5px;color:#cbd5e1;margin-bottom:16px;">Klik tombol <strong>Unduh File</strong> di kanan atas untuk membuka file di perangkatmu.</p>
-          </div>
-        `;
-      }
-
-      document.body.style.overflow = 'hidden';
-      overlay.style.display = 'flex';
-    }
-
-
-
-    // 1. Ambil daftar akun mahasiswa asli (nama & email) dari database
     async function loadRealStudentsFromBackend() {
       try {
         const res = await fetch(`${API_BASE_URL}/api/lms/students`);
@@ -166,7 +162,6 @@
       }
     }
 
-    // 2. Ambil daftar pengumpulan mahasiswa dari database pada pertemuan yang dibuka
     async function loadSubmissionsFromBackend(classId, itemId) {
       BACKEND_SUBMISSIONS_CACHE = [];
       try {
@@ -202,7 +197,7 @@
             timestamp: row.id || Date.now(),
             answerText: row.answerText || '',
             attachments: parsedAtts,
-            grade: row.grade ?? ''
+            grade: row.grade || ''
           };
         });
       } catch (err) {
@@ -237,7 +232,6 @@
       return null;
     }
 
-    // Fallback pemindai pengumpulan mahasiswa di localStorage (jika browser sama / offline)
     function collectItemSubmissions(classId, itemId) {
       const results = [];
       const seenSignatures = new Set();
@@ -245,10 +239,8 @@
 
       const pushNormalized = (rawEntry, storageKey, locator) => {
         if (!rawEntry || typeof rawEntry !== 'object') return;
-
         const entryItemId = rawEntry.pertemuanId || rawEntry.itemId || rawEntry.taskId || rawEntry.modulId || locator.itemId;
         const entryClassId = rawEntry.kelasId || rawEntry.classId || locator.classId;
-
         if (!entryItemId || String(entryItemId) !== String(itemId)) return;
         if (entryClassId && String(entryClassId) !== String(classId)) return;
 
@@ -320,9 +312,7 @@
         if (!parsed || typeof parsed !== 'object') continue;
 
         if (Array.isArray(parsed)) {
-          parsed.forEach((entry, idx) => {
-            pushNormalized(entry, key, { mode: 'array', index: idx });
-          });
+          parsed.forEach((entry, idx) => pushNormalized(entry, key, { mode: 'array', index: idx }));
         } else {
           Object.entries(parsed).forEach(([k1, v1]) => {
             if (!v1 || typeof v1 !== 'object') return;
@@ -360,8 +350,6 @@
           });
           if (res.ok) {
             subRecord.grade = newGrade;
-            const cached = BACKEND_SUBMISSIONS_CACHE.find((c) => c.backendId === subRecord.backendId);
-            if (cached) cached.grade = newGrade;
             return true;
           }
         } catch (err) {
@@ -374,7 +362,6 @@
       try {
         const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
         if (!parsed) return false;
-
         if (locator.mode === 'array' && Array.isArray(parsed) && parsed[locator.index]) {
           parsed[locator.index].nilai = newGrade;
           parsed[locator.index].grade = newGrade;
@@ -391,16 +378,13 @@
           parsed[locator.k1][locator.k2].nilai = newGrade;
           parsed[locator.k1][locator.k2].grade = newGrade;
         }
-
         localStorage.setItem(storageKey, JSON.stringify(parsed));
-        subRecord.grade = newGrade;
         return true;
       } catch (_) {
         return false;
       }
     }
 
-    // Gabungkan daftar akun mahasiswa asli dengan kiriman dari backend + fallback localStorage
     function buildMergedStudentList(classObj, itemId) {
       const localSubs = collectItemSubmissions(classObj.id, itemId);
       const allSubmissions = [...BACKEND_SUBMISSIONS_CACHE];
@@ -409,9 +393,7 @@
         const alreadyInBackend = allSubmissions.some(
           (b) => b.email && loc.email && b.email.trim().toLowerCase() === loc.email.trim().toLowerCase()
         );
-        if (!alreadyInBackend) {
-          allSubmissions.push(loc);
-        }
+        if (!alreadyInBackend) allSubmissions.push(loc);
       });
 
       const merged = [];
@@ -466,12 +448,9 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.kebab-wrap')) {
-        closeAllDropdowns();
-      }
+      if (!e.target.closest('.kebab-wrap')) closeAllDropdowns();
     });
 
-    // State Pembuat Soal Quiz & Lampiran File
     let currentAttachment = null;
     let quizQuestionsState = [];
 
@@ -507,25 +486,21 @@
             <div class="q-card-grip">⋮⋮</div>
             <div class="q-card-top">
               <input type="text" class="q-question-input" placeholder="Pertanyaan ${idx + 1}" value="${(q.question || '').replace(/"/g, '&quot;')}">
-
               <label class="q-img-btn" title="Sisipkan Gambar Soal">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                 <input type="file" accept="image/*" class="q-img-file-input" style="display:none;">
               </label>
-
               <select class="q-type-select">
                 <option value="multiple_choice" ${isMC ? 'selected' : ''}>Pilihan Ganda</option>
                 <option value="essay" ${!isMC ? 'selected' : ''}>Esai</option>
               </select>
             </div>
-
             ${q.imageDataUrl ? `
               <div class="q-image-preview-wrap">
                 <img src="${q.imageDataUrl}" alt="Lampiran Soal" class="q-image-preview">
                 <button type="button" class="q-remove-img">Hapus Gambar</button>
               </div>
             ` : ''}
-
             ${isMC ? `
               <div class="q-options-list">
                 ${q.options.map((opt, oIdx) => `
@@ -543,17 +518,15 @@
               </div>
             ` : `
               <div class="q-essay-box">
-                <small>Jawaban Esai Panjang (Mahasiswa akan mengetik jawaban esai pada kolom jawaban)</small>
+                <small>Jawaban Esai Panjang</small>
                 <textarea class="q-essay-key" placeholder="Kunci jawaban / pedoman penilaian esai (opsional)...">${q.essayAnswerKey || ''}</textarea>
               </div>
             `}
-
             <div class="q-card-footer">
               <div class="q-points-wrap">
                 <span>Poin:</span>
                 <input type="number" class="q-points-input" min="0" value="${q.points || 0}">
               </div>
-
               <div class="q-tools-right">
                 <button type="button" class="q-icon-action btn-dup-q" title="Duplikat Soal">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -576,89 +549,48 @@
         const idx = parseInt(cardEl.getAttribute('data-q-index'), 10);
         const qObj = quizQuestionsState[idx];
 
-        cardEl.querySelector('.q-question-input')?.addEventListener('input', (e) => {
-          qObj.question = e.target.value;
-        });
-
-        cardEl.querySelector('.q-type-select')?.addEventListener('change', (e) => {
-          qObj.qType = e.target.value;
-          renderQuizBuilder();
-        });
-
+        cardEl.querySelector('.q-question-input')?.addEventListener('input', (e) => { qObj.question = e.target.value; });
+        cardEl.querySelector('.q-type-select')?.addEventListener('change', (e) => { qObj.qType = e.target.value; renderQuizBuilder(); });
         cardEl.querySelector('.q-img-file-input')?.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = () => {
-            qObj.imageDataUrl = reader.result;
-            renderQuizBuilder();
-          };
+          reader.onload = () => { qObj.imageDataUrl = reader.result; renderQuizBuilder(); };
           reader.readAsDataURL(file);
         });
-
-        cardEl.querySelector('.q-remove-img')?.addEventListener('click', () => {
-          qObj.imageDataUrl = '';
-          renderQuizBuilder();
-        });
-
+        cardEl.querySelector('.q-remove-img')?.addEventListener('click', () => { qObj.imageDataUrl = ''; renderQuizBuilder(); });
         cardEl.querySelectorAll('.q-option-radio').forEach((radio, oIdx) => {
-          radio.addEventListener('change', () => {
-            qObj.correctOptionIndex = oIdx;
-            renderQuizBuilder();
-          });
+          radio.addEventListener('change', () => { qObj.correctOptionIndex = oIdx; renderQuizBuilder(); });
         });
-
         cardEl.querySelectorAll('.q-option-text').forEach((optInput) => {
           optInput.addEventListener('input', (e) => {
             const oIdx = parseInt(e.target.getAttribute('data-opt-index'), 10);
             qObj.options[oIdx] = e.target.value;
           });
         });
-
         cardEl.querySelectorAll('.q-del-opt-btn').forEach((delOptBtn) => {
           delOptBtn.addEventListener('click', () => {
             const oIdx = parseInt(delOptBtn.getAttribute('data-opt-index'), 10);
             qObj.options.splice(oIdx, 1);
-            if (qObj.correctOptionIndex >= qObj.options.length) {
-              qObj.correctOptionIndex = Math.max(0, qObj.options.length - 1);
-            }
+            if (qObj.correctOptionIndex >= qObj.options.length) qObj.correctOptionIndex = Math.max(0, qObj.options.length - 1);
             renderQuizBuilder();
           });
         });
-
-        cardEl.querySelector('.btn-add-option')?.addEventListener('click', () => {
-          qObj.options.push(`Opsi ${qObj.options.length + 1}`);
-          renderQuizBuilder();
-        });
-
-        cardEl.querySelector('.q-essay-key')?.addEventListener('input', (e) => {
-          qObj.essayAnswerKey = e.target.value;
-        });
-
-        cardEl.querySelector('.q-points-input')?.addEventListener('input', (e) => {
-          qObj.points = parseInt(e.target.value, 10) || 0;
-          updateQuizSummary();
-        });
-
+        cardEl.querySelector('.btn-add-option')?.addEventListener('click', () => { qObj.options.push(`Opsi ${qObj.options.length + 1}`); renderQuizBuilder(); });
+        cardEl.querySelector('.q-essay-key')?.addEventListener('input', (e) => { qObj.essayAnswerKey = e.target.value; });
+        cardEl.querySelector('.q-points-input')?.addEventListener('input', (e) => { qObj.points = parseInt(e.target.value, 10) || 0; updateQuizSummary(); });
         cardEl.querySelector('.btn-dup-q')?.addEventListener('click', () => {
           const clone = JSON.parse(JSON.stringify(qObj));
           clone.id = 'q-' + Date.now();
           quizQuestionsState.splice(idx + 1, 0, clone);
           renderQuizBuilder();
         });
-
         cardEl.querySelector('.btn-del-q')?.addEventListener('click', () => {
-          if (quizQuestionsState.length <= 1) {
-            alert('Minimal harus ada 1 pertanyaan dalam Quiz.');
-            return;
-          }
+          if (quizQuestionsState.length <= 1) { alert('Minimal harus ada 1 pertanyaan dalam Quiz.'); return; }
           quizQuestionsState.splice(idx, 1);
           renderQuizBuilder();
         });
-
-        cardEl.querySelector('.q-required-toggle')?.addEventListener('change', (e) => {
-          qObj.required = e.target.checked;
-        });
+        cardEl.querySelector('.q-required-toggle')?.addEventListener('change', (e) => { qObj.required = e.target.checked; });
       });
 
       updateQuizSummary();
@@ -668,12 +600,9 @@
       const typeVal = document.getElementById('itemType')?.value || 'Modul';
       const splitContainer = document.getElementById('modalSplitContainer');
       if (!splitContainer) return;
-
       if (typeVal === 'Quiz') {
         splitContainer.classList.add('quiz-mode');
-        if (!quizQuestionsState.length) {
-          quizQuestionsState = [createDefaultQuestion()];
-        }
+        if (!quizQuestionsState.length) quizQuestionsState = [createDefaultQuestion()];
         renderQuizBuilder();
       } else {
         splitContainer.classList.remove('quiz-mode');
@@ -710,7 +639,6 @@
       document.getElementById('userDisplayName').textContent = savedName;
       document.getElementById('userInitial').textContent = savedName.charAt(0).toUpperCase();
 
-      // Muat daftar akun mahasiswa asli (email & nama) dari database
       await loadRealStudentsFromBackend();
 
       const allClasses = getAllClasses();
@@ -728,7 +656,6 @@
       }
 
       document.getElementById('itemType')?.addEventListener('change', syncModalSplitLayout);
-
       document.getElementById('addQuestionBtn')?.addEventListener('click', () => {
         quizQuestionsState.push(createDefaultQuestion());
         renderQuizBuilder();
@@ -741,29 +668,17 @@
       fileInput?.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-
         const sizeKb = Math.max(1, Math.round(file.size / 1024));
         fileNameLabel.textContent = `${file.name} (${sizeKb} KB)`;
         clearFileBtn.style.display = 'inline-block';
-
         if (file.size <= 1.5 * 1024 * 1024) {
           const reader = new FileReader();
           reader.onload = () => {
-            currentAttachment = {
-              name: file.name,
-              sizeKb,
-              type: file.type,
-              dataUrl: reader.result
-            };
+            currentAttachment = { name: file.name, sizeKb, type: file.type, dataUrl: reader.result };
           };
           reader.readAsDataURL(file);
         } else {
-          currentAttachment = {
-            name: file.name,
-            sizeKb,
-            type: file.type,
-            dataUrl: ''
-          };
+          currentAttachment = { name: file.name, sizeKb, type: file.type, dataUrl: '' };
         }
       });
 
@@ -832,7 +747,7 @@
       };
 
       // =========================================================================
-      // MODE DETAIL PERTEMUAN (2 Kolom + Tempat Pengumpulan Mahasiswa Real-Time)
+      // MODE DETAIL PERTEMUAN (ACCORDION PANAH + FORM PENILAIAN)
       // =========================================================================
       const activePertemuan = pertemuanId
         ? getClassItemsList().find((x) => String(x.id) === String(pertemuanId))
@@ -850,17 +765,12 @@
         let subSearchQuery = '';
         let subStatusFilter = 'Semua';
         let subSortBy = 'sudah_dulu';
+        const expandedStudents = new Set();
 
         const renderPertemuanDetail = () => {
           const typeNormalized = String(activePertemuan.type || 'Modul');
           const lower = typeNormalized.toLowerCase();
-          const pillClass = lower === 'quiz'
-            ? 'quiz'
-            : lower === 'keterlambatan'
-              ? 'keterlambatan'
-              : lower === 'diskusi'
-                ? 'diskusi'
-                : 'modul';
+          const pillClass = lower === 'quiz' ? 'quiz' : lower === 'keterlambatan' ? 'keterlambatan' : lower === 'diskusi' ? 'diskusi' : 'modul';
           const deadlineDisplay = activePertemuan.deadlineRaw
             ? formatIndonesianDate(activePertemuan.deadlineRaw)
             : (activePertemuan.note || 'Tanpa batas waktu');
@@ -911,9 +821,7 @@
                 margin-top: 16px;
               }
               @media (max-width: 960px) {
-                .detail-split-grid {
-                  grid-template-columns: 1fr;
-                }
+                .detail-split-grid { grid-template-columns: 1fr; }
               }
               .detail-card-box {
                 background: var(--card-bg, #ffffff);
@@ -921,75 +829,78 @@
                 border-radius: 16px;
                 padding: 22px;
                 box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-                min-width: 0;
-                overflow: hidden;
               }
-              .detail-left-accent {
-                border-left: 4px solid var(--blue-primary, #2563eb);
-              }
-              .sub-toolbar {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-                margin: 14px 0;
-              }
+              .detail-left-accent { border-left: 4px solid var(--blue-primary, #2563eb); }
+              .sub-toolbar { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
               .sub-search-input {
-                width: 100%;
-                padding: 9px 12px;
-                border-radius: 10px;
+                width: 100%; padding: 9px 12px; border-radius: 10px;
                 border: 1px solid var(--border-color, rgba(148,163,184,0.35));
                 background: var(--bg-soft, rgba(148,163,184,0.08));
-                color: inherit;
-                font-size: 13px;
-                outline: none;
+                color: inherit; font-size: 13px; outline: none;
               }
-              .sub-search-input:focus {
-                border-color: var(--blue-primary, #2563eb);
-              }
-              .sub-filter-row {
-                display: flex;
-                gap: 8px;
-                flex-wrap: wrap;
-                align-items: center;
-                justify-content: space-between;
-              }
+              .sub-search-input:focus { border-color: var(--blue-primary, #2563eb); }
+              .sub-filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
               .sub-select {
-                padding: 7px 10px;
-                border-radius: 8px;
+                padding: 7px 10px; border-radius: 8px;
                 border: 1px solid var(--border-color, rgba(148,163,184,0.35));
-                background: var(--card-bg, #ffffff);
-                color: inherit;
-                font-size: 12.5px;
-                font-weight: 600;
-                cursor: pointer;
+                background: var(--card-bg, #ffffff); color: inherit;
+                font-size: 12.5px; font-weight: 600; cursor: pointer;
               }
               .student-sub-card {
                 border: 1px solid var(--border-color, rgba(148,163,184,0.26));
                 border-radius: 12px;
-                padding: 13px 14px;
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                transition: border-color 0.15s ease;
-                min-width: 0;
                 overflow: hidden;
+                transition: border-color 0.15s ease;
               }
-              .student-sub-card:hover {
-                border-color: var(--blue-primary, #2563eb);
+              .student-sub-card:hover { border-color: var(--blue-primary, #2563eb); }
+              .student-acc-header {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                padding: 12px 14px;
+                background: transparent;
+                border: none;
+                cursor: pointer;
+                text-align: left;
+                color: inherit;
               }
-              .detail-grade-input:disabled {
-                background: rgba(148, 163, 184, 0.16);
-                color: #475569;
-                cursor: not-allowed;
+              .student-acc-header:hover { background: rgba(37, 99, 235, 0.04); }
+              .acc-chevron {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 24px;
+                height: 24px;
+                border-radius: 6px;
+                color: var(--text-muted, #64748b);
+                transition: transform 0.2s ease;
+                flex-shrink: 0;
               }
-              .btn-save-detail-grade.is-edit-mode {
-                background: #94a3b8 !important;
-                border-color: #94a3b8 !important;
-                color: #ffffff !important;
+              .student-sub-card.is-open .acc-chevron {
+                transform: rotate(180deg);
+                color: var(--blue-primary, #2563eb);
               }
-              .btn-save-detail-grade.is-edit-mode:hover {
-                background: #64748b !important;
-                border-color: #64748b !important;
+              .student-acc-body {
+                display: none;
+                padding: 0 14px 14px 14px;
+                border-top: 1px solid var(--border-color, rgba(148,163,184,0.18));
+                flex-direction: column;
+                gap: 9px;
+                padding-top: 12px;
+              }
+              .student-sub-card.is-open .student-acc-body { display: flex; }
+              .grade-row-box {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 9px 10px;
+                border-radius: 10px;
+                background: rgba(37, 99, 235, 0.05);
+                border: 1px solid rgba(37, 99, 235, 0.16);
+                margin-top: 2px;
               }
             </style>
 
@@ -1026,13 +937,13 @@
                 </div>
 
                 <div style="margin-top:16px;font-size:14px;line-height:1.6;white-space:pre-line;">
-                  ${escapeHtml(activePertemuan.description || 'Tidak ada deskripsi tambahan.')}
+                  ${formatDescriptionWithLinks(activePertemuan.description)}
                 </div>
 
                 ${fileInfo}
               </div>
 
-              <!-- KOLOM KANAN: PENGUMPULAN MAHASISWA -->
+              <!-- KOLOM KANAN: PENGUMPULAN MAHASISWA (ACCORDION + FORM NILAI) -->
               <div class="detail-card-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--navy);">Pengumpulan Mahasiswa</h3>
@@ -1048,7 +959,7 @@
 
                 <div class="sub-toolbar">
                   <input type="text" id="subSearchInput" class="sub-search-input"
-                         placeholder="🔍 Cari nama atau email mahasiswa..."
+                         placeholder="Cari nama atau email mahasiswa..."
                          value="${escapeHtml(subSearchQuery)}">
 
                   <div class="sub-filter-row">
@@ -1067,7 +978,7 @@
                   </div>
                 </div>
 
-                <div style="display:flex;flex-direction:column;gap:10px;max-height:540px;overflow-y:auto;padding-right:2px;">
+                <div style="display:flex;flex-direction:column;gap:10px;max-height:560px;overflow-y:auto;padding-right:2px;">
                   ${displayed.length === 0 ? `
                     <div style="text-align:center;padding:24px 12px;color:var(--text-muted);font-size:13px;border:1px dashed rgba(148,163,184,0.35);border-radius:12px;">
                       ${allStudents.length === 0
@@ -1075,68 +986,70 @@
                         : 'Tidak ada mahasiswa yang cocok dengan pencarian / filter.'}
                     </div>
                   ` : displayed.map((mhs, idx) => {
+                    const studentKey = `${mhs.email}|${mhs.studentName}`;
+                    const isOpen = expandedStudents.has(studentKey);
                     const badgeStyle = mhs.isSubmitted
                       ? 'background:rgba(22,163,74,0.14);color:#16a34a;'
                       : 'background:rgba(234,88,12,0.14);color:#ea580c;';
 
-                    const hasGrade = mhs.grade !== null && mhs.grade !== undefined && String(mhs.grade).trim() !== '';
-
                     const attHtml = mhs.attachments.length > 0
-                      ? mhs.attachments.map((att, aIdx) => {
-                          const isBase64 = String(att.url || '').startsWith('data:');
-                          const subText = isBase64 ? 'Klik untuk membuka pratinjau file' : att.url;
-                          const linkAttrs = isBase64
-                            ? `href="#" class="btn-preview-att" data-mhs-idx="${idx}" data-att-idx="${aIdx}"`
-                            : `href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"`;
-                          return `
-                            <a ${linkAttrs}
-                               style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.04);min-width:0;max-width:100%;cursor:pointer;">
-                              <span style="font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#2563eb;flex-shrink:0;">
-                                ${escapeHtml(att.type)}
-                              </span>
-                              <div style="min-width:0;flex:1;overflow:hidden;">
-                                <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
-                                <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(subText)}</div>
-                              </div>
-                            </a>
-                          `;
-                        }).join('')
+                      ? mhs.attachments.map((att) => `
+                          <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer"
+                             style="display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.03);">
+                            ${renderFileIcon(att.title || att.type)}
+                            <div style="min-width:0;flex:1;">
+                              <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
+                              <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Klik untuk membuka lampiran</div>
+                            </div>
+                          </a>
+                        `).join('')
                       : '';
 
                     return `
-                      <div class="student-sub-card">
-                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                          <div style="min-width:0;">
-                            <div style="font-size:13.5px;font-weight:700;">${escapeHtml(mhs.studentName)}</div>
-                            <div style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(mhs.email || '-')}${mhs.submittedAt ? ` · ${escapeHtml(mhs.submittedAt)}` : ''}</div>
+                      <div class="student-sub-card ${isOpen ? 'is-open' : ''}" data-student-key="${escapeHtml(studentKey)}">
+                        <button type="button" class="student-acc-header" data-toggle-key="${escapeHtml(studentKey)}">
+                          <div style="min-width:0;flex:1;">
+                            <div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                              <span>${escapeHtml(mhs.studentName)}</span>
+                              ${mhs.grade ? `<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(37,99,235,0.12);color:#2563eb;">Nilai: ${escapeHtml(mhs.grade)}</span>` : ''}
+                            </div>
+                            <div style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                              ${escapeHtml(mhs.email || '-')}${mhs.submittedAt ? ` · ${escapeHtml(mhs.submittedAt)}` : ''}
+                            </div>
                           </div>
-                          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;${badgeStyle}">
-                            ${mhs.isSubmitted ? 'Diserahkan' : 'Belum Kumpul'}
-                          </span>
-                        </div>
+                          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                            <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;${badgeStyle}">
+                              ${mhs.isSubmitted ? 'Diserahkan' : 'Belum Kumpul'}
+                            </span>
+                            <span class="acc-chevron" title="Lihat detail pengumpulan & penilaian">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            </span>
+                          </div>
+                        </button>
 
-                        ${mhs.isSubmitted ? `
-                          ${mhs.answerText ? `<div style="font-size:12.5px;padding:7px 9px;border-radius:8px;background:rgba(148,163,184,0.1);">${escapeHtml(mhs.answerText)}</div>` : ''}
-                          ${attHtml}
-                          <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:2px;">
-                            <span style="font-size:11.5px;color:var(--text-muted);">Nilai:</span>
-                            <input type="number" min="0" max="100" value="${escapeHtml(mhs.grade)}" placeholder="0-100"
-                                   class="detail-grade-input" data-idx="${idx}"
-                                   ${hasGrade ? 'disabled' : ''}
-                                   style="width:68px;padding:5px 8px;border-radius:7px;border:1px solid rgba(148,163,184,0.4);font-size:12.5px;">
-                            <button type="button"
-                                    class="btn-primary btn-save-detail-grade ${hasGrade ? 'is-edit-mode' : ''}"
-                                    data-idx="${idx}"
-                                    data-mode="${hasGrade ? 'edit' : 'save'}"
-                                    style="padding:5px 12px;font-size:12px;border-radius:7px;font-weight:600;cursor:pointer;">
-                              ${hasGrade ? 'Edit' : 'Simpan'}
-                            </button>
+                        <div class="student-acc-body">
+                          ${mhs.isSubmitted ? `
+                            ${mhs.answerText ? `<div style="font-size:12.5px;padding:7px 9px;border-radius:8px;background:rgba(148,163,184,0.1);">${escapeHtml(mhs.answerText)}</div>` : ''}
+                            ${attHtml || `<div style="font-size:12px;color:var(--text-muted);font-style:italic;">Ditandai selesai tanpa file lampiran.</div>`}
+                          ` : `
+                            <div style="font-size:12px;color:var(--text-muted);font-style:italic;">
+                              Mahasiswa belum mengunggah file atau tautan.
+                            </div>
+                          `}
+
+                          <div class="grade-row-box">
+                            <span style="font-size:12px;font-weight:700;color:var(--navy);">Form Penilaian</span>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                              <input type="number" min="0" max="100" value="${escapeHtml(mhs.grade)}" placeholder="0-100"
+                                     class="detail-grade-input" data-idx="${idx}"
+                                     style="width:70px;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.45);font-size:12.5px;font-weight:600;">
+                              <button type="button" class="btn-primary btn-save-detail-grade" data-idx="${idx}"
+                                      style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;">
+                                Simpan
+                              </button>
+                            </div>
                           </div>
-                        ` : `
-                          <div style="font-size:12px;color:var(--text-muted);font-style:italic;">
-                            Mahasiswa belum mengunggah file atau tautan.
-                          </div>
-                        `}
+                        </div>
                       </div>
                     `;
                   }).join('')}
@@ -1145,15 +1058,18 @@
             </div>
           `;
 
-          // Handler pratinjau file base64 di modal (tanpa auto-download & tanpa blank tab)
-          mainContent.querySelectorAll('.btn-preview-att').forEach((link) => {
-            link.addEventListener('click', (e) => {
-              e.preventDefault();
-              const mIdx = parseInt(link.getAttribute('data-mhs-idx'), 10);
-              const aIdx = parseInt(link.getAttribute('data-att-idx'), 10);
-              const att = displayed[mIdx] && displayed[mIdx].attachments && displayed[mIdx].attachments[aIdx];
-              if (!att || !att.url) return;
-              openAttachmentPreviewModal(att.title || 'Lampiran', att.url);
+          mainContent.querySelectorAll('.student-acc-header').forEach((headerBtn) => {
+            headerBtn.addEventListener('click', () => {
+              const key = headerBtn.getAttribute('data-toggle-key');
+              const card = headerBtn.closest('.student-sub-card');
+              if (!card || !key) return;
+              if (expandedStudents.has(key)) {
+                expandedStudents.delete(key);
+                card.classList.remove('is-open');
+              } else {
+                expandedStudents.add(key);
+                card.classList.add('is-open');
+              }
             });
           });
 
@@ -1184,37 +1100,10 @@
               const idx = parseInt(btn.getAttribute('data-idx'), 10);
               const targetMhs = displayed[idx];
               const inputEl = mainContent.querySelector(`.detail-grade-input[data-idx="${idx}"]`);
-              if (!targetMhs || !inputEl) return;
-
-              const mode = btn.getAttribute('data-mode') || 'save';
-
-              if (mode === 'edit') {
-                inputEl.disabled = false;
-                inputEl.focus();
-                inputEl.select();
-                btn.setAttribute('data-mode', 'save');
-                btn.classList.remove('is-edit-mode');
-                btn.textContent = 'Simpan';
-                return;
-              }
-
-              const gradeVal = inputEl.value.trim();
-              btn.disabled = true;
-              btn.textContent = 'Menyimpan...';
-
-              const ok = await saveSubmissionGrade(targetMhs, gradeVal);
-              btn.disabled = false;
-
-              if (ok) {
-                inputEl.disabled = true;
-                btn.setAttribute('data-mode', 'edit');
-                btn.classList.add('is-edit-mode');
-                btn.textContent = 'Edit';
-              } else {
-                btn.setAttribute('data-mode', 'save');
-                btn.classList.remove('is-edit-mode');
-                btn.textContent = 'Simpan';
-                alert('Gagal menyimpan nilai ke server. Pastikan Spring Boot aktif.');
+              const gradeVal = inputEl ? inputEl.value.trim() : '';
+              if (targetMhs && await saveSubmissionGrade(targetMhs, gradeVal)) {
+                btn.textContent = 'Tersimpan ✓';
+                setTimeout(() => { btn.textContent = 'Simpan'; }, 1400);
               }
             });
           });
@@ -1296,27 +1185,16 @@
             ${filtered.map((it) => {
               const typeNormalized = String(it.type || 'Modul');
               const lower = typeNormalized.toLowerCase();
-              const pillClass = lower === 'quiz'
-                ? 'quiz'
-                : lower === 'keterlambatan'
-                  ? 'keterlambatan'
-                  : lower === 'diskusi'
-                    ? 'diskusi'
-                    : 'modul';
-              const deadlineDisplay = it.deadlineRaw
-                ? formatIndonesianDate(it.deadlineRaw)
-                : (it.note || 'Tanpa batas waktu');
-
+              const pillClass = lower === 'quiz' ? 'quiz' : lower === 'keterlambatan' ? 'keterlambatan' : lower === 'diskusi' ? 'diskusi' : 'modul';
+              const deadlineDisplay = it.deadlineRaw ? formatIndonesianDate(it.deadlineRaw) : (it.note || 'Tanpa batas waktu');
               const quizInfo = it.quizConfig
                 ? `<span class="quiz-meta-badge">${(it.quizConfig.questions || []).length} Soal · ${it.quizConfig.durationMinutes > 0 ? it.quizConfig.durationMinutes + ' Menit' : 'Tanpa Timer'} · ${it.quizConfig.showScoreAfter === 'show' ? 'Nilai Langsung Keluar' : 'Nilai Disembunyikan'}</span>`
                 : '';
-
               const fileInfo = it.attachment && it.attachment.name
                 ? (it.attachment.dataUrl
                     ? `<a href="${it.attachment.dataUrl}" download="${it.attachment.name}" class="file-badge">📎 ${it.attachment.name}</a>`
                     : `<span class="file-badge">📎 ${it.attachment.name}</span>`)
                 : '';
-
               const detailUrl = `c-mengajar.html?kelasId=${encodeURIComponent(activeClass.id)}&pertemuan=${encodeURIComponent(it.id)}`;
 
               return `
@@ -1337,7 +1215,6 @@
                     <a href="${detailUrl}" class="btn-secondary" style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;text-decoration:none;white-space:nowrap;">
                       Pengumpulan
                     </a>
-
                     <div class="kebab-wrap">
                       <button type="button" class="btn-kebab item-kebab-btn" title="Opsi Item" aria-label="Opsi Item">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
@@ -1376,10 +1253,7 @@
           });
         });
 
-        document.getElementById('typeFilterSelect')?.addEventListener('change', (e) => {
-          currentFilter = e.target.value;
-          renderWorkspace();
-        });
+        document.getElementById('typeFilterSelect')?.addEventListener('change', (e) => { currentFilter = e.target.value; renderWorkspace(); });
 
         document.getElementById('classMenuBtn')?.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1399,7 +1273,6 @@
           });
         });
 
-        // Buka modal Tambah (+)
         document.getElementById('openAddItemBtn')?.addEventListener('click', () => {
           document.getElementById('itemModalHeading').textContent = 'Tambah Konten Kelas';
           document.getElementById('editingItemId').value = '';
@@ -1410,35 +1283,28 @@
           document.getElementById('quizDurationMinutes').value = '30';
           document.getElementById('quizShowPoints').value = 'show';
           document.getElementById('quizShowScoreAfter').value = 'show';
-
           currentAttachment = null;
           if (fileInput) fileInput.value = '';
           fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
           clearFileBtn.style.display = 'none';
-
           quizQuestionsState = [createDefaultQuestion()];
           syncModalSplitLayout();
           document.getElementById('itemModal').classList.add('active');
           document.getElementById('itemTitle')?.focus();
         });
 
-        // Edit Item
         mainContent.querySelectorAll('.btn-edit-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             closeAllDropdowns();
             const itemId = btn.getAttribute('data-item-id');
             const target = getClassItemsList().find((x) => String(x.id) === String(itemId));
             if (!target) return;
-
             document.getElementById('itemModalHeading').textContent = 'Edit Konten Kelas';
             document.getElementById('editingItemId').value = target.id;
-            document.getElementById('itemType').value = ['Modul', 'Quiz', 'Keterlambatan', 'Diskusi'].includes(target.type)
-              ? target.type
-              : 'Modul';
+            document.getElementById('itemType').value = ['Modul', 'Quiz', 'Keterlambatan', 'Diskusi'].includes(target.type) ? target.type : 'Modul';
             document.getElementById('itemTitle').value = target.title || '';
             document.getElementById('itemDescription').value = target.description || '';
             document.getElementById('itemDeadline').value = target.deadlineRaw || '';
-
             currentAttachment = target.attachment || null;
             if (currentAttachment && currentAttachment.name) {
               fileNameLabel.textContent = `${currentAttachment.name} (${currentAttachment.sizeKb || 0} KB)`;
@@ -1447,7 +1313,6 @@
               fileNameLabel.textContent = 'Pilih file jika ada (PDF, DOCX, PPT, ZIP, Gambar)...';
               clearFileBtn.style.display = 'none';
             }
-
             if (target.quizConfig) {
               document.getElementById('quizDurationMinutes').value = target.quizConfig.durationMinutes ?? 30;
               document.getElementById('quizShowPoints').value = target.quizConfig.showPoints || 'show';
@@ -1461,13 +1326,11 @@
               document.getElementById('quizShowScoreAfter').value = 'show';
               quizQuestionsState = [createDefaultQuestion()];
             }
-
             syncModalSplitLayout();
             document.getElementById('itemModal').classList.add('active');
           });
         });
 
-        // Hapus Item
         mainContent.querySelectorAll('.btn-delete-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             closeAllDropdowns();
@@ -1479,7 +1342,6 @@
           });
         });
 
-        // Edit Kelas
         document.getElementById('openEditClassBtn')?.addEventListener('click', () => {
           closeAllDropdowns();
           document.getElementById('editName').value = activeClass.name || '';
@@ -1489,26 +1351,21 @@
           document.getElementById('editModal').classList.add('active');
         });
 
-        // Hapus Kelas
         document.getElementById('deleteThisClassBtn')?.addEventListener('click', () => {
           closeAllDropdowns();
           if (!confirm(`Hapus kelas "${activeClass.name}"?`)) return;
-
           const hidden = readArr(HIDDEN_CLASSES_KEY);
           if (!hidden.map(String).includes(String(activeClass.id))) {
             hidden.push(String(activeClass.id));
             localStorage.setItem(HIDDEN_CLASSES_KEY, JSON.stringify(hidden));
           }
-
           const nextCustom = readArr(CUSTOM_CLASSES_KEY).filter((c) => String(c.id) !== String(activeClass.id));
           localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(nextCustom));
           window.location.href = 'a-dashboard.html';
         });
       };
 
-      document.getElementById('closeItemModal')?.addEventListener('click', () => {
-        document.getElementById('itemModal').classList.remove('active');
-      });
+      document.getElementById('closeItemModal')?.addEventListener('click', () => { document.getElementById('itemModal').classList.remove('active'); });
 
       document.getElementById('saveItemBtn')?.addEventListener('click', () => {
         const editingId = document.getElementById('editingItemId').value;
@@ -1516,19 +1373,12 @@
         const title = document.getElementById('itemTitle').value.trim();
         const description = document.getElementById('itemDescription').value.trim();
         const deadlineRaw = document.getElementById('itemDeadline').value;
-
-        if (!title) {
-          alert('Judul wajib diisi.');
-          return;
-        }
+        if (!title) { alert('Judul wajib diisi.'); return; }
 
         let quizConfig = null;
         if (type === 'Quiz') {
           const validQuestions = quizQuestionsState.filter((q) => (q.question || '').trim() !== '');
-          if (!validQuestions.length) {
-            alert('Isi minimal 1 pertanyaan pada panel Quiz di sebelah kanan.');
-            return;
-          }
+          if (!validQuestions.length) { alert('Isi minimal 1 pertanyaan pada panel Quiz di sebelah kanan.'); return; }
           quizConfig = {
             durationMinutes: parseInt(document.getElementById('quizDurationMinutes').value, 10) || 0,
             showPoints: document.getElementById('quizShowPoints').value,
@@ -1540,26 +1390,12 @@
         const formattedDeadline = deadlineRaw ? formatIndonesianDate(deadlineRaw) : 'Tanpa batas waktu';
         const store = readObj(CLASS_ITEMS_KEY);
         const list = getClassItemsList();
-
-        const payload = {
-          type,
-          title,
-          description,
-          attachment: currentAttachment,
-          deadlineRaw,
-          note: formattedDeadline,
-          quizConfig
-        };
+        const payload = { type, title, description, attachment: currentAttachment, deadlineRaw, note: formattedDeadline, quizConfig };
 
         if (editingId) {
-          store[activeClass.id] = list.map((it) =>
-            String(it.id) === String(editingId) ? { ...it, ...payload } : it
-          );
+          store[activeClass.id] = list.map((it) => String(it.id) === String(editingId) ? { ...it, ...payload } : it);
         } else {
-          store[activeClass.id] = [
-            { id: 'itm-' + Date.now(), ...payload },
-            ...list
-          ];
+          store[activeClass.id] = [{ id: 'itm-' + Date.now(), ...payload }, ...list];
         }
 
         localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
@@ -1567,20 +1403,14 @@
         renderWorkspace();
       });
 
-      document.getElementById('closeEditModal')?.addEventListener('click', () => {
-        document.getElementById('editModal').classList.remove('active');
-      });
+      document.getElementById('closeEditModal')?.addEventListener('click', () => { document.getElementById('editModal').classList.remove('active'); });
 
       document.getElementById('saveEditBtn')?.addEventListener('click', () => {
         const name = document.getElementById('editName').value.trim();
         const courseCode = document.getElementById('editCourseCode').value.trim();
         const code = document.getElementById('editCode').value.trim();
         const students = parseInt(document.getElementById('editStudents').value, 10) || 0;
-
-        if (!name) {
-          alert('Nama kelas tidak boleh kosong.');
-          return;
-        }
+        if (!name) { alert('Nama kelas tidak boleh kosong.'); return; }
 
         activeClass.name = name;
         activeClass.courseCode = courseCode;
@@ -1589,11 +1419,8 @@
 
         const custom = readArr(CUSTOM_CLASSES_KEY);
         const idx = custom.findIndex((c) => String(c.id) === String(activeClass.id));
-        if (idx >= 0) {
-          custom[idx] = { ...custom[idx], ...activeClass };
-        } else {
-          custom.unshift(activeClass);
-        }
+        if (idx >= 0) custom[idx] = { ...custom[idx], ...activeClass };
+        else custom.unshift(activeClass);
         localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(custom));
         document.getElementById('editModal').classList.remove('active');
         renderWorkspace();
