@@ -414,8 +414,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  async function pullStudentSubmissionFromBackend(meetingId) {
-    if (!savedEmail) return;
+    async function pullStudentSubmissionFromBackend(meetingId) {
+    // Ambil email dari userObj, lms_email, atau email
+    const targetEmail = String(
+      (userObj && userObj.email) ||
+      localStorage.getItem('lms_email') ||
+      localStorage.getItem('email') ||
+      savedEmail ||
+      ''
+    ).trim().toLowerCase();
+
+    if (!targetEmail) return;
+
     try {
       const res = await fetch(
         `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(kelasId)}/${encodeURIComponent(meetingId)}`
@@ -425,8 +435,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!Array.isArray(rows)) return;
 
       const mine = rows.find(
-        (r) => r.studentEmail && r.studentEmail.trim().toLowerCase() === savedEmail.trim().toLowerCase()
+        (r) => String(r.studentEmail || '').trim().toLowerCase() === targetEmail
       );
+
       if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
         let items = [];
         try {
@@ -452,9 +463,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           })
         );
       }
-
-    } catch (_) {}
+    } catch (err) {
+      console.warn('Gagal tarik data dari server:', err);
+    }
   }
+
 
   function getQuizStorageKey(meetingId) {
     return `lms_quiz_v3_${kelasId}_${meetingId}_${hashStringSeed(uniqueStudentSeed)}`;
