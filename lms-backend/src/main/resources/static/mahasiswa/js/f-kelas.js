@@ -142,6 +142,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             return convertDosenItemToMeeting(parsed, idx);
           });
+          const existingIds = new Set(baseCourse.meetings.map((m) => String(m.id)));
+          converted.forEach((cm) => {
+            if (!existingIds.has(String(cm.id))) {
+              baseCourse.meetings.unshift(cm);
+              existingIds.add(String(cm.id));
+            }
+          });
 
         }
       }
