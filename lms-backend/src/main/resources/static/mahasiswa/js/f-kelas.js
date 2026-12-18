@@ -539,9 +539,65 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let activeCourse = await buildActiveCourse();
 
-  document.querySelectorAll('[data-kelas-nav]').forEach((el) => {
-    if (el.dataset.kelasNav === kelasId) el.classList.add('active');
-  });
+  // ISI SIDEBAR SECARA DINAMIS (HANYA KELAS ASLI, BUKAN DEFAULT)
+  async function renderDynamicSidebar() {
+    const sidebarEl = document.getElementById('sidebarCourses');
+    if (!sidebarEl) return;
+
+    let mergedClasses = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('lms_custom_classes_v1') || '[]');
+      if (Array.isArray(parsed)) mergedClasses = [...parsed];
+    } catch (_) {}
+
+    try {
+      const userRaw = localStorage.getItem('user');
+      const userObj = userRaw ? JSON.parse(userRaw) : null;
+      if (userObj && userObj.id) {
+        const res = await fetch(`${API_BASE_URL}/api/lms/classes/mahasiswa/${userObj.id}`);
+        if (res.ok) {
+          const dbList = await res.json();
+          if (Array.isArray(dbList)) {
+            const seenIds = new Set(mergedClasses.map((c) => String(c.id)));
+            dbList.forEach((item) => {
+              if (!seenIds.has(String(item.id))) {
+                mergedClasses.push({
+                  id: String(item.id),
+                  name: item.namaKelas,
+                  code: item.semester || 'TRPL 2024'
+                });
+              }
+            });
+          }
+        }
+      }
+    } catch (_) {}
+
+    const seenNames = new Set();
+    sidebarEl.innerHTML = '';
+
+    mergedClasses.forEach((cls) => {
+      const cleanName = String(cls.name || '').trim();
+      if (!cleanName || seenNames.has(cleanName.toLowerCase())) return;
+      seenNames.add(cleanName.toLowerCase());
+
+      const isActive = String(cls.id) === String(kelasId);
+      const navItem = document.createElement('a');
+      navItem.href = `f-kelas.html?kelasId=${encodeURIComponent(cls.id)}`;
+      navItem.className = `course-nav-item ${isActive ? 'active' : ''}`;
+      navItem.innerHTML = `
+        <div class="course-avatar">${cleanName.charAt(0).toUpperCase()}</div>
+        <div class="course-nav-meta">
+          <b>${cleanName}</b>
+          <small>${cls.code || 'TRPL 2024'}</small>
+        </div>
+      `;
+      sidebarEl.appendChild(navItem);
+    });
+  }
+
+  await renderDynamicSidebar();
+
 
   // SIDEBAR & IDENTITAS MAHASISWA
   const sidebar = document.getElementById('sidebar');
