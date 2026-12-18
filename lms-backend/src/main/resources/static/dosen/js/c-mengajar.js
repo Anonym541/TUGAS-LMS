@@ -1102,11 +1102,15 @@
               const inputEl = mainContent.querySelector(`.detail-grade-input[data-idx="${idx}"]`);
               const gradeVal = inputEl ? inputEl.value.trim() : '';
               if (targetMhs && await saveSubmissionGrade(targetMhs, gradeVal)) {
+                targetMhs.grade = gradeVal;
                 btn.textContent = 'Tersimpan ✓';
-                setTimeout(() => { btn.textContent = 'Simpan'; }, 1400);
+                setTimeout(() => {
+                  renderPertemuanDetail();
+                }, 600);
               }
             });
           });
+
         };
 
         renderPertemuanDetail();
