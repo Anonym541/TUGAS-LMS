@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const mine = rows.find(
         (r) => r.studentEmail && r.studentEmail.trim().toLowerCase() === savedEmail.trim().toLowerCase()
       );
-      if (mine && String(mine.status || '').toLowerCase().includes('serah')) {
+      if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
         let items = [];
         try {
           const parsed = JSON.parse(mine.attachmentsJson || '[]');
@@ -443,13 +443,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (_) {}
 
         const localState = getSubmissionState(meetingId);
-        if (!localState.submitted) {
-          localStorage.setItem(
-            getSubStorageKey(meetingId),
-            JSON.stringify({ submitted: true, items: items.length ? items : localState.items })
-          );
-        }
+        localStorage.setItem(
+          getSubStorageKey(meetingId),
+          JSON.stringify({
+            submitted: true,
+            grade: mine.grade || localState.grade || '',
+            items: items.length ? items : localState.items
+          })
+        );
       }
+
     } catch (_) {}
   }
 
@@ -1282,9 +1285,14 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         `).join('') + `</div>`;
 
+    const isGraded = Boolean(subState.grade !== undefined && subState.grade !== null && String(subState.grade).trim() !== '');
+
     let statusBadgeText = 'Ditugaskan';
     let statusBadgeClass = '';
-    if (subState.submitted) {
+    if (isGraded) {
+      statusBadgeText = 'Dinilai';
+      statusBadgeClass = 'submitted';
+    } else if (subState.submitted) {
       statusBadgeText = 'Diserahkan';
       statusBadgeClass = 'submitted';
     } else if (expired) {
@@ -1298,7 +1306,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     let submitBtnClass = '';
     let submitBtnDisabled = false;
 
-    if (expired) {
+    if (isGraded) {
+      submitBtnText = 'Sudah Dinilai (Terkunci)';
+      submitBtnClass = 'expired-disabled';
+      submitBtnDisabled = true;
+    } else if (expired) {
       submitBtnText = subState.submitted ? 'Sudah Diserahkan (Terkunci)' : 'Batas Waktu Berakhir';
       submitBtnClass = 'expired-disabled';
       submitBtnDisabled = true;
@@ -1306,6 +1318,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       submitBtnText = 'Batalkan Pengiriman';
       submitBtnClass = 'unsubmit';
     }
+
+    const gradeCardHtml = isGraded ? `
+      <div style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:0.4px;">Nilai Anda</div>
+          <div style="font-size:12px;color:#475569;">Sudah dinilai oleh dosen</div>
+        </div>
+        <div style="font-size:22px;font-weight:800;color:#1e3a8a;">${subState.grade} <span style="font-size:13px;font-weight:600;color:#64748b;">/ 100</span></div>
+      </div>
+    ` : '';
 
     detailSubmissionPanel.innerHTML = `
       <div class="sub-panel-header">
@@ -1317,9 +1339,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         <span>${expired ? 'Masa pengumpulan berakhir pada:' : 'Batas akhir pengumpulan:'} <strong>${m.deadline}</strong></span>
       </div>
 
+      ${gradeCardHtml}
+
       ${studentItemsHtml}
 
-      ${(!subState.submitted && !expired) ? `
+      ${(!subState.submitted && !expired && !isGraded) ? `
         <div class="add-create-wrapper">
           <button type="button" class="btn-add-create" id="toggleAddMenuBtn">
             <span>+ Tambah atau buat</span>
@@ -1359,7 +1383,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       ` : ''}
 
-      <button type="button" class="btn-submit-work ${submitBtnClass}" id="submitWorkBtn" ${submitBtnDisabled ? 'disabled' : ''}>
+      <button type="button" class="btn-submit-work ${submitBtnClass}" id="submitWorkBtn" ${submitBtnDisabled ? 'disabled style="background:#cbd5e1;color:#475569;cursor:not-allowed;border:none;"' : ''}>
         ${submitBtnText}
       </button>
     `;
@@ -1428,7 +1452,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     const submitWorkBtn = document.getElementById('submitWorkBtn');
-    if (submitWorkBtn && !expired) {
+    if (submitWorkBtn && !expired && !isGraded) {
+
       submitWorkBtn.addEventListener('click', async () => {
         const state = getSubmissionState(m.id);
         state.submitted = !state.submitted;
