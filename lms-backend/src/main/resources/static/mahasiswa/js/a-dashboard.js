@@ -241,4 +241,90 @@ document.addEventListener('DOMContentLoaded', async () => {
       syncDosenClassesToMahasiswa();
     }
   });
+
+    // === HANDLER GABUNG KELAS VIA LINK & PIN (?joinClass=...) ===
+  const urlParams = new URLSearchParams(window.location.search);
+  const joinClassId = urlParams.get('joinClass');
+
+  if (joinClassId) {
+    const oldJoinModal = document.getElementById('joinClassPinModal');
+    if (oldJoinModal) oldJoinModal.remove();
+
+    const joinModal = document.createElement('div');
+    joinModal.id = 'joinClassPinModal';
+    joinModal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+    joinModal.innerHTML = `
+      <div style="width:100%;max-width:400px;background:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 45px rgba(0,0,0,0.28);font-family:inherit;">
+        <h3 style="margin:0 0 6px;font-size:17px;color:#0f172a;">Gabung Kelas</h3>
+        <p style="margin:0 0 14px;font-size:13px;color:#64748b;">Masukkan kode PIN yang diberikan dosen untuk masuk ke kelas <b>${joinClassId}</b>.</p>
+        <input type="text" id="joinPinInput" maxlength="10" placeholder="Masukkan PIN Kelas" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;color:#0f172a;margin-bottom:10px;">
+        <div id="joinPinError" style="font-size:12px;color:#dc2626;min-height:16px;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" id="cancelJoinBtn" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Batal</button>
+          <button type="button" id="confirmJoinBtn" style="background:#2563eb;color:#fff;border:0;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Gabung Kelas</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(joinModal);
+
+    const errEl = joinModal.querySelector('#joinPinError');
+    const pinInput = joinModal.querySelector('#joinPinInput');
+
+    const closeJoinModal = () => {
+      joinModal.remove();
+      window.history.replaceState({}, document.title, window.location.pathname);
+    };
+
+    joinModal.querySelector('#cancelJoinBtn').addEventListener('click', closeJoinModal);
+
+    joinModal.querySelector('#confirmJoinBtn').addEventListener('click', async () => {
+      const enteredPin = pinInput.value.trim();
+      if (!enteredPin) {
+        errEl.textContent = 'PIN kelas tidak boleh kosong.';
+        return;
+      }
+
+      // Cek PIN dari localStorage (sementara sebelum endpoint backend join-by-pin dibuat)
+      const savedPin = localStorage.getItem(`lms_class_pin_${joinClassId}`);
+      if (savedPin && enteredPin !== savedPin) {
+        errEl.textContent = 'PIN salah! Silakan cek kembali kode dari dosen.';
+        return;
+      }
+
+      // Jika punya endpoint backend untuk join kelas, coba panggil
+      try {
+        if (typeof API_BASE_URL !== 'undefined' && userObj && userObj.id) {
+          await fetch(`${API_BASE_URL}/api/lms/classes/join`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              kelasId: joinClassId,
+              mahasiswaId: userObj.id,
+              pin: enteredPin
+            })
+          });
+        }
+      } catch (_) {}
+
+      // Tambahkan kelas ke daftar lokal agar langsung muncul di dashboard
+      try {
+        const current = JSON.parse(localStorage.getItem('lms_custom_classes_v1') || '[]');
+        if (!current.some((c) => String(c.id) === String(joinClassId))) {
+          current.push({
+            id: String(joinClassId),
+            name: urlParams.get('name') || `Kelas ${joinClassId}`,
+            code: 'TRPL 2024',
+            teacher: 'Dosen Pengampu',
+            students: 35,
+            bannerTheme: 'variant-2'
+          });
+          localStorage.setItem('lms_custom_classes_v1', JSON.stringify(current));
+        }
+      } catch (_) {}
+
+      closeJoinModal();
+      window.location.reload();
+    });
+  }
+
 });
