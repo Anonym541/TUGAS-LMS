@@ -1446,9 +1446,16 @@
             const store = readObj(CLASS_ITEMS_KEY);
             store[activeClass.id] = getClassItemsList().filter((x) => String(x.id) !== String(itemId));
             localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+
+            // Hapus juga dari database backend agar hilang di HP & browser mahasiswa
+            fetch(`${API_BASE_URL}/api/lms/class-items/${encodeURIComponent(itemId)}`, {
+              method: 'DELETE'
+            }).catch(() => {});
+
             renderWorkspace();
           });
         });
+
 
         document.getElementById('openEditClassBtn')?.addEventListener('click', () => {
           closeAllDropdowns();
