@@ -1286,14 +1286,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
 
     document.body.appendChild(modal);
-    const closeModal = (e) => {
+        const closeModal = (e) => {
       if (e) {
         e.preventDefault();
         e.stopPropagation();
       }
       modal.remove();
-      if (detailView) detailView.style.display = 'block';
     };
+
     modal.querySelector('#closeLmsPreviewBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal(e);
