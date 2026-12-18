@@ -438,31 +438,37 @@ document.addEventListener('DOMContentLoaded', async () => {
         (r) => String(r.studentEmail || '').trim().toLowerCase() === targetEmail
       );
 
-      if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
-        let items = [];
-        try {
-          const parsed = JSON.parse(mine.attachmentsJson || '[]');
-          if (Array.isArray(parsed)) {
-            items = parsed.map((f) => ({
-              type: String(f.type || 'LINK').toLowerCase(),
-              badge: String(f.type || 'FILE').toUpperCase(),
-              name: f.title || 'Lampiran',
-              subtitle: f.url && f.url !== '#' ? f.url : 'Tersimpan di server',
-              url: f.url || '#'
-            }));
-          }
-        } catch (_) {}
+         if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
+     let items = [];
+     try {
+       const parsed = JSON.parse(mine.attachmentsJson || '[]');
+       if (Array.isArray(parsed)) {
+         items = parsed.map((f) => ({
+           type: String(f.type || 'LINK').toLowerCase(),
+           badge: String(f.type || 'FILE').toUpperCase(),
+           name: f.title || 'Lampiran',
+           subtitle: 'Tersimpan di server',
+           url: f.url || '#'
+         }));
+       }
+     } catch (_) {}
 
-        const localState = getSubmissionState(meetingId);
-        localStorage.setItem(
-          getSubStorageKey(meetingId),
-          JSON.stringify({
-            submitted: true,
-            grade: mine.grade || localState.grade || '',
-            items: items.length ? items : localState.items
-          })
-        );
-      }
+     const mergedState = {
+       submitted: true,
+       grade: mine.grade || '',
+       items
+     };
+
+     try {
+       localStorage.setItem(getSubStorageKey(meetingId), JSON.stringify(mergedState));
+     } catch (_) {
+       // Abaikan jika QuotaExceededError karena ukuran base64 di HP
+     }
+
+     return mergedState;
+   }
+   return null;
+
     } catch (err) {
       console.warn('Gagal tarik data dari server:', err);
     }
@@ -1233,15 +1239,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    await pullStudentSubmissionFromBackend(m.id);
+    const backendSub = await pullStudentSubmissionFromBackend(m.id);
+    const subState = backendSub || getSubmissionState(m.id);
 
     enableQuizSecurity(false);
     detailClassGrid.classList.remove('single-col-quiz');
     detailView.classList.add('has-fixed-panel');
     detailSubmissionPanel.style.display = 'block';
 
-    const subState = getSubmissionState(m.id);
     const answers = getAnswers(m.id);
+
 
     const attachmentsHtml = (m.attachments || []).map((att) => `
       <a href="${att.url}" ${att.url && att.url.startsWith('data:') ? `download="${att.name}"` : 'target="_blank" rel="noopener"'} class="lec-file-chip">
