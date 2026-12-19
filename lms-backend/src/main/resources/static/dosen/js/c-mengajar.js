@@ -195,10 +195,30 @@
             status: row.status || 'Diserahkan',
             submittedAt: row.submittedAt || 'Baru saja',
             timestamp: row.id || Date.now(),
-            answerText: row.answerText || '',
+            answerText: (() => {
+              const txt = row.answerText || '';
+              if (/quiz selesai/i.test(txt)) {
+                const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+                if (m && parseInt(m[2], 10) > 0) {
+                  return `Nilai: ${Math.round((parseInt(m[1], 10) / parseInt(m[2], 10)) * 100)} / 100`;
+                }
+              }
+              return txt;
+            })(),
             attachments: parsedAtts,
-            grade: row.grade || ''
+            grade: (() => {
+              if (row.grade !== null && row.grade !== undefined && String(row.grade).trim() !== '') {
+                return String(row.grade);
+              }
+              const txt = row.answerText || '';
+              const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+              if (/quiz selesai/i.test(txt) && m && parseInt(m[2], 10) > 0) {
+                return String(Math.round((parseInt(m[1], 10) / parseInt(m[2], 10)) * 100));
+              }
+              return '';
+            })()
           };
+
         });
       } catch (err) {
         console.warn('Gagal memuat daftar pengumpulan dari backend:', err);
