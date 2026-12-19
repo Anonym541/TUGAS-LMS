@@ -1093,11 +1093,22 @@
                       ? 'background:rgba(22,163,74,0.14);color:#16a34a;'
                       : 'background:rgba(234,88,12,0.14);color:#ea580c;';
 
-                    const attHtml = mhs.attachments.length > 0
-                      ? mhs.attachments.map((att) => `
-                          <a href="${escapeHtml(att.url)}" ${String(att.url || '').startsWith('data:') ? `onclick="event.preventDefault();window.openFilePreviewModal(this.getAttribute('href'), '${String(att.title || 'lampiran').replace(/'/g, '')}');"` : 'target="_blank" rel="noopener noreferrer"'}
+                        const attHtml = mhs.attachments.length > 0
+                      ? mhs.attachments.map((att) => {
+                          const rawUrl = String(att.url || '').trim();
+                          const isValidData = rawUrl.startsWith('data:');
+                          const isValidHttp = rawUrl.startsWith('http://') || rawUrl.startsWith('https://');
+                          const safeHref = isValidData || isValidHttp ? escapeHtml(rawUrl) : '#';
+                          const clickAttr = isValidData
+                            ? `onclick="event.preventDefault();window.openFilePreviewModal(this.getAttribute('href'), '${String(att.title || 'lampiran').replace(/'/g, '')}');"`
+                            : isValidHttp
+                              ? 'target="_blank" rel="noopener noreferrer"'
+                              : `onclick="event.preventDefault();alert('Isi file belum tersimpan di server. Minta mahasiswa mengunggah ulang file.');"`;
+                          return `
+                          <a href="${safeHref}" ${clickAttr}
                              style="display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid rgba(148,163,184,0.3);border-radius:10px;text-decoration:none;color:inherit;background:rgba(37,99,235,0.03);">
                             ${renderFileIcon(att.title || att.type)}
+
                             <div style="min-width:0;flex:1;">
                               <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
                               <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Klik untuk membuka lampiran</div>
