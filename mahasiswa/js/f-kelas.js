@@ -985,7 +985,32 @@ document.addEventListener('DOMContentLoaded', async () => {
       latest.submitted = true;
       latest.score = finalScore;
       saveQuizState(m.id, latest);
+
+      // Kirim hasil & nilai quiz ke backend agar muncul di panel Pengumpulan Mahasiswa (Dosen)
+      const userRaw = localStorage.getItem('user');
+      let userObj = null;
+      if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (_) {} }
+      const studentName = (userObj && (userObj.namaLengkap || userObj.username)) || localStorage.getItem('lms_user') || 'Mahasiswa';
+      const studentEmail = (userObj && userObj.email) || localStorage.getItem('lms_email') || '';
+
+      fetch(`${API_BASE_URL}/api/lms/submissions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          classId: String(kelasId),
+          itemId: String(m.id),
+          studentName: studentName,
+          studentEmail: studentEmail,
+          status: 'Diserahkan',
+          submittedAt: new Date().toLocaleString('id-ID'),
+          answerText: `Quiz selesai: ${correctCount}/${totalQ} benar`,
+          attachmentsJson: '[]',
+          grade: String(finalScore)
+        })
+      }).catch((err) => console.warn('Gagal kirim hasil quiz ke backend:', err));
+
       renderDetailPage(m.id);
+
     }
 
     if (!qState.started && !qState.submitted) {
