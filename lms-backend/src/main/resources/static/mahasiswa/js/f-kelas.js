@@ -892,14 +892,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     function getActiveQuestionForSlot(slotId, variantMap) {
       const slotDef = slots.find((s) => s.slotId === slotId) || slots[0];
       const vIdx = (variantMap && typeof variantMap[slotId] === 'number') ? variantMap[slotId] : 0;
-      const variant = slotDef.variants[vIdx % slotDef.variants.length];
       return {
         slotId: slotDef.slotId,
         variantIdx: vIdx,
         question: variant.question,
+        imageDataUrl: variant.imageDataUrl || '',
         correctKey: variant.correctKey,
         shuffledOptions: shuffleUniquePerStudent(variant.options, `${m.id}_${slotDef.slotId}_v${vIdx}`)
       };
+
     }
 
     function findNextUnansweredPos(fromPos, stateObj) {
