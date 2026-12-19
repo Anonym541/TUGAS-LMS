@@ -1113,8 +1113,10 @@
                               <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.title)}</div>
                               <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Klik untuk membuka lampiran</div>
                             </div>
-                          </a>
-                        `).join('')
+                          </a>                        
+                          `;
+                        }).join('')
+
                       : '';
 
                     return `
