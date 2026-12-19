@@ -341,6 +341,7 @@
     }
 
     async function saveSubmissionGrade(subRecord, newGrade) {
+      // 1. Jika sudah ada di database (punya backendId), update nilainya langsung
       if (subRecord.backendId) {
         try {
           const res = await fetch(`${API_BASE_URL}/api/lms/submissions/${subRecord.backendId}/grade`, {
@@ -357,33 +358,58 @@
         }
       }
 
+      // 2. Jika belum punya backendId (mahasiswa dinilai manual / data belum masuk DB),
+      //    buat record submission baru di backend sekalian dengan nilainya
+      if (typeof activeClass !== 'undefined' && activeClass && typeof activeItemId !== 'undefined' && activeItemId) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/lms/submissions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              classId: String(activeClass.id),
+              itemId: String(activeItemId),
+              studentName: subRecord.studentName || 'Mahasiswa',
+              studentEmail: subRecord.email || '',
+              status: subRecord.status && subRecord.status !== 'Belum Kumpul' ? subRecord.status : 'Diserahkan',
+              submittedAt: subRecord.submittedAt || new Date().toLocaleString('id-ID'),
+              answerText: subRecord.answerText || '',
+              attachmentsJson: JSON.stringify(subRecord.attachments || []),
+              grade: String(newGrade)
+            })
+          });
+          if (res.ok) {
+            const saved = await res.json();
+            if (saved && saved.id) subRecord.backendId = saved.id;
+            subRecord.grade = String(newGrade);
+            return true;
+          }
+        } catch (err) {
+          console.warn('Gagal membuat submission & nilai di backend:', err);
+        }
+      }
+
+      // 3. Fallback localStorage jika backend benar-benar offline
       const { storageKey, locator } = subRecord;
       if (!storageKey || !locator) return false;
       try {
         const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
         if (!parsed) return false;
         if (locator.mode === 'array' && Array.isArray(parsed) && parsed[locator.index]) {
-          parsed[locator.index].nilai = newGrade;
           parsed[locator.index].grade = newGrade;
-        } else if (locator.mode === 'nested-array' && Array.isArray(parsed[locator.k1])) {
-          parsed[locator.k1][locator.index].nilai = newGrade;
-          parsed[locator.k1][locator.index].grade = newGrade;
-        } else if (locator.mode === 'map-1' && parsed[locator.k1]) {
-          parsed[locator.k1].nilai = newGrade;
-          parsed[locator.k1].grade = newGrade;
-        } else if (locator.mode === 'nested-2-array' && parsed[locator.k1] && Array.isArray(parsed[locator.k1][locator.k2])) {
-          parsed[locator.k1][locator.k2][locator.index].nilai = newGrade;
-          parsed[locator.k1][locator.k2][locator.index].grade = newGrade;
-        } else if (locator.mode === 'map-2' && parsed[locator.k1] && parsed[locator.k1][locator.k2]) {
-          parsed[locator.k1][locator.k2].nilai = newGrade;
-          parsed[locator.k1][locator.k2].grade = newGrade;
+          localStorage.setItem(storageKey, JSON.stringify(parsed));
+          return true;
         }
-        localStorage.setItem(storageKey, JSON.stringify(parsed));
-        return true;
+        if (locator.mode === 'object') {
+          parsed.grade = newGrade;
+          localStorage.setItem(storageKey, JSON.stringify(parsed));
+          return true;
+        }
+        return false;
       } catch (_) {
         return false;
       }
     }
+
 
     function buildMergedStudentList(classObj, itemId) {
       const localSubs = collectItemSubmissions(classObj.id, itemId);
