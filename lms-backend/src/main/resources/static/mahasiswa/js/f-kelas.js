@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const userRaw = localStorage.getItem('user');
   let userObj = null;
   if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
-  const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+  const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || '';
   const savedEmail = (userObj && userObj.email) || localStorage.getItem('lms_email') || localStorage.getItem('email') || '';
 
   let deviceNonce = localStorage.getItem('lms_device_quiz_nonce');

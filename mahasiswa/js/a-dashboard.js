@@ -6,14 +6,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   const menuToggleBtn = document.getElementById('menuToggleBtn');
   const logoutBtn = document.getElementById('logoutBtn');
 
-  // 1. Tampilkan Nama & Foto Profil Google
+  // 1. Wajib Login & Tampilkan Nama + Foto Profil Google
   const userRaw = localStorage.getItem('user');
+  const rawLmsUser = localStorage.getItem('lms_user');
   let userObj = null;
   if (userRaw) {
     try { userObj = JSON.parse(userRaw); } catch (e) {}
   }
 
-  const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+  // Jika belum login, simpan URL (termasuk ?joinClass=...) lalu arahkan ke login
+  if (!userRaw && !rawLmsUser) {
+    localStorage.setItem('pending_redirect', window.location.href);
+    window.location.replace('../../index.html');
+    return;
+  }
+
+  const savedName = (userObj && userObj.namaLengkap) || rawLmsUser || '';
+
   const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
 
   const displayNameEl = document.getElementById('userDisplayName');

@@ -117,6 +117,12 @@ document.addEventListener('DOMContentLoaded', () => {
           namaLengkap: fullName,
           role: detectedRole
         }));
+        const pendingRedirect = localStorage.getItem('pending_redirect');
+        if (pendingRedirect && detectedRole === 'mahasiswa') {
+          localStorage.removeItem('pending_redirect');
+          window.location.href = pendingRedirect;
+          return;
+        }
 
         const target = detectedRole === 'admin'
           ? 'admin/html/a-dashboard.html'

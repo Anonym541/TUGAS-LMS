@@ -8,7 +8,7 @@
       const userRaw = localStorage.getItem('user');
       let userObj = null;
       if (userRaw) { try { userObj = JSON.parse(userRaw); } catch (e) {} }
-      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || 'Mahasiswa POLTEK CWE';
+      const savedName = (userObj && userObj.namaLengkap) || localStorage.getItem('lms_user') || '';
       const avatarUrl = (userObj && (userObj.picture || userObj.foto || userObj.avatarUrl)) || localStorage.getItem('lms_avatar') || '';
 
       document.getElementById('userDisplayName').textContent = savedName;
