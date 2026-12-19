@@ -847,17 +847,50 @@
     }
 
     modal.innerHTML = `
-      <div style="width:100%;max-width:1200px;height:90vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#fff;">
-          <b style="font-size:15px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:12px;">${safeName}</b>
-          <div style="display:flex;gap:8px;flex-shrink:0;">
-            <a href="${rawUrl}" download="${safeName}" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">Unduh File</a>
-            <button type="button" id="closeLmsPreviewBtn" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Tutup</button>
+      <div id="lmsFilePreviewBox" style="width:100%;max-width:1200px;height:90vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35);transition:all 0.2s ease;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#fff;gap:12px;">
+          <div style="font-size:14px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(safeName)}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <button type="button" id="lmsFilePreviewFullscreenBtn" style="padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12.5px;font-weight:600;cursor:pointer;">Layar Penuh</button>
+            <a href="${displayUrl}" download="${escapeHtml(safeName)}" style="padding:7px 14px;border-radius:8px;background:#2563eb;color:#fff;font-size:12.5px;font-weight:600;text-decoration:none;">Unduh File</a>
+            <button type="button" id="lmsFilePreviewCloseBtn" style="padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12.5px;font-weight:600;cursor:pointer;">Tutup</button>
           </div>
         </div>
         ${contentHtml}
       </div>
     `;
+
+    document.body.appendChild(modal);
+
+    const previewBox = document.getElementById('lmsFilePreviewBox');
+    const fsBtn = document.getElementById('lmsFilePreviewFullscreenBtn');
+    const closeBtn = document.getElementById('lmsFilePreviewCloseBtn');
+
+    let isFull = false;
+    fsBtn?.addEventListener('click', () => {
+      isFull = !isFull;
+      if (isFull) {
+        modal.style.padding = '0';
+        previewBox.style.maxWidth = '100vw';
+        previewBox.style.width = '100vw';
+        previewBox.style.height = '100vh';
+        previewBox.style.borderRadius = '0';
+        fsBtn.textContent = 'Keluar Layar Penuh';
+      } else {
+        modal.style.padding = '16px';
+        previewBox.style.maxWidth = '1200px';
+        previewBox.style.width = '100%';
+        previewBox.style.height = '90vh';
+        previewBox.style.borderRadius = '12px';
+        fsBtn.textContent = 'Layar Penuh';
+      }
+    });
+
+    closeBtn?.addEventListener('click', () => modal.remove());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.remove();
+    });
+
 
     document.body.appendChild(modal);
     const closeModal = (e) => {
