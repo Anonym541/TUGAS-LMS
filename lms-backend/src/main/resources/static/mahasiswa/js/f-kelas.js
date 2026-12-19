@@ -441,25 +441,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-    async function pullStudentSubmissionFromBackend(meetingId) {
-      
-    // Ambil email dari userObj, lms_email, atau email
-    const storedUser = (() => {
-      try { return JSON.parse(localStorage.getItem('lms_user') || localStorage.getItem('user') || '{}'); }
-      catch (_) { return {}; }
-    })();
+        async function pullStudentSubmissionFromBackend(meetingId) {
+      const readUser = () => {
+        try {
+          return JSON.parse(
+            localStorage.getItem('lms_user') ||
+            localStorage.getItem('user') ||
+            sessionStorage.getItem('lms_user') ||
+            sessionStorage.getItem('user') ||
+            '{}'
+          );
+        } catch (_) { return {}; }
+      };
 
-    const targetEmail = String(
-      (userObj && userObj.email) ||
-      storedUser.email ||
-      localStorage.getItem('lms_email') ||
-      localStorage.getItem('email') ||
-      savedEmail ||
-      ''
-    ).trim().toLowerCase();
+      const storedUser = readUser();
+      const targetEmail = String(
+        (typeof userObj !== 'undefined' && userObj && userObj.email) ||
+        storedUser.email ||
+        localStorage.getItem('lms_email') ||
+        localStorage.getItem('email') ||
+        sessionStorage.getItem('lms_email') ||
+        sessionStorage.getItem('email') ||
+        (typeof savedEmail !== 'undefined' ? savedEmail : '') ||
+        ''
+      ).trim().toLowerCase();
+
+      if (!targetEmail && !(storedUser && storedUser.name)) return null;
 
 
-    if (!targetEmail) return;
 
     try {
       const res = await fetch(
