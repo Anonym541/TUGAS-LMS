@@ -1246,20 +1246,30 @@
             role: detectedRole
           }));
 
-          const target = detectedRole === 'admin'
-            ? 'admin/html/a-dashboard.html'
-            : detectedRole === 'dosen'
-              ? 'dosen/html/a-dashboard.html'
-              : 'mahasiswa/html/a-dashboard.html';
+        const pendingRedirect = localStorage.getItem('pending_redirect');
+        const defaultTarget = detectedRole === 'admin'
+          ? 'admin/html/a-dashboard.html'
+          : detectedRole === 'dosen'
+            ? 'dosen/html/a-dashboard.html'
+            : 'mahasiswa/html/a-dashboard.html';
 
-          showStatusPopup({
-            type: 'success',
-            tag: `Portal ${detectedRole.toUpperCase()}`,
-            title: 'Login Berhasil!',
-            message: `Selamat datang, ${fullName}. Mengarahkan Anda ke dashboard...`,
-            btnText: 'Buka Dashboard Sekarang →',
-            redirectUrl: target
-          });
+        const target = (pendingRedirect && detectedRole === 'mahasiswa')
+          ? pendingRedirect
+          : defaultTarget;
+
+        if (pendingRedirect && detectedRole === 'mahasiswa') {
+          localStorage.removeItem('pending_redirect');
+        }
+
+        showStatusPopup({
+          type: 'success',
+          tag: `Portal ${detectedRole.toUpperCase()}`,
+          title: 'Login Berhasil!',
+          message: `Selamat datang, ${fullName}. Mengarahkan Anda ke dashboard...`,
+          btnText: 'Buka Dashboard Sekarang →',
+          redirectUrl: target
+        });
+
 
         } else {
           const errMsg = data.message || 'Email tidak terdaftar sebagai institusi POLTEK CWE.';
