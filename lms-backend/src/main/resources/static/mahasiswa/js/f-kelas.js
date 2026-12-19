@@ -441,103 +441,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-        async function pullStudentSubmissionFromBackend(meetingId) {
-      const readUser = () => {
+    async function pullStudentSubmissionFromBackend(meetingId) {
+      const storedUser = (() => {
         try {
-          return JSON.parse(
-            localStorage.getItem('lms_user') ||
-            localStorage.getItem('user') ||
-            sessionStorage.getItem('lms_user') ||
-            sessionStorage.getItem('user') ||
-            '{}'
-          );
+          return JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
         } catch (_) { return {}; }
-      };
+      })();
 
-      const storedUser = readUser();
       const targetEmail = String(
         (typeof userObj !== 'undefined' && userObj && userObj.email) ||
         storedUser.email ||
         localStorage.getItem('lms_email') ||
         localStorage.getItem('email') ||
-        sessionStorage.getItem('lms_email') ||
-        sessionStorage.getItem('email') ||
         (typeof savedEmail !== 'undefined' ? savedEmail : '') ||
         ''
       ).trim().toLowerCase();
 
-      if (!targetEmail && !(storedUser && storedUser.name)) return null;
+      const targetNameFallback = String(
+        storedUser.namaLengkap ||
+        storedUser.name ||
+        localStorage.getItem('lms_user') ||
+        ''
+      ).trim().toLowerCase();
 
+      if (!targetEmail && !targetNameFallback) return null;
 
-
-    try {
-      const res = await fetch(
-        `${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(kelasId)}/${encodeURIComponent(meetingId)}`
-      );
-      if (!res.ok) return;
-      const rows = await res.json();
-      if (!Array.isArray(rows)) return;
-
-      const targetName = String((userObj && userObj.name) || storedUser.name || '').trim().toLowerCase();
-            const emailPrefix = targetEmail.split('@')[0];
-      let myRows = rows.filter(
-        (r) => String(r.studentEmail || '').trim().toLowerCase() === targetEmail
-      );
-      if (myRows.length === 0 || !myRows.some((r) => String(r.grade || '').trim() !== '')) {
-        const fuzzyRows = rows.filter((r) => {
-          const rEmail = String(r.studentEmail || '').trim().toLowerCase();
-          const rName = String(r.studentName || '').trim().toLowerCase().replace(/\s+/g, '');
-          return (
-            (emailPrefix && rEmail.startsWith(emailPrefix)) ||
-            (emailPrefix && rName.includes(emailPrefix)) ||
-            (targetName && String(r.studentName || '').trim().toLowerCase() === targetName)
-          );
-        });
-        if (fuzzyRows.length > 0) myRows = fuzzyRows;
-      }
-      if (myRows.length === 0) return null;
-
-      // Prioritaskan baris yang sudah diberi nilai, jika belum ada ambil yang paling baru
-      const mine = myRows.find((r) => String(r.grade || '').trim() !== '') || myRows[myRows.length - 1];
-
-
-         if (mine && (String(mine.status || '').toLowerCase().includes('serah') || mine.grade)) {
-     let items = [];
-     try {
-       const parsed = JSON.parse(mine.attachmentsJson || '[]');
-       if (Array.isArray(parsed)) {
-         items = parsed.map((f) => ({
-           type: String(f.type || 'LINK').toLowerCase(),
-           badge: String(f.type || 'FILE').toUpperCase(),
-           name: f.title || 'Lampiran',
-           subtitle: 'Tersimpan di server',
-           url: f.url || '#'
-         }));
-       }
-     } catch (_) {}
-
-     const mergedState = {
-       submitted: true,
-       grade: mine.grade || '',
-       items
-     };
-
-     try {
-       localStorage.setItem(getSubStorageKey(meetingId), JSON.stringify(mergedState));
-     } catch (_) {
-       // Abaikan jika QuotaExceededError karena ukuran base64 di HP
-     }
-
-     return mergedState;
-   }
-   return null;
-
-    } catch (err) {
-      console.warn('Gagal tarik data dari server:', err);
     }
-  }
 
-
+    
   function getQuizStorageKey(meetingId) {
     return `lms_quiz_v3_${kelasId}_${meetingId}_${hashStringSeed(uniqueStudentSeed)}`;
   }
