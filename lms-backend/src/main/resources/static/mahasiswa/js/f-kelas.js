@@ -71,13 +71,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         const correctIdx = parseInt(q.correctOptionIndex, 10) || 0;
         return {
           slotId: `dsn_${meetingObj.id}_q${qIdx}`,
-          variants: [
-            {
-              question: q.question || `Pertanyaan ${qIdx + 1}`,
-              options: opts.length ? opts : [{ key: 'a', text: 'Jawaban A' }, { key: 'b', text: 'Jawaban B' }],
-              correctKey: keys[correctIdx] || 'a'
-            }
-          ]
+       variants: [
+         {
+           question: q.question || `Pertanyaan ${qIdx + 1}`,
+           imageDataUrl: q.imageDataUrl || '',
+           options: opts.length ? opts : [{ key: 'a', text: 'Jawaban A' }, { key: 'b', text: 'Jawaban B' }],
+           correctKey: keys[correctIdx] || 'a'
+         }
+       ]
+
         };
       });
     }
@@ -943,7 +945,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           studentEmail: studentEmail,
           status: 'Diserahkan',
           submittedAt: new Date().toLocaleString('id-ID'),
-          answerText: `Quiz selesai: ${correctCount}/${totalQ} benar`,
+          answerText: `Nilai: ${finalScore} / 100`,
           attachmentsJson: '[]',
           grade: String(finalScore)
         })
@@ -1040,6 +1042,8 @@ document.addEventListener('DOMContentLoaded', async () => {
               </span>
             </div>
             <div class="quiz-q-text">${qObj.question}</div>
+            ${qObj.imageDataUrl ? `<div style="margin:10px 0;"><img src="${qObj.imageDataUrl}" alt="Gambar Soal" style="max-width:100%;max-height:320px;border-radius:10px;border:1px solid #e2e8f0;display:block;"></div>` : ''}
+
             <div class="quiz-options-list">${optionsHtml}</div>
           </div>
         `;
@@ -1139,6 +1143,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
 
           <div class="quiz-q-text">${currentQuestion.question}</div>
+                 ${currentQuestion.imageDataUrl ? `<div style="margin:10px 0;"><img src="${currentQuestion.imageDataUrl}" alt="Gambar Soal" style="max-width:100%;max-height:320px;border-radius:10px;border:1px solid #e2e8f0;display:block;"></div>` : ''}
+
           <div class="quiz-options-list">${optionsHtml}</div>
 
           <div class="quiz-nav-actions">
