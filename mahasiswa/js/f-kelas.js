@@ -55,7 +55,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       deadlineISO: it.deadlineRaw || '',
       taskDesc: it.description || 'Silakan pelajari instruksi dari dosen dan kumpulkan hasil pekerjaan Anda.',
       attachments,
-      hasDiscussionForm: category === 'diskusi'
+      hasDiscussionForm: category === 'diskusi',
+      quizConfigJson: it.quizConfigJson || '',
+      extensions: (it.quizConfig && it.quizConfig._extensions) || {}
+    };
+
     };
 
     if (category === 'quiz') {
@@ -385,7 +389,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function getStudentExtensionDeadline(meeting) {
     if (!meeting) return '';
-    const email = String(localStorage.getItem('lms_email') || localStorage.getItem('email') || '').trim().toLowerCase();
+    const email = String(savedEmail || localStorage.getItem('lms_email') || localStorage.getItem('email') || '').trim().toLowerCase();
     if (!email) return '';
 
     // 1. Cek dari data backend (quizConfigJson._extensions)
@@ -398,13 +402,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       } catch (_) {}
     }
 
-    // 2. Fallback cek dari extensions objek atau localStorage
+    // 2. Cek dari extensions objek atau localStorage
     const extMap = (meeting.extensions && typeof meeting.extensions === 'object')
       ? meeting.extensions
       : JSON.parse(localStorage.getItem(`lms_ext_${kelasId}_${meeting.id}`) || '{}');
     return extMap[email] || '';
   }
-
 
   function isDeadlinePassed(meeting) {
     const extIso = getStudentExtensionDeadline(meeting);
