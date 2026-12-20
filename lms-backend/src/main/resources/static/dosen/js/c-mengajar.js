@@ -1543,19 +1543,20 @@ window.renderRekapNilai = async () => {
       }).join('');
 
   mainContent.innerHTML = `
-    <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+    <div id="rekapNilaiCard" style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
         <div>
           <h2 style="margin:0;font-size:20px;color:#0f172a;">Rekap Nilai — ${escapeHtml(activeClass.name || activeClass.title || '')}</h2>
           <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Semua nilai tugas, quiz, dan aktivitas mahasiswa dalam satu tabel.</p>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" id="btnBackFromRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;">← Kembali</button>
-          <button type="button" id="btnExportRekapCsv" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Export CSV</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnBackFromRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:600;cursor:pointer;">← Kembali</button>
+          <button type="button" id="btnFullscreenRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:600;cursor:pointer;">⛶ Layar Penuh</button>
+          <button type="button" id="btnExportRekapExcel" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">📊 Export Excel / Sheets</button>
         </div>
       </div>
       <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <table id="rekapNilaiTable" style="width:100%;border-collapse:collapse;font-size:13px;">
           <thead>
             <tr style="background:#f1f5f9;">
               <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Nama Mahasiswa</th>
@@ -1569,6 +1570,92 @@ window.renderRekapNilai = async () => {
       </div>
     </div>
   `;
+
+  document.getElementById('btnBackFromRekap')?.addEventListener('click', () => {
+    renderWorkspace();
+  });
+
+  // Toggle Layar Penuh
+  const rekapCard = document.getElementById('rekapNilaiCard');
+  const btnFs = document.getElementById('btnFullscreenRekap');
+  let isFull = false;
+
+  btnFs?.addEventListener('click', () => {
+    isFull = !isFull;
+    if (isFull) {
+      rekapCard.style.position = 'fixed';
+      rekapCard.style.inset = '0';
+      rekapCard.style.zIndex = '9999';
+      rekapCard.style.borderRadius = '0';
+      rekapCard.style.overflow = 'auto';
+      rekapCard.style.padding = '24px';
+      btnFs.textContent = '✕ Keluar Layar Penuh';
+      btnFs.style.background = '#fee2e2';
+      btnFs.style.color = '#991b1b';
+      btnFs.style.borderColor = '#fecaca';
+    } else {
+      rekapCard.style.position = '';
+      rekapCard.style.inset = '';
+      rekapCard.style.zIndex = '';
+      rekapCard.style.borderRadius = '16px';
+      rekapCard.style.overflow = '';
+      rekapCard.style.padding = '20px';
+      btnFs.textContent = '⛶ Layar Penuh';
+      btnFs.style.background = '#f8fafc';
+      btnFs.style.color = '#0f172a';
+      btnFs.style.borderColor = '#cbd5e1';
+    }
+  });
+
+  // Export ke Excel (.xls) — langsung rapi di Microsoft Excel & Google Sheets
+  document.getElementById('btnExportRekapExcel')?.addEventListener('click', () => {
+    const tableHeaders = ['Nama Mahasiswa', 'Email', ...gradedItems.map((it) => `${it.title || it.type || 'Item'} (${it.type || ''})`), 'Rata-rata'];
+    const thHtml = tableHeaders.map((h) => `<th style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px;font-weight:bold;">${escapeHtml(h)}</th>`).join('');
+    const trHtml = rows.map((r) => {
+      let sum = 0;
+      let count = 0;
+      const tds = gradedItems.map((it) => {
+        const info = r.grades[it.id] || { grade: null, isSubmitted: false };
+        if (info.grade !== null) {
+          sum += info.grade;
+          count++;
+          return `<td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${info.grade}</td>`;
+        }
+        return `<td style="border:1px solid #cbd5e1;padding:6px;text-align:center;color:#64748b;">${info.isSubmitted ? 'Belum dinilai' : '-'}</td>`;
+      }).join('');
+      const avg = count > 0 ? (sum / count).toFixed(1) : '-';
+      return `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.name)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.email)}</td>
+          ${tds}
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:bold;color:#2563eb;">${avg}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const excelContent = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8" /></head>
+      <body>
+        <table style="border-collapse:collapse;">
+          <thead><tr>${thHtml}</tr></thead>
+          <tbody>${trHtml}</tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob([excelContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rekap-nilai-${(activeClass.name || activeClass.id || 'kelas').replace(/\s+/g, '-')}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+};
+
 
   document.getElementById('btnBackFromRekap')?.addEventListener('click', () => {
     renderWorkspace();
