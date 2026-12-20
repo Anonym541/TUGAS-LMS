@@ -1435,7 +1435,7 @@ window.renderRekapNilai = async () => {
   await Promise.all(gradedItems.map(async (it) => {
     const combined = [];
     try {
-      const res = await fetch(`${API_BASE_URL}/api/lms/submissions?classId=${encodeURIComponent(activeClass.id)}&itemId=${encodeURIComponent(it.id)}`);
+   const res = await fetch(`${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(activeClass.id)}/${encodeURIComponent(it.id)}`);
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) combined.push(...data);
