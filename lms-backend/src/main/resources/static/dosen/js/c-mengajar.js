@@ -981,129 +981,6 @@
           }
         }
 
-        window.renderRekapNilai = () => {
-          const allItems = getClassItemsList() || [];
-          const gradedItems = allItems.filter((it) => {
-            const t = String(it.type || '').toLowerCase();
-            return t.includes('tugas') || t.includes('quiz') || t.includes('modul') || t.includes('diskusi') || t !== '';
-          });
-
-          const studentMap = new Map();
-          gradedItems.forEach((it) => {
-            const list = buildMergedStudentList(activeClass, it.id);
-            list.forEach((mhs) => {
-              const key = String(mhs.email || mhs.name || '').trim().toLowerCase();
-              if (!key) return;
-              if (!studentMap.has(key)) {
-                studentMap.set(key, {
-                  name: mhs.name || mhs.email || 'Mahasiswa',
-                  email: mhs.email || '',
-                  grades: {}
-                });
-              }
-              const entry = studentMap.get(key);
-              const val = (mhs.grade !== '' && mhs.grade !== null && mhs.grade !== undefined)
-                ? Number(mhs.grade)
-                : null;
-              entry.grades[it.id] = {
-                grade: Number.isFinite(val) ? val : null,
-                isSubmitted: Boolean(mhs.isSubmitted)
-              };
-            });
-          });
-
-          const rows = Array.from(studentMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-
-          const headerCols = gradedItems.map((it) => `
-            <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;white-space:nowrap;">
-              ${escapeHtml(it.title || it.type || 'Item')}
-              <div style="font-size:10px;font-weight:500;color:#64748b;">${escapeHtml(it.type || '')}</div>
-            </th>
-          `).join('');
-
-          const bodyRows = rows.length === 0
-            ? `<tr><td colspan="${gradedItems.length + 3}" style="padding:20px;text-align:center;color:#64748b;">Belum ada data mahasiswa atau nilai di kelas ini.</td></tr>`
-            : rows.map((r, i) => {
-                let sum = 0;
-                let count = 0;
-                const cells = gradedItems.map((it) => {
-                  const info = r.grades[it.id] || { grade: null, isSubmitted: false };
-                  if (info.grade !== null) {
-                    sum += info.grade;
-                    count++;
-                    return `<td style="padding:10px 12px;text-align:center;font-weight:700;color:#0f172a;border-bottom:1px solid #e2e8f0;">${info.grade}</td>`;
-                  }
-                  if (info.isSubmitted) {
-                    return `<td style="padding:10px 12px;text-align:center;font-size:11px;color:#d97706;border-bottom:1px solid #e2e8f0;">Belum dinilai</td>`;
-                  }
-                  return `<td style="padding:10px 12px;text-align:center;color:#94a3b8;border-bottom:1px solid #e2e8f0;">-</td>`;
-                }).join('');
-                const avg = count > 0 ? (sum / count).toFixed(1) : '-';
-                return `
-                  <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                    <td style="padding:10px 12px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.name)}</td>
-                    <td style="padding:10px 12px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.email)}</td>
-                    ${cells}
-                    <td style="padding:10px 12px;text-align:center;font-weight:800;color:#2563eb;border-bottom:1px solid #e2e8f0;">${avg}</td>
-                  </tr>
-                `;
-              }).join('');
-
-          mainContent.innerHTML = `
-            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-                <div>
-                  <h2 style="margin:0;font-size:20px;color:#0f172a;">Rekap Nilai — ${escapeHtml(activeClass.name || activeClass.title || '')}</h2>
-                  <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Semua nilai tugas, quiz, dan aktivitas mahasiswa dalam satu tabel.</p>
-                </div>
-                <div style="display:flex;gap:8px;">
-                  <button type="button" id="btnBackFromRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;">← Kembali</button>
-                  <button type="button" id="btnExportRekapCsv" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Export CSV</button>
-                </div>
-              </div>
-              <div style="overflow-x:auto;">
-                <table style="width:100%;border-collapse:collapse;font-size:13px;">
-                  <thead>
-                    <tr style="background:#f1f5f9;">
-                      <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Nama Mahasiswa</th>
-                      <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Email</th>
-                      ${headerCols}
-                      <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#2563eb;border-bottom:2px solid #cbd5e1;">Rata-rata</th>
-                    </tr>
-                  </thead>
-                  <tbody>${bodyRows}</tbody>
-                </table>
-              </div>
-            </div>
-          `;
-
-          document.getElementById('btnBackFromRekap')?.addEventListener('click', () => {
-            renderWorkspace();
-          });
-
-          document.getElementById('btnExportRekapCsv')?.addEventListener('click', () => {
-            const headers = ['Nama Mahasiswa', 'Email', ...gradedItems.map((it) => it.title || it.type || 'Item'), 'Rata-rata'];
-            const csvLines = [headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(',')];
-            rows.forEach((r) => {
-              let sum = 0; let count = 0;
-              const vals = gradedItems.map((it) => {
-                const info = r.grades[it.id] || { grade: null };
-                if (info.grade !== null) { sum += info.grade; count++; return info.grade; }
-                return '';
-              });
-              const avg = count > 0 ? (sum / count).toFixed(1) : '';
-              csvLines.push([r.name, r.email, ...vals, avg].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
-            });
-            const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `rekap-nilai-${activeClass.id}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-          });
-        };
-
 
 
         const renderPertemuanDetail = () => {
@@ -1540,6 +1417,142 @@
       // =========================================================================
       // MODE DAFTAR PERTEMUAN DALAM KELAS
       // =========================================================================
+window.renderRekapNilai = () => {
+  const allItems = getClassItemsList() || [];
+  const gradedItems = allItems.filter((it) => {
+    const t = String(it.type || '').toLowerCase();
+    return t.includes('tugas') || t.includes('quiz') || t.includes('modul') || t.includes('diskusi') || t !== '';
+  });
+
+  const studentMap = new Map();
+  gradedItems.forEach((it) => {
+    const list = buildMergedStudentList(activeClass, it.id);
+    list.forEach((mhs) => {
+      const key = String(mhs.email || mhs.name || '').trim().toLowerCase();
+      if (!key) return;
+
+      if (!studentMap.has(key)) {
+        studentMap.set(key, {
+          name: mhs.name || mhs.email || 'Mahasiswa',
+          email: mhs.email || '',
+          grades: {}
+        });
+      }
+
+      const entry = studentMap.get(key);
+      const val = (mhs.grade !== '' && mhs.grade !== null && mhs.grade !== undefined)
+        ? Number(mhs.grade)
+        : null;
+
+      entry.grades[it.id] = {
+        grade: Number.isFinite(val) ? val : null,
+        isSubmitted: Boolean(mhs.isSubmitted)
+      };
+    });
+  });
+
+  const rows = Array.from(studentMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+
+  const headerCols = gradedItems.map((it) => `
+    <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;white-space:nowrap;">
+      ${escapeHtml(it.title || it.type || 'Item')}
+      <div style="font-size:10px;font-weight:500;color:#64748b;">${escapeHtml(it.type || '')}</div>
+    </th>
+  `).join('');
+
+  const bodyRows = rows.length === 0
+    ? `<tr><td colspan="${gradedItems.length + 3}" style="padding:20px;text-align:center;color:#64748b;">Belum ada data mahasiswa atau nilai di kelas ini.</td></tr>`
+    : rows.map((r, i) => {
+        let sum = 0;
+        let count = 0;
+
+        const cells = gradedItems.map((it) => {
+          const info = r.grades[it.id] || { grade: null, isSubmitted: false };
+          if (info.grade !== null) {
+            sum += info.grade;
+            count++;
+            return `<td style="padding:10px 12px;text-align:center;font-weight:700;color:#0f172a;border-bottom:1px solid #e2e8f0;">${info.grade}</td>`;
+          }
+          if (info.isSubmitted) {
+            return `<td style="padding:10px 12px;text-align:center;font-size:11px;color:#d97706;border-bottom:1px solid #e2e8f0;">Belum dinilai</td>`;
+          }
+          return `<td style="padding:10px 12px;text-align:center;color:#94a3b8;border-bottom:1px solid #e2e8f0;">-</td>`;
+        }).join('');
+
+        const avg = count > 0 ? (sum / count).toFixed(1) : '-';
+
+        return `
+          <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+            <td style="padding:10px 12px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.name)}</td>
+            <td style="padding:10px 12px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.email)}</td>
+            ${cells}
+            <td style="padding:10px 12px;text-align:center;font-weight:800;color:#2563eb;border-bottom:1px solid #e2e8f0;">${avg}</td>
+          </tr>
+        `;
+      }).join('');
+
+  mainContent.innerHTML = `
+    <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;color:#0f172a;">Rekap Nilai — ${escapeHtml(activeClass.name || activeClass.title || '')}</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Semua nilai tugas, quiz, dan aktivitas mahasiswa dalam satu tabel.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btnBackFromRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;">← Kembali</button>
+          <button type="button" id="btnExportRekapCsv" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Export CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Nama Mahasiswa</th>
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Email</th>
+              ${headerCols}
+              <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#2563eb;border-bottom:2px solid #cbd5e1;">Rata-rata</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btnBackFromRekap')?.addEventListener('click', () => {
+    renderWorkspace();
+  });
+
+  document.getElementById('btnExportRekapCsv')?.addEventListener('click', () => {
+    const headers = ['Nama Mahasiswa', 'Email', ...gradedItems.map((it) => it.title || it.type || 'Item'), 'Rata-rata'];
+    const csvLines = [headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(',')];
+
+    rows.forEach((r) => {
+      let sum = 0;
+      let count = 0;
+      const vals = gradedItems.map((it) => {
+        const info = r.grades[it.id] || { grade: null };
+        if (info.grade !== null) {
+          sum += info.grade;
+          count++;
+          return info.grade;
+        }
+        return '';
+      });
+      const avg = count > 0 ? (sum / count).toFixed(1) : '';
+      csvLines.push([r.name, r.email, ...vals, avg].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    });
+
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rekap-nilai-${activeClass.id}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+};
+
       const renderWorkspace = () => {
         const items = getClassItemsList();
         const filtered = currentFilter === 'Semua'
