@@ -195,10 +195,30 @@
             status: row.status || 'Diserahkan',
             submittedAt: row.submittedAt || 'Baru saja',
             timestamp: row.id || Date.now(),
-            answerText: row.answerText || '',
+            answerText: (() => {
+              const txt = row.answerText || '';
+              if (/quiz selesai/i.test(txt)) {
+                const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+                if (m && parseInt(m[2], 10) > 0) {
+                  return `Nilai: ${Math.round((parseInt(m[1], 10) / parseInt(m[2], 10)) * 100)} / 100`;
+                }
+              }
+              return txt;
+            })(),
             attachments: parsedAtts,
-            grade: row.grade || ''
+            grade: (() => {
+              if (row.grade !== null && row.grade !== undefined && String(row.grade).trim() !== '') {
+                return String(row.grade);
+              }
+              const txt = row.answerText || '';
+              const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+              if (/quiz selesai/i.test(txt) && m && parseInt(m[2], 10) > 0) {
+                return String(Math.round((parseInt(m[1], 10) / parseInt(m[2], 10)) * 100));
+              }
+              return '';
+            })()
           };
+
         });
       } catch (err) {
         console.warn('Gagal memuat daftar pengumpulan dari backend:', err);
@@ -900,6 +920,15 @@
     modal.querySelector('#closeLmsPreviewBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(e); });
   };
+        function getExtMapKey(itemId) {
+          return `lms_ext_${activeClass.id}_${itemId}`;
+        }
+        function loadExtensionsMap(itemId) {
+          try { return JSON.parse(localStorage.getItem(getExtMapKey(itemId)) || '{}'); } catch (_) { return {}; }
+        }
+        function saveExtensionsMap(itemId, mapObj) {
+          localStorage.setItem(getExtMapKey(itemId), JSON.stringify(mapObj));
+        }
 
         const renderPertemuanDetail = () => {
           const typeNormalized = String(activePertemuan.type || 'Modul');
@@ -1165,8 +1194,25 @@
                             </div>
                           </div>
                           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                            <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;${badgeStyle}">
-                              ${mhs.isSubmitted ? 'Diserahkan' : 'Belum Kumpul'}
+                            <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;${
+                              (() => {
+                                const extMap = loadExtensionsMap(activePertemuan.id);
+                                const hasExt = !!extMap[String(mhs.email || '').trim().toLowerCase()];
+                                if (mhs.isSubmitted && hasExt) return 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;';
+                                if (!mhs.isSubmitted && hasExt) return 'background:#ffedd5;color:#9a3412;border:1px solid #fdba74;';
+                                return badgeStyle;
+                              })()
+                            }">
+                              ${
+                                (() => {
+                                  const extMap = loadExtensionsMap(activePertemuan.id);
+                                  const hasExt = !!extMap[String(mhs.email || '').trim().toLowerCase()];
+                                  if (mhs.isSubmitted && hasExt) return 'Terlambat (Diperpanjang)';
+                                  if (mhs.isSubmitted) return 'Diserahkan';
+                                  if (hasExt) return 'Diperpanjang';
+                                  return 'Belum Kumpul';
+                                })()
+                              }
                             </span>
                             <span class="acc-chevron" title="Lihat detail pengumpulan & penilaian">
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1182,6 +1228,18 @@
                             <div style="font-size:12px;color:var(--text-muted);font-style:italic;">
                               Mahasiswa belum mengunggah file atau tautan.
                             </div>
+
+                            <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                              <span style="font-size:11.5px;font-weight:700;color:#9a3412;">Perpanjang Khusus:</span>
+                              <input type="datetime-local" class="input-ext-deadline" data-email="${escapeHtml(String(mhs.email || '').trim().toLowerCase())}"
+                                     value="${escapeHtml((loadExtensionsMap(activePertemuan.id)[String(mhs.email || '').trim().toLowerCase()]) || '')}"
+                                     style="padding:4px 8px;border-radius:6px;border:1px solid #fdba74;font-size:12px;">
+                              <button type="button" class="btn-save-ext" data-email="${escapeHtml(String(mhs.email || '').trim().toLowerCase())}"
+                                      style="padding:5px 10px;border-radius:6px;border:none;background:#ea580c;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">
+                                Simpan Perpanjangan
+                              </button>
+                            </div>
+
                           `}
 
                                                     <div class="grade-row-box" style="${mhs.grade && !editingGradeKeys.has(studentKey) ? 'background:#f1f5f9;border-color:#cbd5e1;' : ''}">
@@ -1217,20 +1275,23 @@
             </div>
           `;
 
-          mainContent.querySelectorAll('.student-acc-header').forEach((headerBtn) => {
-            headerBtn.addEventListener('click', () => {
-              const key = headerBtn.getAttribute('data-toggle-key');
-              const card = headerBtn.closest('.student-sub-card');
-              if (!card || !key) return;
-              if (expandedStudents.has(key)) {
-                expandedStudents.delete(key);
-                card.classList.remove('is-open');
-              } else {
-                expandedStudents.add(key);
-                card.classList.add('is-open');
-              }
-            });
+        document.querySelectorAll('.btn-save-ext').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const email = btn.getAttribute('data-email');
+            const input = btn.parentElement.querySelector('.input-ext-deadline');
+            if (!email || !input) return;
+            const extMap = loadExtensionsMap(activePertemuan.id);
+            if (input.value) {
+              extMap[email] = input.value;
+            } else {
+              delete extMap[email];
+            }
+            saveExtensionsMap(activePertemuan.id, extMap);
+            alert(`Tenggat untuk ${email} berhasil diperpanjang!`);
+            renderPertemuanDetail();
           });
+        });
+
 
           const searchEl = document.getElementById('subSearchInput');
           searchEl?.addEventListener('input', (e) => {

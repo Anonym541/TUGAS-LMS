@@ -383,12 +383,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     return copy;
   }
 
+  function getStudentExtensionDeadline(meeting) {
+    if (!meeting) return '';
+    const email = String(localStorage.getItem('lms_email') || localStorage.getItem('email') || '').trim().toLowerCase();
+    if (!email) return '';
+    const extMap = (meeting.extensions && typeof meeting.extensions === 'object')
+      ? meeting.extensions
+      : JSON.parse(localStorage.getItem(`lms_ext_${kelasId}_${meeting.id}`) || '{}');
+    return extMap[email] || '';
+  }
+
   function isDeadlinePassed(meeting) {
-    if (!meeting.deadlineISO) return false;
-    const ts = new Date(meeting.deadlineISO).getTime();
+    const extIso = getStudentExtensionDeadline(meeting);
+    const targetIso = extIso || meeting.deadlineISO;
+    if (!targetIso) return false;
+    const ts = new Date(targetIso).getTime();
     if (Number.isNaN(ts)) return false;
     return Date.now() > ts;
   }
+
 
   function getSubStorageKey(meetingId) {
     return `lms_sub_${kelasId}_${meetingId}`;
