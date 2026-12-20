@@ -385,6 +385,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     return copy;
   }
 
+    function getDisplayDeadline(meeting) {
+    if (!meeting) return '';
+    const extIso = getStudentExtensionDeadline(meeting);
+    if (!extIso) return meeting.deadline || '';
+    const d = new Date(extIso);
+    if (Number.isNaN(d.getTime())) return `${extIso} (Diperpanjang)`;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const day = d.getDate();
+    const mon = months[d.getMonth()];
+    const yr = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${day} ${mon} ${yr}, ${hh}:${mm} WIB (Diperpanjang)`;
+  }
+
+
   function getStudentExtensionDeadline(meeting) {
     if (!meeting) return '';
     const email = String(savedEmail || localStorage.getItem('lms_email') || localStorage.getItem('email') || '').trim().toLowerCase();
@@ -869,7 +885,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <span>Diupload: <strong>${m.uploadedDate}</strong></span>
                 <span class="date-dot">•</span>
                 <span class="${expired && !isCompleted ? 'deadline-text-expired' : ''}">
-                  Berakhir: <strong>${m.deadline}</strong>
+                  Berakhir: <strong>${getDisplayDeadline(m)}</strong>
                 </span>
               </div>
             </div>
@@ -991,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="feed-header">
             <div class="feed-title-wrap">
               <h3>${m.taskTitle}</h3>
-              <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${m.deadline}</small>
+              <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${getDisplayDeadline(m)}</small>
             </div>
             <span class="feed-type-pill quiz">${m.badgeLabel}</span>
           </div>
@@ -1375,7 +1391,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (heroCourseDesc) {
       heroCourseDesc.textContent = isLate
         ? `Slot keterlambatan dibuka dosen untuk pengumpulan susulan sebelum masa berakhir.`
-        : `Diupload ${m.uploadedDate} · Berakhir ${m.deadline}`;
+        : `Diupload ${m.uploadedDate} · Berakhir ${getDisplayDeadline(m)}`;
     }
     if (heroLecturerName) heroLecturerName.textContent = activeCourse.lecturer;
     if (heroStudentCount) heroStudentCount.textContent = activeCourse.students;
@@ -1421,7 +1437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="feed-header">
           <div class="feed-title-wrap">
             <h3>${m.taskTitle}</h3>
-            <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${m.deadline}</small>
+            <small>Diposting ${m.uploadedDate} oleh ${activeCourse.lecturer} · Berakhir: ${getDisplayDeadline(m)}</small>
           </div>
           <span class="feed-type-pill ${isLate ? 'late' : ''}">${m.badgeLabel}</span>
         </div>
@@ -1505,7 +1521,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
       <p class="sub-task-caption">${m.taskTitle}</p>
       <div class="sub-deadline-box ${expired ? 'expired' : ''}">
-        <span>${expired ? 'Masa pengumpulan berakhir pada:' : 'Batas akhir pengumpulan:'} <strong>${m.deadline}</strong></span>
+      <span>${expired ? 'Masa pengumpulan berakhir pada:' : 'Batas akhir pengumpulan:'} <strong>${getDisplayDeadline(m)}</strong></span>
+
       </div>
 
       ${gradeCardHtml}
