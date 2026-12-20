@@ -981,7 +981,7 @@
           }
         }
 
-        const renderRekapNilai = () => {
+        window.renderRekapNilai = () => {
           const allItems = getClassItemsList() || [];
           const gradedItems = allItems.filter((it) => {
             const t = String(it.type || '').toLowerCase();
@@ -1703,7 +1703,7 @@
         });
 
           document.getElementById('openRekapNilaiBtn')?.addEventListener('click', () => {
-          renderRekapNilai();
+          window.renderRekapNilai();
           document.getElementById('itemModalHeading').textContent = 'Tambah Konten Kelas';
           document.getElementById('editingItemId').value = '';
           document.getElementById('itemType').value = 'Modul';
