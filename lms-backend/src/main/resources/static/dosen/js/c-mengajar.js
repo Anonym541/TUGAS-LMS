@@ -1417,36 +1417,71 @@
       // =========================================================================
       // MODE DAFTAR PERTEMUAN DALAM KELAS
       // =========================================================================
-window.renderRekapNilai = () => {
+window.renderRekapNilai = async () => {
   const allItems = getClassItemsList() || [];
   const gradedItems = allItems.filter((it) => {
     const t = String(it.type || '').toLowerCase();
     return t.includes('tugas') || t.includes('quiz') || t.includes('modul') || t.includes('diskusi') || t !== '';
   });
 
-  const studentMap = new Map();
-  gradedItems.forEach((it) => {
-    const list = buildMergedStudentList(activeClass, it.id);
-    list.forEach((mhs) => {
-      const key = String(mhs.email || mhs.name || '').trim().toLowerCase();
-      if (!key) return;
+  mainContent.innerHTML = `
+    <div style="background:#fff;border-radius:16px;padding:32px;text-align:center;color:#64748b;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+      Memuat semua nilai dari server...
+    </div>
+  `;
 
-      if (!studentMap.has(key)) {
-        studentMap.set(key, {
-          name: mhs.name || mhs.email || 'Mahasiswa',
-          email: mhs.email || '',
-          grades: {}
-        });
+  // 1. Ambil semua submission dari backend untuk setiap item di kelas ini
+  const subsByItemId = {};
+  await Promise.all(gradedItems.map(async (it) => {
+    const combined = [];
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/lms/submissions?classId=${encodeURIComponent(activeClass.id)}&itemId=${encodeURIComponent(it.id)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) combined.push(...data);
       }
+    } catch (_) {}
 
-      const entry = studentMap.get(key);
-      const val = (mhs.grade !== '' && mhs.grade !== null && mhs.grade !== undefined)
-        ? Number(mhs.grade)
+    const localSubs = collectItemSubmissions(activeClass.id, it.id) || [];
+    localSubs.forEach((loc) => {
+      const exists = combined.some((b) => b.email && loc.email && b.email.trim().toLowerCase() === loc.email.trim().toLowerCase());
+      if (!exists) combined.push(loc);
+    });
+    subsByItemId[it.id] = combined;
+  }));
+
+  // 2. Kumpulkan daftar mahasiswa unik (pakai studentName / name asli)
+  const studentMap = new Map();
+  const ensureStudent = (name, email) => {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanName = String(name || '').trim();
+    const key = cleanEmail || cleanName.toLowerCase();
+    if (!key) return null;
+    if (!studentMap.has(key)) {
+      studentMap.set(key, {
+        name: cleanName || cleanEmail || 'Mahasiswa',
+        email: String(email || '').trim(),
+        grades: {}
+      });
+    } else if (cleanName && studentMap.get(key).name.includes('@')) {
+      studentMap.get(key).name = cleanName;
+    }
+    return studentMap.get(key);
+  };
+
+  REAL_STUDENTS_ROSTER.forEach((st) => ensureStudent(st.name || st.studentName, st.email));
+
+  gradedItems.forEach((it) => {
+    const subs = subsByItemId[it.id] || [];
+    subs.forEach((s) => {
+      const entry = ensureStudent(s.studentName || s.name, s.email);
+      if (!entry) return;
+      const val = (s.grade !== '' && s.grade !== null && s.grade !== undefined)
+        ? Number(s.grade)
         : null;
-
       entry.grades[it.id] = {
         grade: Number.isFinite(val) ? val : null,
-        isSubmitted: Boolean(mhs.isSubmitted)
+        isSubmitted: true
       };
     });
   });
@@ -1465,7 +1500,6 @@ window.renderRekapNilai = () => {
     : rows.map((r, i) => {
         let sum = 0;
         let count = 0;
-
         const cells = gradedItems.map((it) => {
           const info = r.grades[it.id] || { grade: null, isSubmitted: false };
           if (info.grade !== null) {
@@ -1478,9 +1512,7 @@ window.renderRekapNilai = () => {
           }
           return `<td style="padding:10px 12px;text-align:center;color:#94a3b8;border-bottom:1px solid #e2e8f0;">-</td>`;
         }).join('');
-
         const avg = count > 0 ? (sum / count).toFixed(1) : '-';
-
         return `
           <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
             <td style="padding:10px 12px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.name)}</td>
@@ -1526,23 +1558,16 @@ window.renderRekapNilai = () => {
   document.getElementById('btnExportRekapCsv')?.addEventListener('click', () => {
     const headers = ['Nama Mahasiswa', 'Email', ...gradedItems.map((it) => it.title || it.type || 'Item'), 'Rata-rata'];
     const csvLines = [headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(',')];
-
     rows.forEach((r) => {
-      let sum = 0;
-      let count = 0;
+      let sum = 0; let count = 0;
       const vals = gradedItems.map((it) => {
         const info = r.grades[it.id] || { grade: null };
-        if (info.grade !== null) {
-          sum += info.grade;
-          count++;
-          return info.grade;
-        }
+        if (info.grade !== null) { sum += info.grade; count++; return info.grade; }
         return '';
       });
       const avg = count > 0 ? (sum / count).toFixed(1) : '';
       csvLines.push([r.name, r.email, ...vals, avg].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
     });
-
     const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
