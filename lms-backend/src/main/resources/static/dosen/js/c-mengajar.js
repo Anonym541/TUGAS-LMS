@@ -1492,8 +1492,7 @@ window.renderRekapNilai = async () => {
   REAL_STUDENTS_ROSTER.forEach((st) => {
     ensureStudent(
       st.name || st.studentName,
-      st.email,
-      st.nim || st.nimNidn || st.studentNim || ''
+      st.nim || st.nimNidn || st.studentNim || (st.username && !st.username.includes('@') ? st.username : '')
     );
   });
 
@@ -1503,7 +1502,7 @@ window.renderRekapNilai = async () => {
       const entry = ensureStudent(
         s.studentName || s.name,
         s.email || s.studentEmail,
-        s.nim || s.nimNidn || s.studentNim || ''
+        s.nim || s.nimNidn || s.studentNim || (s.username && !s.username.includes('@') ? s.username : '')
       );
       if (!entry) return;
       const rawGrade = s.grade ?? s.score ?? s.nilai ?? s.points ?? null;

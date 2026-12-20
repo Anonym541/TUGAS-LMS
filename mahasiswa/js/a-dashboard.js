@@ -1,5 +1,63 @@
 const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
 
+  // === AUTO-CEK NIM WAJIB SAAT MAHASISWA MASUK DASHBOARD ===
+  (function enforceStudentNim() {
+    let userObj = null;
+    try { userObj = JSON.parse(localStorage.getItem('user') || localStorage.getItem('lms_user') || 'null'); } catch (_) {}
+    if (!userObj) return;
+
+    const currentNim = String(userObj.nimNidn || userObj.nim || '').trim();
+    const isValidNim = currentNim !== '' && !currentNim.includes('@');
+    if (isValidNim) return;
+
+    // Buat modal wajib (tidak bisa ditutup sebelum isi NIM)
+    const overlay = document.createElement('div');
+    overlay.id = 'forceNimModal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.innerHTML = `
+      <div style="background:#fff;border-radius:16px;padding:28px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.25);font-family:inherit;">
+        <h3 style="margin:0 0 8px;font-size:20px;color:#0f172a;">Lengkapi NIM Anda</h3>
+        <p style="margin:0 0 18px;font-size:13px;color:#64748b;line-height:1.5;">
+          Sebelum masuk ke kelas, mohon masukkan <b>NIM</b> Anda terlebih dahulu agar nilai tugas dan quiz tercatat dengan benar.
+        </p>
+        <input
+          type="text"
+          id="forceNimInput"
+          placeholder="Contoh: 202415012"
+          style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;color:#0f172a;outline:none;margin-bottom:14px;"
+        />
+        <div id="forceNimError" style="color:#dc2626;font-size:12px;margin-bottom:12px;display:none;"></div>
+        <button
+          type="button"
+          id="forceNimSaveBtn"
+          style="width:100%;padding:11px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-size:14px;font-weight:700;cursor:pointer;"
+        >
+          Simpan & Lanjutkan
+        </button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const input = document.getElementById('forceNimInput');
+    const errEl = document.getElementById('forceNimError');
+    const btn = document.getElementById('forceNimSaveBtn');
+
+    btn.addEventListener('click', () => {
+      const nim = String(input.value || '').trim();
+      if (!nim || nim.length < 5 || nim.includes('@')) {
+        errEl.textContent = 'Masukkan NIM yang valid (minimal 5 karakter, bukan email).';
+        errEl.style.display = 'block';
+        return;
+      }
+      userObj.nimNidn = nim;
+      userObj.nim = nim;
+      if (localStorage.getItem('user')) localStorage.setItem('user', JSON.stringify(userObj));
+      if (localStorage.getItem('lms_user')) localStorage.setItem('lms_user', JSON.stringify(userObj));
+      overlay.remove();
+    });
+  })();
+
+
 document.addEventListener('DOMContentLoaded', async () => {
   const sidebar = document.getElementById('sidebar');
   const sidebarOverlay = document.getElementById('sidebarOverlay');
