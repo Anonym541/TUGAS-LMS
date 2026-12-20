@@ -981,15 +981,13 @@
           }
         }
 
-                const renderRekapNilai = () => {
+        const renderRekapNilai = () => {
           const allItems = getClassItemsList() || [];
-          // Ambil semua item (Tugas, Modul, Quiz, Diskusi)
           const gradedItems = allItems.filter((it) => {
             const t = String(it.type || '').toLowerCase();
             return t.includes('tugas') || t.includes('quiz') || t.includes('modul') || t.includes('diskusi') || t !== '';
           });
 
-          // Kumpulkan daftar mahasiswa unik dari roster + semua kiriman
           const studentMap = new Map();
           gradedItems.forEach((it) => {
             const list = buildMergedStudentList(activeClass, it.id);
@@ -1105,6 +1103,7 @@
             URL.revokeObjectURL(url);
           });
         };
+
 
 
         const renderPertemuanDetail = () => {
