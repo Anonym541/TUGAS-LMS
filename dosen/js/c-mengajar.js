@@ -1450,23 +1450,40 @@ window.renderRekapNilai = async () => {
     subsByItemId[it.id] = combined;
   }));
 
-  // 2. Kumpulkan daftar mahasiswa unik (pakai studentName / name asli)
+  // 2. Kumpulkan daftar mahasiswa unik (gabungkan berdasarkan email ATAU nama agar tidak dobel)
   const studentMap = new Map();
+  const findExistingKey = (cleanEmail, cleanName) => {
+    if (cleanEmail && studentMap.has(cleanEmail)) return cleanEmail;
+    const nameLower = cleanName.toLowerCase();
+    if (nameLower) {
+      for (const [k, v] of studentMap.entries()) {
+        if (String(v.name || '').trim().toLowerCase() === nameLower) return k;
+      }
+    }
+    return null;
+  };
+
   const ensureStudent = (name, email) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanName = String(name || '').trim();
+    const existingKey = findExistingKey(cleanEmail, cleanName);
+
+    if (existingKey) {
+      const entry = studentMap.get(existingKey);
+      if (cleanName && entry.name.includes('@')) entry.name = cleanName;
+      if (cleanEmail && !entry.email) entry.email = String(email || '').trim();
+      return entry;
+    }
+
     const key = cleanEmail || cleanName.toLowerCase();
     if (!key) return null;
-    if (!studentMap.has(key)) {
-      studentMap.set(key, {
-        name: cleanName || cleanEmail || 'Mahasiswa',
-        email: String(email || '').trim(),
-        grades: {}
-      });
-    } else if (cleanName && studentMap.get(key).name.includes('@')) {
-      studentMap.get(key).name = cleanName;
-    }
-    return studentMap.get(key);
+    const newEntry = {
+      name: cleanName || cleanEmail || 'Mahasiswa',
+      email: String(email || '').trim(),
+      grades: {}
+    };
+    studentMap.set(key, newEntry);
+    return newEntry;
   };
 
   REAL_STUDENTS_ROSTER.forEach((st) => ensureStudent(st.name || st.studentName, st.email));
@@ -1474,10 +1491,11 @@ window.renderRekapNilai = async () => {
   gradedItems.forEach((it) => {
     const subs = subsByItemId[it.id] || [];
     subs.forEach((s) => {
-      const entry = ensureStudent(s.studentName || s.name, s.email);
+      const entry = ensureStudent(s.studentName || s.name, s.email || s.studentEmail);
       if (!entry) return;
-      const val = (s.grade !== '' && s.grade !== null && s.grade !== undefined)
-        ? Number(s.grade)
+      const rawGrade = s.grade ?? s.score ?? s.nilai ?? s.points ?? null;
+      const val = (rawGrade !== '' && rawGrade !== null && rawGrade !== undefined)
+        ? Number(rawGrade)
         : null;
       entry.grades[it.id] = {
         grade: Number.isFinite(val) ? val : null,
@@ -1487,6 +1505,7 @@ window.renderRekapNilai = async () => {
   });
 
   const rows = Array.from(studentMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+
 
   const headerCols = gradedItems.map((it) => `
     <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;white-space:nowrap;">
