@@ -1489,21 +1489,35 @@ window.renderRekapNilai = async () => {
     return newEntry;
   };
 
+  // Ambil peta email -> NIM langsung dari tabel users di database
+  let dbNimMap = {};
+  try {
+    const nimRes = await fetch(`${API_BASE_URL}/api/auth/users-nim`);
+    if (nimRes.ok) {
+      dbNimMap = await nimRes.json();
+    }
+  } catch (_) {}
+
+
   REAL_STUDENTS_ROSTER.forEach((st) => {
+    const eLower = String(st.email || '').trim().toLowerCase();
     ensureStudent(
       st.name || st.studentName,
-      st.nim || st.nimNidn || st.studentNim || (st.username && !st.username.includes('@') ? st.username : '')
+      st.email,
+      st.nim || st.nimNidn || st.studentNim || (st.username && !st.username.includes('@') ? st.username : '') || dbNimMap[eLower] || ''
     );
   });
 
   gradedItems.forEach((it) => {
     const subs = subsByItemId[it.id] || [];
     subs.forEach((s) => {
+      const eLower = String(s.email || s.studentEmail || '').trim().toLowerCase();
       const entry = ensureStudent(
         s.studentName || s.name,
         s.email || s.studentEmail,
-        s.nim || s.nimNidn || s.studentNim || (s.username && !s.username.includes('@') ? s.username : '')
+        s.nim || s.nimNidn || s.studentNim || (s.username && !s.username.includes('@') ? s.username : '') || dbNimMap[eLower] || ''
       );
+
       if (!entry) return;
       const rawGrade = s.grade ?? s.score ?? s.nilai ?? s.points ?? null;
       const val = (rawGrade !== '' && rawGrade !== null && rawGrade !== undefined)
