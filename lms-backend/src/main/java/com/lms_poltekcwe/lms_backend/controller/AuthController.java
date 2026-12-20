@@ -302,4 +302,24 @@ public class AuthController {
                     .body(Map.of("message", "Terjadi kesalahan server: " + e.getMessage()));
         }
     }
+
+        @PostMapping("/update-nim")
+    public ResponseEntity<?> updateNim(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+        String nim = body.get("nim");
+        if (email == null || email.isBlank() || nim == null || nim.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Email dan NIM wajib diisi"));
+        }
+        return userRepository.findByEmail(email.trim())
+            .map(user -> {
+                user.setUsernameOrNimNidn(nim.trim());
+                userRepository.save(user);
+                return ResponseEntity.ok(Map.of(
+                    "message", "NIM berhasil disimpan",
+                    "nim", user.getUsernameOrNimNidn()
+                ));
+            })
+            .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
 }

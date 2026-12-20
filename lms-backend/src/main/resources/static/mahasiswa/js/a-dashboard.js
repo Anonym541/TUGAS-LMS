@@ -44,19 +44,39 @@ document.addEventListener('DOMContentLoaded', async () => {
     const errEl = document.getElementById('forceNimError');
     const btn = document.getElementById('forceNimSaveBtn');
 
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const nim = String(input.value || '').trim();
       if (!nim || nim.length < 5 || nim.includes('@')) {
         errEl.textContent = 'Masukkan NIM yang valid (minimal 5 karakter, bukan email).';
         errEl.style.display = 'block';
         return;
       }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const apiBase = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
+          ? API_BASE_URL
+          : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+        await fetch(`${apiBase}/api/auth/update-nim`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: userObj.email || '',
+            nim: nim
+          })
+        });
+      } catch (_) {}
+
       userObj.nimNidn = nim;
       userObj.nim = nim;
+      userObj.usernameOrNimNidn = nim;
       if (localStorage.getItem('user')) localStorage.setItem('user', JSON.stringify(userObj));
       if (localStorage.getItem('lms_user')) localStorage.setItem('lms_user', JSON.stringify(userObj));
       overlay.remove();
     });
+
   })();
 
   const sidebar = document.getElementById('sidebar');
