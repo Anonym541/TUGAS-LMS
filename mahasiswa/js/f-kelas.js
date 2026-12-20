@@ -60,8 +60,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       extensions: (it.quizConfig && it.quizConfig._extensions) || {}
     };
 
-    };
-
     if (category === 'quiz') {
       const cfg = it.quizConfig || {};
       const qList = Array.isArray(cfg.questions) ? cfg.questions : [];
