@@ -1716,7 +1716,9 @@ window.renderRekapNilai = () => {
         });
 
           document.getElementById('openRekapNilaiBtn')?.addEventListener('click', () => {
-          window.renderRekapNilai();
+            window.renderRekapNilai();
+          });
+          document.getElementById('openAddItemBtn')?.addEventListener('click', () => {
           document.getElementById('itemModalHeading').textContent = 'Tambah Konten Kelas';
           document.getElementById('editingItemId').value = '';
           document.getElementById('itemType').value = 'Modul';
