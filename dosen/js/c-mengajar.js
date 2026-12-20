@@ -1435,7 +1435,7 @@ window.renderRekapNilai = async () => {
   await Promise.all(gradedItems.map(async (it) => {
     const combined = [];
     try {
-   const res = await fetch(`${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(activeClass.id)}/${encodeURIComponent(it.id)}`);
+      const res = await fetch(`${API_BASE_URL}/api/lms/submissions/${encodeURIComponent(activeClass.id)}/${encodeURIComponent(it.id)}`);
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) combined.push(...data);
@@ -1450,7 +1450,7 @@ window.renderRekapNilai = async () => {
     subsByItemId[it.id] = combined;
   }));
 
-  // 2. Kumpulkan daftar mahasiswa unik (gabungkan berdasarkan email ATAU nama agar tidak dobel)
+  // 2. Kumpulkan daftar mahasiswa unik (gabungkan berdasarkan email ATAU nama + simpan NIM)
   const studentMap = new Map();
   const findExistingKey = (cleanEmail, cleanName) => {
     if (cleanEmail && studentMap.has(cleanEmail)) return cleanEmail;
@@ -1463,15 +1463,17 @@ window.renderRekapNilai = async () => {
     return null;
   };
 
-  const ensureStudent = (name, email) => {
+  const ensureStudent = (name, email, nim) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanName = String(name || '').trim();
+    const cleanNim = String(nim || '').trim();
     const existingKey = findExistingKey(cleanEmail, cleanName);
 
     if (existingKey) {
       const entry = studentMap.get(existingKey);
       if (cleanName && entry.name.includes('@')) entry.name = cleanName;
       if (cleanEmail && !entry.email) entry.email = String(email || '').trim();
+      if (cleanNim && !entry.nim) entry.nim = cleanNim;
       return entry;
     }
 
@@ -1480,18 +1482,29 @@ window.renderRekapNilai = async () => {
     const newEntry = {
       name: cleanName || cleanEmail || 'Mahasiswa',
       email: String(email || '').trim(),
+      nim: cleanNim,
       grades: {}
     };
     studentMap.set(key, newEntry);
     return newEntry;
   };
 
-  REAL_STUDENTS_ROSTER.forEach((st) => ensureStudent(st.name || st.studentName, st.email));
+  REAL_STUDENTS_ROSTER.forEach((st) => {
+    ensureStudent(
+      st.name || st.studentName,
+      st.email,
+      st.nim || st.nimNidn || st.studentNim || ''
+    );
+  });
 
   gradedItems.forEach((it) => {
     const subs = subsByItemId[it.id] || [];
     subs.forEach((s) => {
-      const entry = ensureStudent(s.studentName || s.name, s.email || s.studentEmail);
+      const entry = ensureStudent(
+        s.studentName || s.name,
+        s.email || s.studentEmail,
+        s.nim || s.nimNidn || s.studentNim || ''
+      );
       if (!entry) return;
       const rawGrade = s.grade ?? s.score ?? s.nilai ?? s.points ?? null;
       const val = (rawGrade !== '' && rawGrade !== null && rawGrade !== undefined)
@@ -1506,7 +1519,6 @@ window.renderRekapNilai = async () => {
 
   const rows = Array.from(studentMap.values()).sort((a, b) => a.name.localeCompare(b.name));
 
-
   const headerCols = gradedItems.map((it) => `
     <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;white-space:nowrap;">
       ${escapeHtml(it.title || it.type || 'Item')}
@@ -1514,37 +1526,40 @@ window.renderRekapNilai = async () => {
     </th>
   `).join('');
 
-  const bodyRows = rows.length === 0
-    ? `<tr><td colspan="${gradedItems.length + 3}" style="padding:20px;text-align:center;color:#64748b;">Belum ada data mahasiswa atau nilai di kelas ini.</td></tr>`
-    : rows.map((r, i) => {
-        let sum = 0;
-        let count = 0;
-        const cells = gradedItems.map((it) => {
-          const info = r.grades[it.id] || { grade: null, isSubmitted: false };
-          if (info.grade !== null) {
-            sum += info.grade;
-            count++;
-            return `<td style="padding:10px 12px;text-align:center;font-weight:700;color:#0f172a;border-bottom:1px solid #e2e8f0;">${info.grade}</td>`;
-          }
-          if (info.isSubmitted) {
-            return `<td style="padding:10px 12px;text-align:center;font-size:11px;color:#d97706;border-bottom:1px solid #e2e8f0;">Belum dinilai</td>`;
-          }
-          return `<td style="padding:10px 12px;text-align:center;color:#94a3b8;border-bottom:1px solid #e2e8f0;">-</td>`;
-        }).join('');
-        const avg = count > 0 ? (sum / count).toFixed(1) : '-';
-        return `
-          <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.name)}</td>
-            <td style="padding:10px 12px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.email)}</td>
-            ${cells}
-            <td style="padding:10px 12px;text-align:center;font-weight:800;color:#2563eb;border-bottom:1px solid #e2e8f0;">${avg}</td>
-          </tr>
-        `;
+  const buildBodyRows = (list) => {
+    if (list.length === 0) {
+      return `<tr><td colspan="${gradedItems.length + 3}" style="padding:20px;text-align:center;color:#64748b;">Mahasiswa tidak ditemukan.</td></tr>`;
+    }
+    return list.map((r, i) => {
+      let sum = 0;
+      let count = 0;
+      const cells = gradedItems.map((it) => {
+        const info = r.grades[it.id] || { grade: null, isSubmitted: false };
+        if (info.grade !== null) {
+          sum += info.grade;
+          count++;
+          return `<td style="padding:10px 12px;text-align:center;font-weight:700;color:#0f172a;border-bottom:1px solid #e2e8f0;">${info.grade}</td>`;
+        }
+        if (info.isSubmitted) {
+          return `<td style="padding:10px 12px;text-align:center;font-size:11px;color:#d97706;border-bottom:1px solid #e2e8f0;">Belum dinilai</td>`;
+        }
+        return `<td style="padding:10px 12px;text-align:center;color:#94a3b8;border-bottom:1px solid #e2e8f0;">-</td>`;
       }).join('');
+      const avg = count > 0 ? (sum / count).toFixed(1) : '-';
+      return `
+        <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+          <td style="padding:10px 12px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.name)}</td>
+          <td style="padding:10px 12px;font-size:12px;color:#475569;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.nim || '-')}</td>
+          ${cells}
+          <td style="padding:10px 12px;text-align:center;font-weight:800;color:#2563eb;border-bottom:1px solid #e2e8f0;">${avg}</td>
+        </tr>
+      `;
+    }).join('');
+  };
 
-   mainContent.innerHTML = `
+  mainContent.innerHTML = `
     <div id="rekapNilaiCard" style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
         <div>
           <h2 style="margin:0;font-size:20px;color:#0f172a;">Rekap Nilai — ${escapeHtml(activeClass.name || activeClass.title || '')}</h2>
           <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Semua nilai tugas, quiz, dan aktivitas mahasiswa dalam satu tabel.</p>
@@ -1555,21 +1570,44 @@ window.renderRekapNilai = async () => {
           <button type="button" id="btnExportRekapExcel" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">📊 Export Excel / Sheets</button>
         </div>
       </div>
+
+      <div style="margin-bottom:14px;">
+        <input
+          type="text"
+          id="searchRekapInput"
+          placeholder="Cari nama atau NIM mahasiswa..."
+          style="width:100%;max-width:340px;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;color:#0f172a;outline:none;"
+        />
+      </div>
+
       <div style="overflow-x:auto;">
         <table id="rekapNilaiTable" style="width:100%;border-collapse:collapse;font-size:13px;">
           <thead>
             <tr style="background:#f1f5f9;">
               <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Nama Mahasiswa</th>
-              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Email</th>
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">NIM</th>
               ${headerCols}
               <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#2563eb;border-bottom:2px solid #cbd5e1;">Rata-rata</th>
             </tr>
           </thead>
-          <tbody>${bodyRows}</tbody>
+          <tbody id="rekapNilaiTbody">${buildBodyRows(rows)}</tbody>
         </table>
       </div>
     </div>
   `;
+
+  // Live search nama / NIM
+  document.getElementById('searchRekapInput')?.addEventListener('input', (e) => {
+    const q = String(e.target.value || '').trim().toLowerCase();
+    const filteredRows = !q
+      ? rows
+      : rows.filter((r) =>
+          String(r.name || '').toLowerCase().includes(q) ||
+          String(r.nim || '').toLowerCase().includes(q)
+        );
+    const tbody = document.getElementById('rekapNilaiTbody');
+    if (tbody) tbody.innerHTML = buildBodyRows(filteredRows);
+  });
 
   document.getElementById('btnBackFromRekap')?.addEventListener('click', () => {
     renderWorkspace();
@@ -1607,9 +1645,9 @@ window.renderRekapNilai = async () => {
     }
   });
 
-  // Export ke Excel (.xls) — langsung rapi di Microsoft Excel & Google Sheets
+  // Export ke Excel (.xls) — kolom NIM menggantikan Email
   document.getElementById('btnExportRekapExcel')?.addEventListener('click', () => {
-    const tableHeaders = ['Nama Mahasiswa', 'Email', ...gradedItems.map((it) => `${it.title || it.type || 'Item'} (${it.type || ''})`), 'Rata-rata'];
+    const tableHeaders = ['Nama Mahasiswa', 'NIM', ...gradedItems.map((it) => `${it.title || it.type || 'Item'} (${it.type || ''})`), 'Rata-rata'];
     const thHtml = tableHeaders.map((h) => `<th style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px;font-weight:bold;">${escapeHtml(h)}</th>`).join('');
     const trHtml = rows.map((r) => {
       let sum = 0;
@@ -1627,7 +1665,7 @@ window.renderRekapNilai = async () => {
       return `
         <tr>
           <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.name)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.email)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.nim || '-')}</td>
           ${tds}
           <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:bold;color:#2563eb;">${avg}</td>
         </tr>
@@ -1655,6 +1693,7 @@ window.renderRekapNilai = async () => {
     URL.revokeObjectURL(url);
   });
 };
+
 
 
       const renderWorkspace = () => {
