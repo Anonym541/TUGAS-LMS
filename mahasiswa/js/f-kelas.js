@@ -387,11 +387,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!meeting) return '';
     const email = String(localStorage.getItem('lms_email') || localStorage.getItem('email') || '').trim().toLowerCase();
     if (!email) return '';
+
+    // 1. Cek dari data backend (quizConfigJson._extensions)
+    if (meeting.quizConfigJson) {
+      try {
+        const parsed = JSON.parse(meeting.quizConfigJson);
+        if (parsed && parsed._extensions && parsed._extensions[email]) {
+          return parsed._extensions[email];
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fallback cek dari extensions objek atau localStorage
     const extMap = (meeting.extensions && typeof meeting.extensions === 'object')
       ? meeting.extensions
       : JSON.parse(localStorage.getItem(`lms_ext_${kelasId}_${meeting.id}`) || '{}');
     return extMap[email] || '';
   }
+
 
   function isDeadlinePassed(meeting) {
     const extIso = getStudentExtensionDeadline(meeting);

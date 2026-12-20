@@ -924,11 +924,62 @@
           return `lms_ext_${activeClass.id}_${itemId}`;
         }
         function loadExtensionsMap(itemId) {
+          const item = (activePertemuan && String(activePertemuan.id) === String(itemId)) ? activePertemuan : null;
+          if (item && item.quizConfigJson) {
+            try {
+              const parsed = JSON.parse(item.quizConfigJson);
+              if (parsed && parsed._extensions && typeof parsed._extensions === 'object') {
+                return parsed._extensions;
+              }
+            } catch (_) {}
+          }
           try { return JSON.parse(localStorage.getItem(getExtMapKey(itemId)) || '{}'); } catch (_) { return {}; }
         }
-        function saveExtensionsMap(itemId, mapObj) {
+
+        async function saveExtensionsMap(itemId, mapObj) {
           localStorage.setItem(getExtMapKey(itemId), JSON.stringify(mapObj));
+          if (!activePertemuan || String(activePertemuan.id) !== String(itemId)) return;
+
+          let qConfig = {};
+          try {
+            if (activePertemuan.quizConfigJson) qConfig = JSON.parse(activePertemuan.quizConfigJson);
+          } catch (_) { qConfig = {}; }
+          qConfig._extensions = mapObj;
+          const updatedQuizConfigJson = JSON.stringify(qConfig);
+          activePertemuan.quizConfigJson = updatedQuizConfigJson;
+
+          // Update juga cache lokal class items
+          const store = JSON.parse(localStorage.getItem(CLASS_ITEMS_KEY) || '{}');
+          if (Array.isArray(store[activeClass.id])) {
+            const idx = store[activeClass.id].findIndex((x) => String(x.id) === String(itemId));
+            if (idx !== -1) {
+              store[activeClass.id][idx].quizConfigJson = updatedQuizConfigJson;
+              localStorage.setItem(CLASS_ITEMS_KEY, JSON.stringify(store));
+            }
+          }
+
+          // Kirim ke backend TiDB agar langsung terbaca di HP mahasiswa
+          try {
+            await fetch(`${API_BASE_URL}/api/lms/class-items`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id: String(activePertemuan.id),
+                classId: String(activeClass.id),
+                type: activePertemuan.type || 'Modul',
+                title: activePertemuan.title || '',
+                description: activePertemuan.description || '',
+                deadlineRaw: activePertemuan.deadlineRaw || '',
+                note: activePertemuan.note || 'Tanpa batas waktu',
+                attachmentJson: activePertemuan.attachment ? JSON.stringify(activePertemuan.attachment) : (activePertemuan.attachmentJson || ''),
+                quizConfigJson: updatedQuizConfigJson
+              })
+            });
+          } catch (err) {
+            console.error('Gagal sinkron perpanjangan ke backend:', err);
+          }
         }
+
 
         const renderPertemuanDetail = () => {
           const typeNormalized = String(activePertemuan.type || 'Modul');
@@ -1335,10 +1386,9 @@
               if (card) card.classList.toggle('is-open');
             });
           });
-
           // 2. Simpan Perpanjangan Tenggat Khusus per Mahasiswa
           mainContent.querySelectorAll('.btn-save-ext').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
               const email = btn.getAttribute('data-email');
               const input = btn.parentElement.querySelector('.input-ext-deadline');
               if (!email || !input) return;
@@ -1348,11 +1398,14 @@
               } else {
                 delete extMap[email];
               }
-              saveExtensionsMap(activePertemuan.id, extMap);
+              btn.disabled = true;
+              btn.textContent = 'Menyimpan...';
+              await saveExtensionsMap(activePertemuan.id, extMap);
               alert(`Tenggat untuk ${email} berhasil diperpanjang!`);
               renderPertemuanDetail();
             });
           });
+
         };
 
         renderPertemuanDetail();
