@@ -1274,25 +1274,6 @@
               </div>
             </div>
           `;
-
-        document.querySelectorAll('.btn-save-ext').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const email = btn.getAttribute('data-email');
-            const input = btn.parentElement.querySelector('.input-ext-deadline');
-            if (!email || !input) return;
-            const extMap = loadExtensionsMap(activePertemuan.id);
-            if (input.value) {
-              extMap[email] = input.value;
-            } else {
-              delete extMap[email];
-            }
-            saveExtensionsMap(activePertemuan.id, extMap);
-            alert(`Tenggat untuk ${email} berhasil diperpanjang!`);
-            renderPertemuanDetail();
-          });
-        });
-
-
           const searchEl = document.getElementById('subSearchInput');
           searchEl?.addEventListener('input', (e) => {
             subSearchQuery = e.target.value.trim().toLowerCase();
@@ -1347,7 +1328,31 @@
             });
           });
 
+                    // 1. Buka/Tutup Accordion Mahasiswa
+          mainContent.querySelectorAll('.student-acc-header').forEach((header) => {
+            header.addEventListener('click', () => {
+              const card = header.closest('.student-sub-card');
+              if (card) card.classList.toggle('is-open');
+            });
+          });
 
+          // 2. Simpan Perpanjangan Tenggat Khusus per Mahasiswa
+          mainContent.querySelectorAll('.btn-save-ext').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const email = btn.getAttribute('data-email');
+              const input = btn.parentElement.querySelector('.input-ext-deadline');
+              if (!email || !input) return;
+              const extMap = loadExtensionsMap(activePertemuan.id);
+              if (input.value) {
+                extMap[email] = input.value;
+              } else {
+                delete extMap[email];
+              }
+              saveExtensionsMap(activePertemuan.id, extMap);
+              alert(`Tenggat untuk ${email} berhasil diperpanjang!`);
+              renderPertemuanDetail();
+            });
+          });
         };
 
         renderPertemuanDetail();
