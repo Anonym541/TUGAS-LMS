@@ -1543,6 +1543,67 @@ window.renderRekapNilai = async () => {
       }).join('');
 
   mainContent.innerHTML = `
+    <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;color:#0f172a;">Rekap Nilai — ${escapeHtml(activeClass.name || activeClass.title || '')}</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Semua nilai tugas, quiz, dan aktivitas mahasiswa dalam satu tabel.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btnBackFromRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;">← Kembali</button>
+          <button type="button" id="btnExportRekapCsv" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Export CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Nama Mahasiswa</th>
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:#1e293b;border-bottom:2px solid #cbd5e1;">Email</th>
+              ${headerCols}
+              <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:700;color:#2563eb;border-bottom:2px solid #cbd5e1;">Rata-rata</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btnBackFromRekap')?.addEventListener('click', () => {
+    renderWorkspace();
+  });
+
+  document.getElementById('btnExportRekapCsv')?.addEventListener('click', () => {
+    const headers = ['Nama Mahasiswa', 'Email', ...gradedItems.map((it) => it.title || it.type || 'Item'), 'Rata-rata'];
+    const csvLines = [headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(',')];
+    rows.forEach((r) => {
+      let sum = 0; let count = 0;
+      const vals = gradedItems.map((it) => {
+        const info = r.grades[it.id] || { grade: null };
+        if (info.grade !== null) { sum += info.grade; count++; return info.grade; }
+        return '';
+      });
+      const avg = count > 0 ? (sum / count).toFixed(1) : '';
+      csvLines.push([r.name, r.email, ...vals, avg].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    });
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rekap-nilai-${activeClass.id}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+};
+
+      const renderWorkspace = () => {
+        const items = getClassItemsList();
+        const filtered = currentFilter === 'Semua'
+          ? items
+          : items.filter((it) => String(it.type).toLowerCase() === currentFilter.toLowerCase());
+
+  mainContent.innerHTML = `
     <div id="rekapNilaiCard" style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
         <div>
@@ -1656,167 +1717,6 @@ window.renderRekapNilai = async () => {
   });
 };
 
-
-  document.getElementById('btnBackFromRekap')?.addEventListener('click', () => {
-    renderWorkspace();
-  });
-
-  document.getElementById('btnExportRekapCsv')?.addEventListener('click', () => {
-    const headers = ['Nama Mahasiswa', 'Email', ...gradedItems.map((it) => it.title || it.type || 'Item'), 'Rata-rata'];
-    const csvLines = [headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(',')];
-    rows.forEach((r) => {
-      let sum = 0; let count = 0;
-      const vals = gradedItems.map((it) => {
-        const info = r.grades[it.id] || { grade: null };
-        if (info.grade !== null) { sum += info.grade; count++; return info.grade; }
-        return '';
-      });
-      const avg = count > 0 ? (sum / count).toFixed(1) : '';
-      csvLines.push([r.name, r.email, ...vals, avg].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
-    });
-    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rekap-nilai-${activeClass.id}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-};
-
-      const renderWorkspace = () => {
-        const items = getClassItemsList();
-        const filtered = currentFilter === 'Semua'
-          ? items
-          : items.filter((it) => String(it.type).toLowerCase() === currentFilter.toLowerCase());
-
-        mainContent.innerHTML = `
-          <div class="back-row">
-            <a href="a-dashboard.html" class="back-link">← Kembali ke Dashboard Dosen</a>
-            <div class="class-action-bar">
-              <button type="button" id="openRekapNilaiBtn" title="Rekap Nilai Mahasiswa"
-                  style="padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;margin-right:8px;">
-                📊 Rekap Nilai
-              </button>
-
-              <button type="button" class="btn-add-plus" id="openAddItemBtn" title="Tambah Konten Baru" aria-label="Tambah Konten Baru">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-              </button>
-
-              <div class="kebab-wrap">
-                <button type="button" class="btn-kebab" id="classMenuBtn" title="Opsi Kelas" aria-label="Opsi Kelas">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <circle cx="12" cy="5" r="2"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
-                    <circle cx="12" cy="19" r="2"></circle>
-                  </svg>
-                </button>
-                <div class="kebab-dropdown" id="classMenuDropdown">
-                  <button type="button" class="kebab-item" id="openEditClassBtn">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                    <span>Edit Kelas</span>
-                  </button>
-                  <button type="button" class="kebab-item danger" id="deleteThisClassBtn">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-                    <span>Hapus Kelas</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <section class="class-hero-banner">
-            <div>
-              <span class="class-hero-badge">${activeClass.code || 'TRPL 2024'} · ${activeClass.courseCode || 'KELAS AKTIF'}</span>
-              <h1 class="class-hero-title">${activeClass.name}</h1>
-              <p class="class-hero-desc">Kelola modul, quiz, keterlambatan, dan diskusi untuk kelas ${activeClass.name}.</p>
-            </div>
-            <div class="class-hero-meta">
-              <small>Dosen Pengampu</small>
-              <strong>${activeClass.teacher || savedName}</strong>
-              <small>${REAL_STUDENTS_ROSTER.length || activeClass.students || 0} Mahasiswa Terdaftar</small>
-            </div>
-          </section>
-
-          <div class="filter-toolbar">
-            <div>
-              <select class="filter-select" id="typeFilterSelect">
-                <option value="Semua" ${currentFilter === 'Semua' ? 'selected' : ''}>Filter: Semua (${items.length})</option>
-                <option value="Modul" ${currentFilter === 'Modul' ? 'selected' : ''}>Modul</option>
-                <option value="Quiz" ${currentFilter === 'Quiz' ? 'selected' : ''}>Quiz</option>
-                <option value="Keterlambatan" ${currentFilter === 'Keterlambatan' ? 'selected' : ''}>Keterlambatan</option>
-                <option value="Diskusi" ${currentFilter === 'Diskusi' ? 'selected' : ''}>Diskusi</option>
-              </select>
-            </div>
-            <span class="filter-count">Menampilkan ${filtered.length} daftar</span>
-          </div>
-
-          <div class="stream-list">
-            ${filtered.map((it) => {
-              const typeNormalized = String(it.type || 'Modul');
-              const lower = typeNormalized.toLowerCase();
-              const pillClass = lower === 'quiz' ? 'quiz' : lower === 'keterlambatan' ? 'keterlambatan' : lower === 'diskusi' ? 'diskusi' : 'modul';
-              const deadlineDisplay = it.deadlineRaw ? formatIndonesianDate(it.deadlineRaw) : (it.note || 'Tanpa batas waktu');
-              const quizInfo = it.quizConfig
-                ? `<span class="quiz-meta-badge">${(it.quizConfig.questions || []).length} Soal · ${it.quizConfig.durationMinutes > 0 ? it.quizConfig.durationMinutes + ' Menit' : 'Tanpa Timer'} · ${it.quizConfig.showScoreAfter === 'show' ? 'Nilai Langsung Keluar' : 'Nilai Disembunyikan'}</span>`
-                : '';
-              const fileInfo = it.attachment && it.attachment.name
-                ? (it.attachment.dataUrl
-                    ? `<a href="${it.attachment.dataUrl}" download="${it.attachment.name}" class="file-badge">📎 ${it.attachment.name}</a>`
-                    : `<span class="file-badge">📎 ${it.attachment.name}</span>`)
-                : '';
-              const detailUrl = `c-mengajar.html?kelasId=${encodeURIComponent(activeClass.id)}&pertemuan=${encodeURIComponent(it.id)}`;
-
-              return `
-                <article class="stream-item clickable-stream-item" data-detail-url="${detailUrl}" style="cursor:pointer;">
-                  <div class="stream-main">
-                    <span class="type-pill ${pillClass}">${typeNormalized}</span>
-                    <div>
-                      <div class="stream-title">${it.title}</div>
-                      ${it.description ? `<div class="stream-desc">${it.description}</div>` : ''}
-                      <div class="stream-meta">
-                        <span class="${it.deadlineRaw ? 'deadline-text' : ''}">${deadlineDisplay}</span>
-                        ${quizInfo}
-                        ${fileInfo}
-                      </div>
-                    </div>
-                  </div>
-                  <div class="stream-right" style="display:flex;align-items:center;gap:8px;">
-                    <a href="${detailUrl}" class="btn-secondary" style="padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px;text-decoration:none;white-space:nowrap;">
-                      Pengumpulan
-                    </a>
-                    <div class="kebab-wrap">
-                      <button type="button" class="btn-kebab item-kebab-btn" title="Opsi Item" aria-label="Opsi Item">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                          <circle cx="12" cy="5" r="2"></circle>
-                          <circle cx="12" cy="12" r="2"></circle>
-                          <circle cx="12" cy="19" r="2"></circle>
-                        </svg>
-                      </button>
-                      <div class="kebab-dropdown">
-                        <a href="${detailUrl}" class="kebab-item" style="text-decoration:none;">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                          <span>Lihat Pengumpulan</span>
-                        </a>
-                        <button type="button" class="kebab-item btn-edit-item" data-item-id="${it.id}">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                          <span>Edit</span>
-                        </button>
-                        <button type="button" class="kebab-item danger btn-delete-item" data-item-id="${it.id}">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-                          <span>Hapus</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              `;
-            }).join('')}
-          </div>
-        `;
 
         mainContent.querySelectorAll('.clickable-stream-item').forEach((card) => {
           card.addEventListener('click', (e) => {
