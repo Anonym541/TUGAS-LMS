@@ -1026,7 +1026,7 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
 }
 
 /* =========================================
-   8. MODAL (REAL macOS GENIE EFFECT)
+   8. MODAL (SMOOTH macOS GENIE EFFECT)
    ========================================= */
 .modal-backdrop {
   position: fixed;
@@ -1069,34 +1069,30 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
   transform-origin: 50% 100%;
   will-change: transform, opacity;
 
-  /* Kondisi tertutup: tersedot jauh ke bawah & miring */
   opacity: 0;
-  transform: perspective(900px) translateY(55vh) scaleX(0.18) scaleY(0.45) skewX(-18deg) rotateX(22deg);
+  transform: perspective(1000px) translateY(38vh) scaleX(0.35) scaleY(0.6) skewX(-8deg) rotateX(12deg);
   transition:
-    transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 0.24s ease;
+    transform 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.22s ease;
 }
 
 .modal-backdrop.active .modal-box {
   opacity: 1;
-  animation: macosGenieIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: macosGenieIn 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes macosGenieIn {
   0% {
     opacity: 0;
-    transform: perspective(900px) translateY(55vh) scaleX(0.18) scaleY(0.45) skewX(-18deg) rotateX(22deg);
+    transform: perspective(1000px) translateY(38vh) scaleX(0.35) scaleY(0.6) skewX(-8deg) rotateX(12deg);
   }
-  45% {
+  55% {
     opacity: 1;
-    transform: perspective(900px) translateY(10vh) scaleX(0.82) scaleY(1.06) skewX(-6deg) rotateX(6deg);
-  }
-  75% {
-    transform: perspective(900px) translateY(-10px) scaleX(1.02) scaleY(0.99) skewX(1deg) rotateX(-1deg);
+    transform: perspective(1000px) translateY(12px) scaleX(0.96) scaleY(1.02) skewX(-1.5deg) rotateX(2deg);
   }
   100% {
     opacity: 1;
-    transform: perspective(900px) translateY(0) scaleX(1) scaleY(1) skewX(0deg) rotateX(0deg);
+    transform: perspective(1000px) translateY(0) scaleX(1) scaleY(1) skewX(0deg) rotateX(0deg);
   }
 }
 
