@@ -1,6 +1,6 @@
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:8080'
-  : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+  : 'https://kmtb8vqc-8080.asse.devtunnels.ms';
 
 const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
 const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';

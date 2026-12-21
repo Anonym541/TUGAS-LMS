@@ -3,7 +3,7 @@
 // const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
 //   ? 'http://localhost:8080'
 //   :
-// // 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev'; // contoh: https://special-fi...-8080.app.github.dev (tanpa / di akhir)
+// // 'https://kmtb8vqc-8080.asse.devtunnels.ms'; // contoh: https://special-fi...-8080.app.github.dev (tanpa / di akhir)
 // 'https://kmtb8vgq-8080.asse.devtunnels.ms';
 
 // document.getElementById('loginForm').addEventListener('submit', async e => {
@@ -75,7 +75,7 @@
 
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? ''
-  // : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev'; // untuk codespacees
+  // : 'https://kmtb8vqc-8080.asse.devtunnels.ms'; // untuk codespacees
   : 'https://kmtb8vgq-8080.asse.devtunnels.ms/';
 
 document.addEventListener('DOMContentLoaded', () => {

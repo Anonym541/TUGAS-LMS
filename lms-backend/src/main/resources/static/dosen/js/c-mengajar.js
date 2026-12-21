@@ -3,7 +3,7 @@
     const CLASS_ITEMS_KEY = 'lms_class_items_v1';
     const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://localhost:8080'
-      : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+      : 'https://kmtb8vqc-8080.asse.devtunnels.ms';
 
     // Daftar akun mahasiswa asli dari database TiDB & cache kiriman tugas dari backend
     let REAL_STUDENTS_ROSTER = [];

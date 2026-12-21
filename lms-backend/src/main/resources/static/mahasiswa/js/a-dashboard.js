@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+const API_BASE_URL = 'https://kmtb8vqc-8080.asse.devtunnels.ms';
 
 document.addEventListener('DOMContentLoaded', async () => {
     // === AUTO-CEK NIM WAJIB SAAT MAHASISWA MASUK DASHBOARD ===
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       try {
         const apiBase = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
           ? API_BASE_URL
-          : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
+          : 'https://kmtb8vqc-8080.asse.devtunnels.ms';
         await fetch(`${apiBase}/api/auth/update-nim`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
