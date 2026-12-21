@@ -895,9 +895,9 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
   min-width: 156px;
   padding: 6px;
   border-radius: 12px;
-  background: #141416;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f4f4f5;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
   z-index: 50;
 
@@ -931,7 +931,7 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
   border: none;
   border-radius: 7px;
   background: transparent;
-  color: #f4f4f5;
+  color: var(--text-dark);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -949,8 +949,8 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
 }
 
 .kebab-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: var(--blue-soft);
+  color: var(--blue-primary);
 }
 
 .kebab-item.danger {
