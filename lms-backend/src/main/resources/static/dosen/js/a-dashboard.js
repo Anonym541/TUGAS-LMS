@@ -535,5 +535,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+  document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#toggleSidebarBtn');
+  if (!btn) return;
+  const sidebarEl = document.getElementById('sidebar');
+  if (sidebarEl) {
+    sidebarEl.classList.toggle('collapsed');
+  }
+});
 
 });
