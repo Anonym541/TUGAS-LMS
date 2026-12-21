@@ -885,7 +885,7 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
 }
 
 /* =========================================
-   KEBAB POP MENU (SMOOTH KANAN KE KIRI)
+   KEBAB POP MENU (SMOOTH KANAN KE KIRI & IKUT TEMA)
    ========================================= */
 .kebab-menu {
   display: block;
@@ -898,10 +898,9 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text-dark);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
   z-index: 50;
 
-  /* Kondisi tertutup: sedikit menggeser ke kanan & atas */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -913,7 +912,6 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
     visibility 0.22s ease;
 }
 
-/* Kondisi terbuka: meluncur mulus dari kanan ke kiri */
 .kebab-menu.open,
 .kebab-menu.show {
   opacity: 1;
@@ -938,7 +936,6 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
   text-align: left;
   cursor: pointer;
 
-  /* Item mulai dari kanan */
   opacity: 0;
   transform: translateX(10px);
   transition:
@@ -954,15 +951,14 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
 }
 
 .kebab-item.danger {
-  color: #f87171;
+  color: #dc2626;
 }
 
 .kebab-item.danger:hover {
-  background: rgba(248, 113, 113, 0.14);
-  color: #fca5a5;
+  background: #fef2f2;
+  color: #dc2626;
 }
 
-/* Muncul satu per satu dari kanan ke kiri saat menu dibuka */
 .kebab-menu.open .kebab-item,
 .kebab-menu.show .kebab-item {
   opacity: 1;
@@ -1030,8 +1026,7 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
 }
 
 /* =========================================
-   8. MODAL BUAT KELAS BARU & EDIT KELAS
-   (ANIMASI SMOOTH ALA macOS GENIE / ZOOM)
+   8. MODAL (REAL macOS GENIE EFFECT)
    ========================================= */
 .modal-backdrop {
   position: fixed;
@@ -1044,16 +1039,14 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
   background: rgba(11, 31, 58, 0.45);
   backdrop-filter: blur(0px);
   -webkit-backdrop-filter: blur(0px);
-
-  /* Kondisi tertutup */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 0.28s ease,
-    backdrop-filter 0.35s ease,
-    -webkit-backdrop-filter 0.35s ease,
-    visibility 0.28s ease;
+    opacity 0.25s ease,
+    backdrop-filter 0.3s ease,
+    -webkit-backdrop-filter 0.3s ease,
+    visibility 0.25s ease;
 }
 
 .modal-backdrop.active {
@@ -1073,23 +1066,39 @@ body:not(.is-loading) .reveal-3 { animation-delay: 0.20s; }
   border-radius: 18px;
   padding: 24px;
   box-shadow: 0 24px 54px rgba(11, 31, 58, 0.28);
-
-  /* Kondisi awal: agak di bawah, kecil, dan sedikit miring (perspektif macOS) */
-  opacity: 0;
-  transform-origin: center bottom;
-  transform: perspective(1000px) translateY(48px) scale(0.72) rotateX(10deg);
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.26s ease;
+  transform-origin: 50% 100%;
   will-change: transform, opacity;
+
+  /* Kondisi tertutup: tersedot jauh ke bawah & miring */
+  opacity: 0;
+  transform: perspective(900px) translateY(55vh) scaleX(0.18) scaleY(0.45) skewX(-18deg) rotateX(22deg);
+  transition:
+    transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.24s ease;
 }
 
-/* Kondisi terbuka: meluncur mulus ke tengah & normal */
 .modal-backdrop.active .modal-box {
   opacity: 1;
-  transform: perspective(1000px) translateY(0) scale(1) rotateX(0deg);
+  animation: macosGenieIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes macosGenieIn {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translateY(55vh) scaleX(0.18) scaleY(0.45) skewX(-18deg) rotateX(22deg);
+  }
+  45% {
+    opacity: 1;
+    transform: perspective(900px) translateY(10vh) scaleX(0.82) scaleY(1.06) skewX(-6deg) rotateX(6deg);
+  }
+  75% {
+    transform: perspective(900px) translateY(-10px) scaleX(1.02) scaleY(0.99) skewX(1deg) rotateX(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) scaleX(1) scaleY(1) skewX(0deg) rotateX(0deg);
+  }
+}
 
 .modal-box h3 {
   font-family: 'Plus Jakarta Sans', sans-serif;
