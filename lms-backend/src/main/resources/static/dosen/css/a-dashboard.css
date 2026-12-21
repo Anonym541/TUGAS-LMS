@@ -1228,10 +1228,23 @@
         line-height: 1;
         box-shadow: 0 10px 24px rgba(59, 40, 204, 0.36);
       }
+      .btn-create-class {
+        background: #2563eb;
+        color: #ffffff !important;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+      }
 
       .btn-create-class .btn-create-label {
-        display: none;
+        display: inline;
+        color: #ffffff !important;
       }
+
 
       .mobile-bottom-nav {
         display: flex;

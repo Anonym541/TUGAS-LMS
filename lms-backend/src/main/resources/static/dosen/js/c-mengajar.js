@@ -1578,10 +1578,16 @@ window.renderRekapNilai = async () => {
           <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Semua nilai tugas, quiz, dan aktivitas mahasiswa dalam satu tabel.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="btnBackFromRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:600;cursor:pointer;">← Kembali</button>
-          <button type="button" id="btnFullscreenRekap" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:600;cursor:pointer;">⛶ Layar Penuh</button>
-          <button type="button" id="btnExportRekapExcel" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">📊 Export Excel / Sheets</button>
-        </div>
+          <button type="button" id="btnExportRekapExcel" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z" fill="#ffffff" fill-opacity="0.22"/>
+                <path d="M14 2V8H20" fill="#ffffff" fill-opacity="0.35"/>
+                <path d="M8.5 11.5L12 16.5M12 11.5L8.5 16.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                <path d="M14.5 12H17M14.5 14.5H17M14.5 17H17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Export Excel
+            </button>
+            </div>
       </div>
 
       <div style="margin-bottom:14px;">
