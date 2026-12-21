@@ -75,8 +75,8 @@
 
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? ''
-  // : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev';
-  : 'https://kmtb8vqc-8080.asse.devtunnels.ms';
+  // : 'https://special-fiesta-7v5grpjv7rpx3pp54-8080.app.github.dev'; // untuk codespacees
+  : 'https://kmtb8vgq-8080.asse.devtunnels.ms/';
 
 document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('loginForm');
