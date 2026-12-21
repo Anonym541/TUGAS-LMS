@@ -495,4 +495,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   setTimeout(() => {
     document.body.classList.remove('is-loading');
   }, 350);
+
+  const sidebar = document.querySelector('.sidebar');
+  const mainContent = document.querySelector('.main-content');
+  const toggleBtn = document.getElementById('toggleSidebarBtn');
+
+  if (toggleBtn && sidebar) {
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      if (mainContent) mainContent.classList.toggle('expanded');
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.kebab-btn');
+  
+  // Tutup semua menu kebab yang sedang terbuka selain yang diklik
+  document.querySelectorAll('.kebab-menu.show').forEach((menu) => {
+    if (!btn || menu !== btn.nextElementSibling) {
+      menu.classList.remove('show');
+    }
+  });
+
+  // Toggle efek pop pada menu yang diklik
+  if (btn && btn.nextElementSibling?.classList.contains('kebab-menu')) {
+    e.stopPropagation();
+    btn.nextElementSibling.classList.toggle('show');
+  }
+});
+
+
 });

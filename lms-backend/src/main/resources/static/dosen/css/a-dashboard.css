@@ -1326,4 +1326,103 @@
         color: #4318ff;
         margin-top: 3px;
       }
+
+            /* Transisi halus saat sidebar dibuka/tutup */
+      .sidebar {
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .main-content {
+        transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* Kondisi saat sidebar di-collapse */
+      .sidebar.collapsed {
+        width: 72px; /* sesuaikan dengan lebar ikon saja */
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .sidebar.collapsed .nav-text,
+      .sidebar.collapsed .sidebar-brand-text,
+      .sidebar.collapsed .sidebar-section-title,
+      .sidebar.collapsed .class-item-info {
+        opacity: 0;
+        width: 0;
+        display: inline-block;
+        overflow: hidden;
+        transition: opacity 0.15s ease;
+      }
+
+      /* Saat mode collapse aktif, geser konten utama */
+      .main-content.expanded {
+        margin-left: 72px;
+      }
+
+      /* Tombol toggle collapse */
+      .btn-toggle-sidebar {
+        background: transparent;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.3s ease, background 0.2s ease;
+      }
+
+      .btn-toggle-sidebar:hover {
+        background: #f1f5f9;
+      }
+
+      .sidebar.collapsed .btn-toggle-sidebar svg {
+        transform: rotate(180deg);
+      }
+
+      /* Wrapper tombol titik tiga */
+.kebab-wrapper {
+  position: relative;
+}
+
+/* Efek saat tombol titik 3 diklik */
+.kebab-btn {
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.kebab-btn:active {
+  transform: scale(0.88);
+}
+
+/* Dropdown menu Kebab Pop */
+.kebab-menu {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  min-width: 150px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  z-index: 50;
+
+  /* Kondisi awal (tertutup) */
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.85) translateY(-6px);
+  transform-origin: top right;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.2s;
+}
+
+/* Kondisi terbuka (efek pop membal halus) */
+.kebab-menu.show {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+}
+
+
     }
