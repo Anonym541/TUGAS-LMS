@@ -524,5 +524,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+  document.addEventListener('DOMContentLoaded', () => {
+  const sidebarEl = document.getElementById('sidebar');
+  const toggleBtn = document.getElementById('toggleSidebarBtn');
+
+  if (toggleBtn && sidebarEl) {
+    toggleBtn.addEventListener('click', () => {
+      sidebarEl.classList.toggle('collapsed');
+    });
+  }
+});
+
 
 });
