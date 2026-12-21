@@ -283,9 +283,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
           const modal = document.createElement('div');
           modal.id = 'classPinModal';
-          modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+          modal.className = 'modal-backdrop';
           modal.innerHTML = `
-            <div style="width:100%;max-width:440px;background:#fff;border-radius:14px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);font-family:inherit;">
+          <div class="modal-box" style="width:100%;max-width:440px;padding:20px;font-family:inherit;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
                 <b style="font-size:16px;color:#0f172a;">Link & PIN — ${cls.name}</b>
                 <button type="button" id="closePinModalBtn" style="border:0;background:#f1f5f9;color:#0f172a;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">×</button>
@@ -304,6 +304,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
           `;
           document.body.appendChild(modal);
+requestAnimationFrame(() => modal.classList.add('active'));
 
           const msg = modal.querySelector('#pinModalMsg');
           modal.querySelector('#copyJoinUrlBtn').addEventListener('click', () => {
@@ -322,7 +323,11 @@ document.addEventListener('DOMContentLoaded', async () => {
               msg.textContent = 'PIN dihapus (kelas terbuka tanpa PIN).';
             }
           });
-          const close = () => modal.remove();
+          const close = () => {
+          modal.classList.remove('active');
+          setTimeout(() => modal.remove(), 350);
+        };
+
           modal.querySelector('#closePinModalBtn').addEventListener('click', close);
           modal.addEventListener('click', (ev) => { if (ev.target === modal) close(); });
         });
