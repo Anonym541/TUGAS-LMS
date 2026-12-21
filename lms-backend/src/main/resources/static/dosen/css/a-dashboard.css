@@ -1424,5 +1424,123 @@
   transform: scale(1) translateY(0);
 }
 
+  /* Kotak menu dropdown (muncul membal dari titik 3 di kanan atas) */
+.kebab-menu {
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.88) translateY(-6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0.18s ease;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  border-radius: 12px;
+
+  background: #141416;
+border: 1px solid rgba(255, 255, 255, 0.1);
+color: #f4f4f5;
+
+}
+
+.kebab-menu.show,
+.kebab-menu.open {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+}
+
+/* Item di dalam menu: sembunyi dulu sebelum menu terbuka */
+.kebab-menu button,
+.kebab-menu a {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.2s ease, background 0.15s ease;
+}
+
+/* Saat menu terbuka, muncul satu per satu berurutan seperti di video */
+.kebab-menu.show button,
+.kebab-menu.show a,
+.kebab-menu.open button,
+.kebab-menu.open a {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.kebab-menu.show :nth-child(1),
+.kebab-menu.open :nth-child(1) {
+  transition-delay: 0.04s;
+}
+
+.kebab-menu.show :nth-child(2),
+.kebab-menu.open :nth-child(2) {
+  transition-delay: 0.09s;
+}
+
+.kebab-menu.show :nth-child(3),
+.kebab-menu.open :nth-child(3) {
+  transition-delay: 0.14s;
+}
+
+.kebab-menu.show :nth-child(4),
+.kebab-menu.open :nth-child(4) {
+  transition-delay: 0.19s;
+}
+
+
+  /* Animasi Kebab Pop (skala + membal dari kanan atas) */
+.kebab-menu {
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.85) translateY(-6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0.18s ease !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  border-radius: 12px;
+
+  background: #141416;
+border: 1px solid rgba(255, 255, 255, 0.1);
+color: #f4f4f5;
+
+}
+
+.kebab-menu.show,
+.kebab-menu.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: scale(1) translateY(0) !important;
+}
+
+/* Item .kebab-item sembunyi sedikit dulu */
+.kebab-menu .kebab-item {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.2s ease, background 0.15s ease;
+}
+
+/* Saat menu terbuka, muncul satu per satu berurutan */
+.kebab-menu.show .kebab-item,
+.kebab-menu.open .kebab-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.kebab-menu.show .kebab-item:nth-child(1),
+.kebab-menu.open .kebab-item:nth-child(1) {
+  transition-delay: 0.04s;
+}
+
+.kebab-menu.show .kebab-item:nth-child(2),
+.kebab-menu.open .kebab-item:nth-child(2) {
+  transition-delay: 0.09s;
+}
+
+.kebab-menu.show .kebab-item:nth-child(3),
+.kebab-menu.open .kebab-item:nth-child(3) {
+  transition-delay: 0.14s;
+}
 
     }
