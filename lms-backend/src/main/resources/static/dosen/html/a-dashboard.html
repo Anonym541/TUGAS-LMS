@@ -246,9 +246,10 @@
               <span>Ringkasan mata kuliah semester aktif</span>
             </div>
             <div class="panel-head-actions">
-              <button type="button" class="btn-create-class" id="openCreateClassBtn" aria-label="Buat Kelas Baru">
-                <span>+</span><span class="btn-create-label">Buat Kelas Baru</span>
-              </button>
+              <button type="button" class="btn-create-class" id="openCreateClassBtn" aria-label="Buat Kelas Baru" style="background:#2563eb !important; color:#ffffff !important; border:none; border-radius:10px; padding:8px 16px; font-weight:600; cursor:pointer; box-shadow:0 2px 6px rgba(37,99,235,0.28);">
+  + Buat Kelas Baru
+</button>
+
               <a href="c-mengajar.html" class="outline-btn">Lihat Semua</a>
             </div>
           </div>
@@ -375,7 +376,8 @@
   </nav>
 
   <script>
-    const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
+    var CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
+
     const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';
     const HIDDEN_CLASSES_STORAGE_KEY = 'lms_hidden_classes_v1';
 
