@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-   <link rel="stylesheet" href="../css/a-dashboard.css">
+  <link rel="stylesheet" href="../css/a-dashboard.css">
   <script src="../js/a-dashboard.js"></script>
 </head>
 
@@ -23,32 +23,20 @@
     <!-- SIDEBAR NAVIGASI (PERSIS SAMA DENGAN DASHBOARD MAHASISWA) -->
     <aside class="sidebar" id="sidebar">
       <div>
-        <a href="a-dashboard.html" class="sidebar-brand">
-          <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
-          <div>
-            <b>LMS POLTEK CWE</b>
-            <small>Portal Dosen</small>
-          </div>
-        </a>
-        <button type="button" id="toggleSidebarBtn" class="btn-toggle-sidebar" title="Tutup/Buka Sidebar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
-        </button>
-<div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px;">
-  <a href="a-dashboard.html" class="sidebar-brand" style="margin:0; padding:0;">
-    <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
-    <div>
-      <b>LMS POLTEK CWE</b>
-      <small>Portal Dosen</small>
-    </div>
-  </a>
-  <button type="button" id="toggleSidebarBtn" class="btn-toggle-sidebar" title="Tutup/Buka Sidebar">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M15 18l-6-6 6-6"/>
-    </svg>
-  </button>
-</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px;">
+          <a href="a-dashboard.html" class="sidebar-brand" style="margin:0; padding:0;">
+            <img src="../../assets/img/logo-poltek.png" alt="Logo POLTEK CWE">
+            <div>
+              <b>LMS POLTEK CWE</b>
+              <small>Portal Dosen</small>
+            </div>
+          </a>
+          <button type="button" id="toggleSidebarBtn" class="btn-toggle-sidebar" title="Tutup/Buka Sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+        </div>
 
         <div class="sidebar-scroll">
           <a href="a-dashboard.html" class="nav-item active">
@@ -161,19 +149,6 @@
           </div>
         </div>
 
-        <!-- BANNER NOTIFIKASI PERLU DINILAI -->
-        <a href="c-mengajar.html" class="pending-alert real-content reveal reveal-1">
-          <div class="alert-left">
-            <div class="alert-icon-box">19</div>
-            <div class="alert-text">
-              <span class="alert-badge">19 Submission Menunggu Penilaian</span>
-              <b>Pemrograman Dasar & Keamanan Sistem — Tugas & Kuis Baru Masuk</b>
-              <small>Ketuk untuk langsung masuk ke kelas dan periksa pengumpulan mahasiswa</small>
-            </div>
-          </div>
-          <span class="alert-cta">Periksa Tugas →</span>
-        </a>
-
         <!-- SKELETON 4 KARTU RINGKASAN -->
         <section class="stats-grid skeleton-only">
           <div class="stat-card">
@@ -266,9 +241,8 @@
             </div>
             <div class="panel-head-actions">
               <button type="button" class="btn-create-class" id="openCreateClassBtn" aria-label="Buat Kelas Baru" style="background:#2563eb !important; color:#ffffff !important; border:none; border-radius:10px; padding:8px 16px; font-weight:600; cursor:pointer; box-shadow:0 2px 6px rgba(37,99,235,0.28);">
-  + Buat Kelas Baru
-</button>
-
+                + Buat Kelas Baru
+              </button>
               <a href="c-mengajar.html" class="outline-btn">Lihat Semua</a>
             </div>
           </div>
