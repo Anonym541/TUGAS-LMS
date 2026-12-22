@@ -1,6 +1,6 @@
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:8080'
-  : 'LINK_BARU';
+  : 'https://PASTE-URL-TUNNEL-DI-SINI.trycloudflare.com';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const googleIcons = {

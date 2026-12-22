@@ -1,4 +1,4 @@
-const API_BASE_URL = 'LINK_BARU';
+const API_BASE_URL = 'https://PASTE-URL-TUNNEL-DI-SINI.trycloudflare.com';
 
 document.addEventListener('DOMContentLoaded', async () => {
     // === AUTO-CEK NIM WAJIB SAAT MAHASISWA MASUK DASHBOARD ===
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       try {
         const apiBase = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
           ? API_BASE_URL
-          : 'LINK_BARU';
+          : 'https://PASTE-URL-TUNNEL-DI-SINI.trycloudflare.com';
         await fetch(`${apiBase}/api/auth/update-nim`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
