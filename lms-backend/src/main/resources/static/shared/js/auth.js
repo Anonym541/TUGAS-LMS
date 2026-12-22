@@ -76,7 +76,7 @@
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? ''
   // : 'https://clearance-new-tonight-fig.trycloudflare.com'; // untuk codespacees
-  : 'https://concentrations-increases-naturals-digital.trycloudflare.com'; // untuk cloudflare tunnel
+  : 'LINK_BARU'; // untuk cloudflare tunnel
 
 document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('loginForm');
