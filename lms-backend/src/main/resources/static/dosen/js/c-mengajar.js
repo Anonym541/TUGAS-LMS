@@ -3,7 +3,7 @@
     const CLASS_ITEMS_KEY = 'lms_class_items_v1';
     const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://localhost:8080'
-      : 'https://clearance-new-tonight-fig.trycloudflare.com';
+      : 'https://concentrations-increases-naturals-digital.trycloudflare.com';
 
     // Daftar akun mahasiswa asli dari database TiDB & cache kiriman tugas dari backend
     let REAL_STUDENTS_ROSTER = [];
