@@ -280,10 +280,10 @@ public class AuthController {
             } else if (email.endsWith("@cwe.ac.id")
                     || email.endsWith("@poltekcwe.ac.id")
                     || email.equals("pebriansyaherwin@gmail.com")
-                    | email.equals("wahyuhidayatalamsyah@gmail.com")// dosen baris 1
-                    | email.equals("neysiafidia@gmail.com") // dosen baris 2
-                    | email.equals("aleaalea418@gmail.com") // dosen baris 3
-                    | email.equals("nisadestama@gmail.com") // dosen baris 4
+                    || email.equals("wahyuhidayatalamsyah@gmail.com")// dosen baris 1 akt 23
+                    || email.equals("neysiafidia@gmail.com")         // dosen baris 2 akt 24
+                    || email.equals("aleaalea418@gmail.com")         // dosen baris 3 akt 25
+                    || email.equals("nisadestama@gmail.com")         // dosen baris 4 akt 26
                     || email.equals("ahmadrizal@cwe.ac.id")) {
                 detectedRole = "DOSEN";
             } else {
