@@ -1,6 +1,6 @@
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:8080'
-  : 'https://mails-ranging-all-kathy.trycloudflare.com';
+  : 'https://waterproof-stones-cause-regarded.trycloudflare.com';
 
 const CUSTOM_CLASSES_STORAGE_KEY = 'lms_custom_classes_v1';
 const DEMO_DATA_STORAGE_KEY = 'lms_demo_data_v1';
