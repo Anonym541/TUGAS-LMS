@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://competition-belkin-meters-affect.trycloudflare.com';
+const API_BASE_URL = 'https://weather-plate-locale-med.trycloudflare.com';
 
 document.addEventListener('DOMContentLoaded', async () => {
     // === AUTO-CEK NIM WAJIB SAAT MAHASISWA MASUK DASHBOARD ===
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       try {
         const apiBase = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
           ? API_BASE_URL
-          : 'https://competition-belkin-meters-affect.trycloudflare.com';
+          : 'https://weather-plate-locale-med.trycloudflare.com';
         await fetch(`${apiBase}/api/auth/update-nim`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

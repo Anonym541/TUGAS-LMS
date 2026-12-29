@@ -3,7 +3,7 @@
 // const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
 //   ? 'http://localhost:8080'
 //   :
-// // 'https://competition-belkin-meters-affect.trycloudflare.com'; // contoh: https://special-fi...-8080.app.github.dev (tanpa / di akhir)
+// // 'https://weather-plate-locale-med.trycloudflare.com'; // contoh: https://special-fi...-8080.app.github.dev (tanpa / di akhir)
 // 'https://kmtb8vgq-8080.asse.devtunnels.ms';
 
 // document.getElementById('loginForm').addEventListener('submit', async e => {
@@ -75,8 +75,8 @@
 
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? ''
-  // : 'https://competition-belkin-meters-affect.trycloudflare.com'; // untuk codespacees
-  : 'https://competition-belkin-meters-affect.trycloudflare.com'; // untuk cloudflare tunnel
+  // : 'https://weather-plate-locale-med.trycloudflare.com'; // untuk codespacees
+  : 'https://weather-plate-locale-med.trycloudflare.com'; // untuk cloudflare tunnel
 
 document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('loginForm');
